@@ -5,24 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Protected research paper archive | Sonne Systems</title>
-  <meta name="description" content="Encrypted EOS and Sonne Systems research papers for collaborators.">
+  <meta name="description" content="Sonne Systems and 2πarc paper summaries with encrypted PDF downloads.">
   <link rel="canonical" href="https://sonnesystems.com/papers.html">
   <meta name="theme-color" content="#08090d">
   <meta name="application-name" content="Sonne Systems"><meta name="apple-mobile-web-app-title" content="Sonne Systems">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="shortcut icon" type="image/x-icon" href="/favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="mask-icon" href="/assets/SonneSystemsCompanyLogo.svg" color="#08090d"><link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=clear9"><script defer src="js/site.js?v=clear2"></script><script defer src="js/papers.js?v=clear1"></script>
+  <link rel="stylesheet" href="css/styles.css?v=clear9"><link rel="stylesheet" href="/css/studio.css?v=1"><script defer src="js/site.js?v=studio1"></script><script defer src="js/papers.js?v=clear1"></script>
 </head>
-<body class="vault-page">
+<body class="studio-secondary vault-page">
   <div data-site-header></div>
   <main id="main-content">
     <header class="vault-hero">
       <div class="shell vault-hero-grid">
-        <div><p class="signal-label" data-reveal>Protected paper archive</p><h1 data-reveal>The papers behind the work.</h1><p class="vault-intro" data-reveal="soft">Every document in this archive is encrypted. Enter the shared passphrase to decrypt a paper locally in your browser.</p></div>
+        <div><p class="signal-label" data-reveal>Protected paper archive</p><h1 data-reveal>The papers behind the work.</h1><p class="vault-intro" data-reveal="soft">Every document in this archive is encrypted. Enter the passphrase supplied with a paper to download it. Your browser decrypts it on this device.</p></div>
         <div class="vault-unlock" data-reveal="soft">
           <label for="paperPassword">Archive passphrase</label>
           <div class="password-field"><input id="paperPassword" type="password" autocomplete="current-password" spellcheck="false" placeholder="Enter passphrase"><button type="button" data-toggle-password>Show</button></div>
-          <p data-vault-message aria-live="polite">Files are opened only in your browser. The archive is shared privately.</p>
+          <p data-vault-message aria-live="polite">Use the passphrase for the paper you want to download.</p>
         </div>
       </div>
     </header>
@@ -40,6 +40,44 @@
       <article class="paper-entry" data-reveal="soft"><div><span class="paper-type">Research program</span><h2>Project SOL: when should a system change?</h2><p>The main EOS line: a system predicts first, tests whether the surprise is real, and keeps a possible new mechanism separate until the evidence is checked.</p></div><button class="button button-light" type="button" data-paper="papers/project-sol.pdf.enc" data-filename="Sonne-Project-SOL.pdf">Open paper</button></article>
       <article class="paper-entry" data-reveal="soft"><div><span class="paper-type">Working paper</span><h2>Confirmation-gated structural growth</h2><p>A closer look at how SOL-IPS records the exact moment a candidate crosses its evidence threshold and links that moment back to the learner.</p></div><button class="button button-light" type="button" data-paper="papers/sol-ips.pdf.enc" data-filename="Sonne-SOL-IPS.pdf">Open paper</button></article>
       <article class="paper-entry" data-reveal="soft"><div><span class="paper-type">Evidence note</span><h2>Counterexamples, not certificates</h2><p>A reminder that finding one case where a structural decision fails is valuable evidence, not a reason to claim a broad guarantee.</p></div><button class="button button-light" type="button" data-paper="papers/counterexamples.pdf.enc" data-filename="Sonne-Counterexamples-Not-Certificates.pdf">Open paper</button></article>
+
+      <div class="vault-selection-note vault-protected-note" id="2piarc"><span>2πarc manuscripts</span><p>Read the summaries here. Each PDF link opens its existing encrypted release.</p></div>
+      <article class="paper-entry" id="sensor-noise" data-reveal="soft">
+        <div><span class="paper-type">World models / Adaptation · Version 2 · 6 pages</span><h2>Adaptation, Recall and Inference under Sensor Noise</h2><p>A controlled comparison of retained models, online corrections and recent-history inference when measurements are noisy and earlier conditions return.</p><p>Development experiments in one-dimensional simulation. The retained model bank does not show a consistent advantage over short-history inference.</p></div>
+        <a class="button button-light" href="https://rexzen.si/research/#sensor-noise">Open PDF access ↗</a>
+      </article>
+      <article class="paper-entry" id="model-growth" data-reveal="soft">
+        <div><span class="paper-type">World models / Model growth · Version 2 · 6 pages</span><h2>Conditional Evidence for Persistent Model Growth</h2><p>What evidence should a model need before adding a new mechanism? This paper separates prediction errors, diagnostic evidence and lasting changes to model structure.</p><p>Theory under stated observation laws, with reconstructed synthetic results. The saved studies were inspected rather than independently rerun.</p></div>
+        <a class="button button-light" href="https://rexzen.si/research/#model-growth">Open PDF access ↗</a>
+      </article>
+      <article class="paper-entry" id="eos-architecture" data-reveal="soft">
+        <div><span class="paper-type">EOS / World model architecture · Complete portfolio extract · 5 pages</span><h2>Evidence-Gated Causal World Models for Continual General Intelligence</h2><p>A proposed architecture separating high-capacity prediction from the evidence that permits persistent change. It connects world models, memory, active experiments and structural governance.</p><p>An architecture hypothesis, with component evidence and proposed falsification experiments. The complete system remains unimplemented. The complete five-page paper is extracted from portfolio pages 11 to 15, including its references.</p></div>
+        <a class="button button-light" href="https://rexzen.si/research/#eos-architecture">Open PDF access ↗</a>
+      </article>
+      <article class="paper-entry" id="eos-dual-governance" data-reveal="soft">
+        <div><span class="paper-type">EOS / Evidence and governance · Complete portfolio extract · 3 pages</span><h2>Dual Governance for Continual Agents: Separating Reversible Information Acquisition from Persistent Self-Modification</h2><p>A typed interface that gives reversible information gathering and persistent model changes different authority. Evidence for an observation cannot automatically permit a lasting mutation.</p><p>Formal analysis and three constrained reference studies with supplied binary mechanisms. This does not establish autonomous structural discovery or a learned open-world model. The complete three-page paper is extracted from portfolio pages 8 to 10, including its references.</p></div>
+        <a class="button button-light" href="https://rexzen.si/research/#eos-dual-governance">Open PDF access ↗</a>
+      </article>
+      <article class="paper-entry" id="pomdp" data-reveal="soft">
+        <div><span class="paper-type">World models / Partial observation · Supplied manuscript · 7 pages</span><h2>Consequence-Certified State Refinement and Anytime False-Birth Control in POMDP World Models</h2><p>When a model cannot see the full state, which histories can it safely merge? The paper studies consequences of actions and the evidence needed to create new structure.</p><p>Formal conditions and separate component studies. The experiments do not establish a complete POMDP agent.</p></div>
+        <a class="button button-light" href="https://rexzen.si/research/#pomdp">Open PDF access ↗</a>
+      </article>
+      <article class="paper-entry" id="structural-novelty" data-reveal="soft">
+        <div><span class="paper-type">World models / Identifiability · Supplied manuscript · 6 pages</span><h2>When Is Structural Novelty Identifiable? Consequence Separation and Anytime-Valid Model Growth</h2><p>A mathematical account of when available observations and interventions can distinguish a new mechanism from a known one.</p><p>Results depend on finite, supplied mechanism classes and exact predictive laws. These assumptions limit transfer to learned real-world systems.</p></div>
+        <a class="button button-light" href="https://rexzen.si/research/#structural-novelty">Open PDF access ↗</a>
+      </article>
+      <article class="paper-entry" id="consequence-auditing" data-reveal="soft">
+        <div><span class="paper-type">Decision systems / Consequence auditing · Complete portfolio extract · 3 pages</span><h2>Counterexamples, Not Certificates: Fresh Evidence for Learned Consequence-Query Auditing</h2><p>A learned auditor can find a context where a model change causes harm. Fresh evidence checks that counterexample, while an unsuccessful search leaves the question open.</p><p>Synthetic auditing study with a fixed-design result. The complete three-page paper is extracted from portfolio pages 5 to 7, including its references.</p></div>
+        <a class="button button-light" href="https://rexzen.si/research/#consequence-auditing">Open PDF access ↗</a>
+      </article>
+      <article class="paper-entry" id="goal-endorsement" data-reveal="soft">
+        <div><span class="paper-type">Decision systems / Goals · Revised manuscript · 22 pages</span><h2>Goal Endorsement Under Uncertain Authorship: Identification, Regret, and the Cost of Asking Again</h2><p>A goal&#x27;s origin and its present value are different questions. This paper studies ambiguous reports, the cost of asking again and decisions under uncertain endorsement.</p><p>Formal analysis, synthetic comparisons and an exploratory public-data audit. The data provide no gold standard for a person&#x27;s true endorsement.</p></div>
+        <a class="button button-light" href="https://rexzen.si/research/#goal-endorsement">Open PDF access ↗</a>
+      </article>
+      <article class="paper-entry" id="determinism" data-reveal="soft">
+        <div><span class="paper-type">Foundations / Prediction · Current manuscript · 18 pages</span><h2>Determinism, Temporal Extension, and the Limits of Prediction</h2><p>A framework separating unique forward evolution, the possible extent of the past and the information an observer needs to predict what happens next.</p><p>Mathematical constructions and computational audits. The results do not determine the physical universe&#x27;s history or fundamental determinism.</p></div>
+        <a class="button button-light" href="https://rexzen.si/research/#determinism">Open PDF access ↗</a>
+      </article>
     </section>
   </main>
   <div data-site-footer></div>

@@ -14,14 +14,15 @@
   /* ---------- Shared header and footer ---------- */
   var routes = [
     { label: "Home", href: "/" },
+    { label: "Products", href: "/ventures.html" },
+    { label: "Devices", href: "/devices/" },
     { label: "Research", href: "/research.html" },
-    { label: "Ventures", href: "/ventures.html" },
     { label: "Studio", href: "/about.html" }
   ];
 
   function isCurrent(href) {
     var path = window.location.pathname;
-    if (href === "/") return path === "/" || path.endsWith("/index.html");
+    if (href === "/") return path === "/" || path === "/index.html";
     return path.endsWith(href);
   }
 
@@ -58,12 +59,12 @@
       '<footer class="site-footer">',
       '  <div class="footer-inner">',
       '    <div class="footer-top">',
-      '      <p class="footer-statement">Build the claim. Test the boundary.</p>',
+      '      <p class="footer-statement">Sonne Systems</p>',
       '      <div class="footer-contact"><small>Research and engineering</small><a href="mailto:aman@sonnesystems.com">aman@sonnesystems.com</a></div>',
       '    </div>',
       '    <div class="footer-bottom">',
       '      <span>Copyright ' + new Date().getFullYear() + ' Sonne Systems</span>',
-      '      <nav class="footer-nav" aria-label="Footer"><a href="/research.html">Research</a><a href="/ventures.html">Ventures</a><a href="/about.html">Studio</a><a href="/papers.html">Paper archive</a></nav>',
+      '      <nav class="footer-nav" aria-label="Footer"><a href="/research.html">Research</a><a href="/ventures.html">Products</a><a href="/devices/">Devices</a><a href="/about.html">Studio</a><a href="/papers.html">Paper archive</a></nav>',
       '      <span>Independent AI research</span>',
       '    </div>',
       '  </div>',

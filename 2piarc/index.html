@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2πarc Research | Sonne Systems</title>
+  <meta name="description" content="Public research in adaptive world models, evidence-gated learning and brain-inspired computing.">
+  <link rel="canonical" href="https://sonnesystems.com/2piarc/">
+  <meta name="theme-color" content="#111419">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="2πarc Research | Sonne Systems">
+  <meta property="og:description" content="Public research in adaptive world models, evidence-gated learning and brain-inspired computing.">
+  <meta property="og:url" content="https://sonnesystems.com/2piarc/">
+  <meta property="og:image" content="https://sonnesystems.com/assets/studio/substrate.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/studio.css?v=1">
+  <script defer src="/js/studio.js?v=1"></script>
+</head>
+<body class="studio-site">
+  <header class="studio-header">
+    <a class="studio-skip" href="#main-content">Skip to content</a>
+    <div class="studio-shell studio-header-row">
+      <a class="studio-brand" href="/" aria-label="Sonne Systems home">
+        <img src="/assets/SonneSystemsCompanyLogo.svg" width="28" height="28" alt="">
+        <span>Sonne Systems</span>
+      </a>
+      <button class="studio-menu-button" type="button" aria-expanded="false" aria-controls="studio-nav" hidden>Menu <i aria-hidden="true"></i></button>
+      <nav class="studio-nav" id="studio-nav" aria-label="Primary">
+        <a href="/ventures.html">Products</a>
+        <a href="/devices/">Devices</a>
+        <a href="/research.html" aria-current="page">Research</a>
+        <a href="/about.html">Studio</a>
+      </nav>
+      <a class="studio-header-action" href="/aero/">Explore Aero <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main id="main-content">
+
+    <header class="studio-interior-hero">
+      <div class="studio-shell">
+        <p class="studio-kicker">Research at Sonne Systems</p>
+        <h1>2πarc</h1>
+        <p>What should a model do when its predictions stop matching reality? We test when it should adapt, reuse something it learned earlier or look for a different explanation.</p>
+        <nav class="studio-jump" aria-label="Research">
+          <a href="#rex-wm">Rex-WM Micro</a><a href="#eos">EOS</a><a href="/papers.html">Manuscripts</a>
+        </nav>
+      </div>
+    </header>
+    <section class="studio-section studio-paper" id="rex-wm" aria-labelledby="study-title">
+      <div class="studio-shell">
+        <div class="studio-section-bar"><span>Public release / 0.1.0</span><a href="/downloads/">Downloads <span aria-hidden="true">↗</span></a></div>
+        <div class="studio-intro">
+          <h2 id="study-title">Rex-WM Micro</h2>
+          <p>A local CPU release that compares predicted and observed motion along one line in a simulation. In the inspected setting, retained corrections showed mixed results against recent-history inference.</p>
+        </div>
+        <div class="studio-detail">
+          <figure class="studio-detail-image">
+            <video class="studio-media-inline" controls playsinline preload="none" poster="https://rexzen.si/images/rex-recorded-v22-poster.jpg" aria-label="Recorded Rex-WM one-dimensional simulation">
+              <source src="https://rexzen.si/media/rex-recorded-v22.mp4" type="video/mp4">
+              <a href="https://rexzen.si/media/rex-recorded-v22.mp4">Download the recording</a>
+            </video>
+            <figcaption>Recorded 480-step simulation. The video compares Rex with observed motion and a fixed model.</figcaption>
+          </figure>
+          <div>
+            <p>Inspect the release and repeat the published experiments with their original configuration. The comparison covers this controlled one-dimensional setting.</p>
+            <ul class="studio-asset-list">
+              <li><a href="https://rexzen.si/releases/rex-wm-0.1.0/rex-wm-0.1.0.zip">Source, weights and samples <span aria-hidden="true">↓</span></a></li>
+              <li><a href="https://rexzen.si/releases/rex-wm-0.1.0/README.txt">Release notes <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://rexzen.si/releases/rex-wm-0.1.0/SHA256SUMS.txt">Release checksums <span aria-hidden="true">↗</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="studio-section studio-research" id="eos" aria-labelledby="eos-title">
+      <div class="studio-shell">
+        <div class="studio-section-bar"><span>Research programs</span><a href="/research.html">Full research record <span aria-hidden="true">↗</span></a></div>
+        <div class="studio-intro">
+          <h2 id="eos-title">Evidence before change.</h2>
+          <p>EOS studies how a system can make a prediction, check what it already knows and test a candidate update on fresh evidence before keeping it.</p>
+        </div>
+        <div class="studio-note-grid">
+          <article><h3>EOS and Project SOL</h3><p>Explore the architecture, the small-model pilot and where it fell short.</p><a class="studio-inline-link" href="/research.html#project-sol">Read the research record ↗</a></article>
+          <article><h3>Actuator-map reuse</h3><p>A controlled simulated study of reusing an earlier action model when the old regime returns.</p><a class="studio-inline-link" href="https://rexzen.si/research/actuator-map-reuse/">Inspect the study and data ↗</a></article>
+          <article><h3>Neural coverage</h3><p>The D4096 workbench tests virtual coverage and missing sensors in a synthetic geometry.</p><a class="studio-inline-link" href="https://rexzen.si/research/bci/dense-4096/">Open the workbench ↗</a></article>
+          <article><h3>Manuscripts</h3><p>Public abstracts and passphrase-protected PDFs for the adaptive world-model and broader Sonne research programs.</p><a class="studio-inline-link" href="/papers.html">Open the archive ↗</a></article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer class="studio-footer">
+    <div class="studio-shell">
+      <div class="studio-footer-main">
+        <a class="studio-brand" href="/" aria-label="Sonne Systems home"><img src="/assets/SonneSystemsCompanyLogo.svg" width="32" height="32" alt=""><span>Sonne Systems</span></a>
+        <a href="mailto:aman@sonnesystems.com">aman@sonnesystems.com</a>
+      </div>
+      <nav class="studio-footer-nav" aria-label="Footer">
+        <a href="/ventures.html">Products</a><a href="/devices/">Devices</a><a href="/research.html">Research</a><a href="/papers.html">Papers</a><a href="/about.html">Studio</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

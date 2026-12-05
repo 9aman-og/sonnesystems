@@ -4,7 +4,7 @@
 Checks:
   1. No em dashes (or en dashes) in text files. House rule.
      Exception: lines containing a dash character class regex (Lyfe's Sol filter).
-  2. Every local href/src in root html pages points at a file that exists.
+  2. Local links in public pages and the Lyfe shell resolve to a file.
   3. Encrypted papers carry the SSE1 magic header.
 
 Exit code 0 = healthy, 1 = problems (printed).
@@ -50,7 +50,14 @@ LINK_RE = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
 
 
 def check_links():
-    pages = [*ROOT.glob("*.html"), ROOT / "lyfe" / "index.html", ROOT / "lyfe" / "connect.html"]
+    pages = [
+        *ROOT.glob("*.html"),
+        ROOT / "aero" / "index.html",
+        ROOT / "lyfe" / "index.html",
+        ROOT / "lyfe" / "connect.html",
+        *(ROOT / name / "index.html" for name in ("devices", "2piarc", "downloads")),
+        *(ROOT / "research").rglob("*.html"),
+    ]
     for page in pages:
         html = page.read_text(encoding="utf-8")
         for url in LINK_RE.findall(html):
@@ -177,6 +184,9 @@ def check_brand_and_indexing():
             "https://sonnesystems.com/lyfe/",
             "https://sonnesystems.com/lyfe/connect.html",
             "https://sonnesystems.com/about.html",
+            "https://sonnesystems.com/devices/",
+            "https://sonnesystems.com/2piarc/",
+            "https://sonnesystems.com/downloads/",
         }
         if locations != expected_locations:
             PROBLEMS.append("indexing: sitemap.xml does not contain exactly the canonical public URLs")
