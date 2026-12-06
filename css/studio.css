@@ -308,3 +308,18 @@ body:has(.studio-film[open]) { overflow: hidden; }
   .studio-site *, .studio-site *::before, .studio-site *::after { animation: none !important; transition: none !important; }
   .studio-enter-ready [data-enter].studio-awaiting { opacity: 1; transform: none; }
 }
+
+.studio-vision-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4.7vw, 68px);
+}
+.studio-vision-hero h1 { font-size: clamp(3rem, 5.5vw, 6rem); }
+.studio-vision-image { animation-delay: 100ms; }
+.studio-vision-image figcaption { color: #d0cbc2; }
+
+@media (max-width: 790px) {
+  .studio-vision-layout { grid-template-columns: 1fr; }
+  .studio-vision-hero h1 { font-size: clamp(2.9rem, 10.45vw, 4.9rem); }
+}
