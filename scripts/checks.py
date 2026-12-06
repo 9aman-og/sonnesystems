@@ -56,6 +56,7 @@ def check_links():
         ROOT / "lyfe" / "index.html",
         ROOT / "lyfe" / "connect.html",
         ROOT / "altpsi" / "app" / "index.html",
+        ROOT / "altpsi" / "app" / "connect.html",
         ROOT / "altpsi" / "app-next" / "index.html",
         *(ROOT / name / "index.html" for name in ("devices", "2piarc", "downloads", "lab")),
         *(ROOT / "research").rglob("*.html"),

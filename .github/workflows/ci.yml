@@ -18,7 +18,7 @@ jobs:
       - run: python -m unittest discover -s scripts -p 'test_renew_pages_certificate.py'
 
   aero-shell:
-    name: Product shells and research demos
+    name: Deployed Aero shell and safety boundary
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +41,20 @@ jobs:
           node lyfe/aero-core.test.js
           node lyfe/cloud.test.js
           node --test scripts/workspace.test.js
+
+  workspace-browser:
+    name: Workspace browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/sonne-browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/sonne-browser/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          NODE_PATH="$RUNNER_TEMP/sonne-browser/node_modules" node --test scripts/workspace-browser.test.js
 
   backend-tests:
     name: Backend tests

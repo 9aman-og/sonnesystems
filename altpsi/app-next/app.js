@@ -654,7 +654,7 @@
       var route = currentRoute();
       if (!location.hash) history.replaceState(null, "", location.pathname + "#/now");
       vm.route = route.name;
-      vm.projectId = route.projectId ? decodeURIComponent(route.projectId) : "";
+      vm.projectId = route.projectId;
       render();
       resizeInput();
       refreshAttention(true);
