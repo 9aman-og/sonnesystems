@@ -39,7 +39,7 @@
   </url>
   <url>
     <loc>https://sonnesystems.com/devices/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://sonnesystems.com/2piarc/</loc>
@@ -48,5 +48,9 @@
   <url>
     <loc>https://sonnesystems.com/downloads/</loc>
     <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://sonnesystems.com/vision/</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
 </urlset>
