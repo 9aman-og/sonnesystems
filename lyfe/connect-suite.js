@@ -177,18 +177,16 @@
   }
 
   function modal(title, copy, body, wide) {
-    var root = document.getElementById("modal-root");
-    root.innerHTML = '<div class="modal-overlay suite-modal-overlay" data-suite-action="modal-backdrop">' +
-      '<section class="modal-card suite-modal-card ' + (wide ? "modal-wide" : "") + '" role="dialog" aria-modal="true" aria-labelledby="suite-modal-title">' +
-      '<header class="modal-head"><div><h2 id="suite-modal-title">' + esc(title) + '</h2>' + (copy ? '<p>' + esc(copy) + '</p>' : "") + '</div>' +
-      '<button class="modal-close" type="button" data-suite-action="modal-close" aria-label="Close">×</button></header>' + body + '</section></div>';
-    document.body.classList.add("modal-open");
-    setTimeout(function () { var focus = root.querySelector("input, textarea, button"); if (focus) focus.focus(); }, 20);
+    window.LyfeConnectDialog.open(
+      '<header class="modal-head"><div><h2>' + esc(title) + '</h2>' + (copy ? '<p>' + esc(copy) + '</p>' : "") + '</div>' +
+      '<button class="modal-close" type="button" data-suite-action="modal-close" aria-label="Close">×</button></header>' + body,
+      wide,
+      wide ? "suite-modal-card modal-wide" : "suite-modal-card"
+    );
   }
 
   function closeModal() {
-    document.getElementById("modal-root").innerHTML = "";
-    document.body.classList.remove("modal-open");
+    window.LyfeConnectDialog.close();
   }
 
   function renderStories() {
@@ -448,7 +446,6 @@
     if (!target) return;
     var action = target.dataset.suiteAction;
     if (action === "modal-close") { closeModal(); return; }
-    if (action === "modal-backdrop" && event.target === target) { closeModal(); return; }
     if (action === "auth") { showAuth(); return; }
     if (action === "settings") { showSettings(); return; }
     if (action === "guest-sign-in") { closeModal(); notify("Continuing on this device. Sign in anytime to sync."); return; }
@@ -562,10 +559,6 @@
     } else if (kind === "settings") {
       suite.settings.density = String(data.get("density") || "comfortable"); suite.settings.autoplay = data.get("autoplay") === "on"; suite.settings.allowMessages = String(data.get("allowMessages") || "connections"); suite.settings.profileDiscoverable = data.get("discoverable") === "on"; suite.settings.showActivity = data.get("activity") === "on"; suite.settings.emailDigest = String(data.get("emailDigest") || "weekly"); suite.settings.pushMentions = data.get("pushMentions") === "on"; suite.settings.syncToLyfe = data.get("syncToLyfe") === "on"; document.documentElement.dataset.connectDensity = suite.settings.density; saveSuite("Settings saved."); closeModal();
     }
-  });
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && document.querySelector(".suite-modal-overlay")) closeModal();
   });
 
   async function initAuth() {

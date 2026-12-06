@@ -1,5 +1,5 @@
 {
-  "name": "Lyfe - your life, lightly kept",
+  "name": "Lyfe",
   "short_name": "Lyfe",
   "description": "A calm life workspace with Aero, your personal intelligence layer across tasks, projects, notes, connections, and context.",
   "start_url": "./index.html",
@@ -7,8 +7,8 @@
   "id": "lyfe-app",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "background_color": "#f4f0e8",
+  "theme_color": "#f4f0e8",
   "categories": ["productivity", "lifestyle", "utilities"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

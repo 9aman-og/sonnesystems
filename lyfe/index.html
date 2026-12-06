@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" class="lyfe-studio" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -21,7 +21,7 @@
   document.documentElement.setAttribute("data-theme", mode);
   document.addEventListener("DOMContentLoaded", function () {
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", mode === "light" ? "#e9f1fb" : "#050505");
+    if (meta) meta.setAttribute("content", mode === "light" ? "#f4f0e8" : "#171819");
   });
 })();
 </script>
@@ -30,7 +30,7 @@
 
 <!-- installable Android / PWA -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#f4f0e8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -45,6 +45,7 @@
 <link rel="dns-prefetch" href="https://picsum.photos">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Unbounded:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css?v=aero-core-14">
+<link rel="stylesheet" href="../css/workspace.css?v=1">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -53,7 +54,10 @@
 
 <div id="app">
   <aside id="sidebar">
-    <nav id="nav" aria-label="Sections"></nav>
+    <button class="lyfe-brand" type="button" data-action="nav" data-view="today" aria-label="Lyfe home">
+      <img src="../assets/lyfe_logo.png" alt=""><span>Lyfe</span>
+    </button>
+    <nav id="nav" aria-label="Workspace"></nav>
     <div class="side-foot">
       <button class="linklike" data-action="settings">Settings</button>
       <span class="sep" id="signin-sep">·</span>
@@ -61,31 +65,26 @@
     </div>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </aside>
-  <main id="main" tabindex="-1"></main>
+  <main id="main" tabindex="-1" aria-busy="true">
+    <p class="workspace-loading" role="status">Opening Lyfe</p>
+    <noscript><p class="workspace-no-script">Enable JavaScript to open Lyfe.</p></noscript>
+  </main>
 </div>
 
 <div id="auth-gate" hidden role="dialog" aria-modal="true" aria-label="Sign in to Lyfe">
   <div class="auth-shell">
     <section class="auth-story" aria-labelledby="auth-story-title">
-      <div class="auth-story-brand"><img src="../assets/aero_logo.svg" alt=""><span>Aero × Lyfe</span></div>
+      <a class="auth-story-brand" href="../"><img src="../assets/SonneSystemsCompanyLogo.svg" alt=""><span>Sonne Systems</span></a>
       <div class="auth-story-main">
-        <span class="auth-kicker">ONE PLACE TO THINK AND DO</span>
-        <h1 id="auth-story-title">Say less.<br>Aero carries the context.</h1>
-        <p>Lyfe holds your work, notes, inbox, and people. Aero turns that context into a clear next move.</p>
-        <div class="auth-promise-grid">
-          <div><b>Context you choose</b><span>Every source has its own switch.</span></div>
-          <div><b>Memory you can inspect</b><span>Teach it, correct it, or forget it.</span></div>
-          <div><b>Changes you approve</b><span>Nothing moves without a preview.</span></div>
-        </div>
+        <h1 id="auth-story-title">Your day, in one place.</h1>
+        <p>Keep tasks, notes, and projects together. Ask Aero to help you decide what comes next.</p>
       </div>
-      <p class="auth-boundary">Private by default. Your workspace is never public.</p>
+      <a class="auth-boundary" href="privacy.html">Privacy and data controls <span aria-hidden="true">↗</span></a>
     </section>
     <section class="auth-card">
-      <div class="auth-mark" aria-hidden="true">
-        <img src="../assets/lyfe_logo.png" alt="">
-      </div>
-      <h2 class="auth-title">Welcome to Lyfe</h2>
-      <p class="auth-tag">your day, in one place</p>
+      <div class="auth-mark" aria-hidden="true"><img src="../assets/lyfe_logo.png" alt=""></div>
+      <h2 class="auth-title">Open Lyfe</h2>
+      <p class="auth-tag">Sign in to sync your workspace across devices.</p>
       <button class="auth-btn auth-google" data-action="auth-google" type="button">
         <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -108,8 +107,8 @@
         <button class="auth-change-email" data-action="auth-change-email" type="button">Use another email</button>
       </form>
       <p class="auth-error" data-auth-error role="alert" hidden></p>
-      <button class="auth-btn auth-guest" data-action="auth-guest" type="button">Continue privately on this device</button>
-      <p class="auth-fine">Guest mode stays on this device. Sign in only when you want private cross-device sync.</p>
+      <button class="auth-btn auth-guest" data-action="auth-guest" type="button">Continue on this device</button>
+      <p class="auth-fine">In guest mode, your workspace is stored in this browser.</p>
     </section>
   </div>
 </div>
@@ -122,20 +121,11 @@
 <script src="cloud.js?v=aero-core-12"></script>
 <script src="aero-core.js?v=aero-core-12"></script>
 <script src="aero-knowledge.js?v=aero-core-10"></script>
-<script src="app.js?v=aero-core-14"></script>
+<script src="app.js?v=workspace-1"></script>
 <script>
-/* register the service worker so Lyfe installs + runs offline on Android.
-   only over http/https (not file://). */
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  var workerRefreshKey = "lyfe.worker.refresh.aeroCore11";
-  if (!sessionStorage.getItem(workerRefreshKey)) {
-    navigator.serviceWorker.addEventListener("controllerchange", function () {
-      sessionStorage.setItem(workerRefreshKey, "1");
-      location.reload();
-    }, { once: true });
-  }
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js?v=aero-core-14").catch(function () { /* offline install optional */ });
+    navigator.serviceWorker.register("sw.js?v=workspace-1").catch(function () { /* Offline installation is optional. */ });
   });
 }
 </script>

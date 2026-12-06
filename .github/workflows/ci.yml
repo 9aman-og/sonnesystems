@@ -18,7 +18,7 @@ jobs:
       - run: python -m unittest discover -s scripts -p 'test_renew_pages_certificate.py'
 
   aero-shell:
-    name: Deployed Aero shell and safety boundary
+    name: Product shells and research demos
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +34,13 @@ jobs:
           node --check altpsi/app-next/ui/views.js
           node altpsi/app-next/core/aero.test.js
           node altpsi/app-next/core/attention.test.js
+          node --check lyfe/app.js
+          node --check lyfe/connect.js
+          node --check lyfe/connect-suite.js
+          node --check lab/lab.js
+          node lyfe/aero-core.test.js
+          node lyfe/cloud.test.js
+          node --test scripts/workspace.test.js
 
   backend-tests:
     name: Backend tests

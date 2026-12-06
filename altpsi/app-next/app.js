@@ -75,7 +75,11 @@
     var value = location.hash.replace(/^#\/?/, "").split("?")[0];
     var parts = value.split("/").filter(Boolean);
     if (["now", "work", "archive", "settings"].indexOf(parts[0]) < 0) return { name: "now", projectId: "" };
-    return { name: parts[0], projectId: parts[0] === "work" ? parts[1] || "" : "" };
+    var projectId = "";
+    if (parts[0] === "work" && parts[1]) {
+      try { projectId = decodeURIComponent(parts[1]); } catch (error) { /* Open the work list for a malformed link. */ }
+    }
+    return { name: parts[0], projectId: projectId };
   }
 
   function navigate(name, projectId) {
@@ -92,8 +96,8 @@
       var route = button.getAttribute("data-route");
       var active = route === vm.route && route !== "settings";
       button.classList.toggle("is-active", active);
-      if (button.classList.contains("nav-item")) {
-        if (active) button.setAttribute("aria-current", "page");
+      if (button.matches(".primary-nav button, .mobile-nav button, .profile-button")) {
+        if (route === vm.route) button.setAttribute("aria-current", "page");
         else button.removeAttribute("aria-current");
       }
     });
@@ -123,10 +127,10 @@
   function applyRoute() {
     var route = currentRoute();
     vm.route = route.name;
-    vm.projectId = route.projectId ? decodeURIComponent(route.projectId) : "";
+    vm.projectId = route.projectId;
     closeOverlay(false);
     render();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function focusFirst(root) {
@@ -138,10 +142,11 @@
   }
 
   function openOverlay(html, type) {
-    returnFocus = document.activeElement;
+    if (!overlay.classList.contains("is-open")) returnFocus = document.activeElement;
     overlay.className = "overlay is-open " + (type || "sheet-overlay");
     overlay.innerHTML = '<div class="overlay-scrim" data-action="close-sheet"></div>' + html;
     document.body.classList.add("overlay-open");
+    shell.inert = true;
     focusFirst(overlay);
   }
 
@@ -150,7 +155,8 @@
     overlay.className = "";
     overlay.innerHTML = "";
     document.body.classList.remove("overlay-open");
-    if (restore !== false && returnFocus && returnFocus.isConnected) returnFocus.focus();
+    shell.inert = false;
+    if (restore !== false && returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
     returnFocus = null;
   }
 

@@ -712,7 +712,7 @@ function applyTheme() {
   document.documentElement.setAttribute("data-theme", mode);
   // keep the browser chrome (address bar / PWA titlebar) in step with the theme
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", mode === "light" ? "#e9f1fb" : "#050505");
+  if (meta) meta.setAttribute("content", mode === "light" ? "#f4f0e8" : "#171819");
 }
 
 /* ---------------- generic ui ---------------- */
@@ -1186,9 +1186,7 @@ function viewToday() {
   const t = todayStr();
   const hour = new Date().getHours();
   const part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-  const partCap = part.charAt(0).toUpperCase() + part.slice(1);   // "Good Morning"
   const name = (d.settings.name || "").trim();
-  const who = name || "Human";   // greeting knows their name once onboarded
 
   const open = d.tasks.filter(x => x.status !== "done");
   const overdue = open.filter(x => x.due && x.due < t).sort(taskCmp);
@@ -1217,7 +1215,7 @@ function viewToday() {
   const wanderFact = FACTS[state.factIndex % FACTS.length];
   const [wanderName, wanderCountry, wanderBlurb, wanderWiki] = wanderPlace;
   const wanderHome = `<section class="home-wander" aria-labelledby="home-wander-title">
-    <div class="home-wander-head"><div><span class="eyebrow">WANDER / A FIVE MINUTE WINDOW</span><h2 id="home-wander-title">Put a little world back into the day.</h2></div><div><button class="btn" data-action="save-wander">Keep this</button><button class="btn btn-primary" data-action="new-wander">Somewhere else ↗</button></div></div>
+    <div class="home-wander-head"><div><span class="eyebrow">WANDER</span><h2 id="home-wander-title">A short break</h2></div><div><button class="btn" data-action="save-wander">Keep this</button><button class="btn btn-primary" data-action="new-wander">Somewhere else ↗</button></div></div>
     <section class="wander-hero home-wander-hero tilt" data-wiki="${esc(wanderWiki)}">
       <div class="wander-loading" aria-hidden="true"><i></i><span class="wl-tuning">TUNING SIGNAL..</span><span class="wl-lost">NO SIGNAL · IMAGINE IT..</span></div>
       <img id="wander-photo" alt="${esc(wanderName)}, ${esc(wanderCountry)}">
@@ -1247,7 +1245,7 @@ function viewToday() {
         overdue.map(x => taskRow(x)).join("")}${
         dueToday.map(x => taskRow(x, { hideDue: true })).join("")}${
         doneToday.map(x => taskRow(x, { hideDue: true })).join("")}</ul>`
-    : emptyState("Nothing on your plate today.");
+    : emptyState("No tasks due today.");
 
   const projList = activeProjects.length
     ? activeProjects.map(p => `
@@ -1267,254 +1265,66 @@ function viewToday() {
         </div>`).join("")
     : emptyState("No notes yet.");
 
-  const li = levelInfo();
-  const level = li.lvl + 1;
-  const score = li.pct;
-  const finished = d.tasks.filter(x => x.status === "done").length;
-  const streak = (d.game && d.game.streak) || 0;
-  // daily tracker: today's completed vs a gentle goal of 3
-  const doneN = doneToday.length;
-  const goalN = Math.max(3, doneN);
-  const ringPct = Math.min(100, Math.round(doneN / goalN * 100));
-  const dailyRing = `<div class="daily-ring-wrap">
-    <div class="daily-ring" style="--p:${ringPct}"><span>${doneN}<small>/${goalN}</small></span></div>
-    <div class="daily-ring-meta"><span class="eyebrow">TODAY</span><b>${doneN} done</b><p>${streak > 0 ? "▲ " + streak + " day streak" : "start a streak today"}</p></div>
-  </div>`;
-  const aeroHomeThought = overdue.length
-    ? "One thing slipped. Pick it up or give it a new date."
-    : "Nothing is urgent. Use the space well.";
-  const aeroHomeBody = `<div class="aero-home-lockup"><img src="../assets/aero_logo.svg" alt=""><span><small>AERO</small><b>Ready with your Lyfe context</b></span></div>
-    <h2>${aeroHomeThought}</h2>
-    <div class="aero-home-prompts" aria-label="Ask Aero">
-      <button type="button" data-action="aero-from-source" data-source="today" data-prompt="what actually matters right now?">what matters?</button>
-      <button type="button" data-action="aero-from-source" data-source="today" data-prompt="plan my next focused hour">plan an hour</button>
-      <button type="button" data-action="aero-from-source" data-source="today" data-prompt="what changed across my Lyfe?">what changed?</button>
-    </div>
-    <button class="btn" data-action="nav" data-view="sol">Open Aero</button>`;
+  const progress = levelInfo();
+  const learning = d.education.filter(item => item.status === "in-progress").length;
+  const dueCount = overdue.length + dueToday.length;
+  const summary = dueCount
+    ? `${dueCount} ${dueCount === 1 ? "task needs" : "tasks need"} attention today.`
+    : open.length ? `${open.length} open ${open.length === 1 ? "task" : "tasks"}. Your schedule is clear today.`
+    : "Start with a task, a note, or a conversation with Aero.";
 
-  // the two identities are two different buildings on the same data.
-  // CRYSTAL (light): glass showroom - 3D disc hero, bento deck, holo endcap.
-  if (resolvedTheme() === "light") {
-    const learning = d.education.filter(x => x.status === "in-progress").length;
-    return `<div class="cx-stage">
-    <section class="cx-hero" data-reveal>
-      <div class="cx-hero-copy">
-        <div class="cx-kicker home-index">LYFE ::CRYSTAL • ${esc(fmtLongISO(t))}</div>
-        <h1 class="cx-title">Good ${partCap},<br>${esc(who)}<span class="blink-dot">.</span></h1>
-        <p class="cx-deck">${open.length
-          ? `<b>${open.length} open loop${open.length === 1 ? "" : "s"}</b> in orbit - everything else is handled.`
-          : `Nothing waiting on you. <b>Choose what deserves your attention.</b>`}</p>
-        <div class="cx-cta">
-          <button class="btn btn-primary cx-btn-big" data-action="new-task">+ capture</button>
-          <button class="btn cx-btn-big" data-action="nav" data-view="sol">${icon("sol")} talk to Aero</button>
-        </div>
+  return `<div class="lyfe-today">
+    <section class="lyfe-today-head" aria-labelledby="lyfe-today-title">
+      <div>
+        <p class="eyebrow">${esc(fmtLongISO(t))}</p>
+        <h1 id="lyfe-today-title">Good ${part}${name ? ", " + esc(name) : ""}.</h1>
+        <p>${summary}</p>
       </div>
-
-      <div class="cx-hero-disc" aria-hidden="true">
-        <div class="cx-float">
-          <i class="cx-petal p1"></i><i class="cx-petal p2"></i><i class="cx-petal p3"></i>
-          <div class="cx-core">
-            <i class="cx-core-ring rb"></i>
-            <span class="cx-core-logo"><img src="../assets/aero_logo.svg" alt=""></span>
-            <i class="cx-core-ring rf"></i>
-            <i class="cx-core-orbiter"><i></i></i>
-            <span class="cx-core-badge">::2K</span>
-            <span class="cx-core-label">personal system · crystal</span>
-          </div>
-          <span class="cx-glint g1">✦</span><span class="cx-glint g2">✧</span><span class="cx-glint g3">✦</span>
-        </div>
-      </div>
-
-      <div class="cx-stats">
-        <button class="cx-stat" data-action="nav" data-view="tasks"><b>${overdue.length + dueToday.length}</b><span>due now</span></button>
-        <button class="cx-stat" data-action="nav" data-view="projects"><b>${activeProjects.length}</b><span>projects live</span></button>
-        <button class="cx-stat" data-action="nav" data-view="work"><b>${fmtHours(wh)}h</b><span>work logged</span></button>
-        <button class="cx-stat" data-action="nav" data-view="education"><b>${learning}</b><span>learning</span></button>
-        <button class="cx-stat cx-stat-sol" data-action="nav" data-view="sol">${aeroBrandMark(30, "aero-home-status")}<span>aero</span></button>
-      </div>
+      <button class="btn btn-primary" type="button" data-action="new-task">New task <span aria-hidden="true">+</span></button>
     </section>
-
-    ${homeTabs}
-
-    ${gmailRailHtml()}
-
-    <section class="cx-bento">
-      <section class="panel tilt cx-tile cx-queue">
-        <div class="panel-head">
-          <div><span class="eyebrow">TODAY'S QUEUE</span><h2>Do the next thing.</h2></div>
-          <span class="queue-count">${overdue.length + dueToday.length} live</span>
-        </div>
+    <nav class="lyfe-metrics" aria-label="Workspace overview">
+      <button type="button" data-action="nav" data-view="tasks"><b>${dueCount}</b><span>Due today or overdue</span></button>
+      <button type="button" data-action="nav" data-view="projects"><b>${allActiveProjects.length}</b><span>Active projects</span></button>
+      <button type="button" data-action="nav" data-view="work"><b>${fmtHours(wh)}h</b><span>Work this week</span></button>
+      <button type="button" data-action="nav" data-view="education"><b>${learning}</b><span>Learning in progress</span></button>
+    </nav>
+    <div class="lyfe-today-grid">
+      <section class="panel lyfe-today-queue" aria-labelledby="lyfe-queue-heading">
+        <div class="panel-head"><h2 id="lyfe-queue-heading">Today's queue</h2><button class="linklike" type="button" data-action="nav" data-view="tasks">All tasks ↗</button></div>
         <div class="panel-body">
-          <form class="quick-add command-add" data-form="quick-task-today">
-            <span>+</span>
-            <input type="text" id="qa-title" name="title" maxlength="200" placeholder="Type it before it disappears…" autocomplete="off">
-            <button class="btn btn-primary btn-sm" type="submit">LOCK</button>
+          <form class="quick-add" data-form="quick-task-today">
+            <input type="text" id="qa-title" name="title" maxlength="200" placeholder="Add a task for today" autocomplete="off" required aria-label="Task title">
+            <button class="btn btn-primary" type="submit">Add</button>
           </form>
           ${dayList}
         </div>
       </section>
-
-      <section class="panel tilt cx-tile cx-level">
-        <span class="eyebrow">${esc(li.name.toUpperCase())} · ${li.xp} XP</span>
-        <div class="cx-level-row">
-          <div class="level-orb" style="--score:${score * 3.6}deg"><span>LVL</span><b>${String(level).padStart(2, "0")}</b></div>
-          <div class="cx-level-copy"><b>${finished}</b><p>things finished · ${li.need - li.into} XP to level ${level + 1}</p></div>
+      <section class="panel lyfe-today-aero" aria-labelledby="lyfe-aero-heading">
+        <div class="aero-home-lockup"><img src="../assets/aero_logo.svg" alt=""><h2 id="lyfe-aero-heading">Aero</h2></div>
+        <p>Use your Lyfe context to pick a next step.</p>
+        <div class="aero-home-prompts" aria-label="Start a conversation">
+          <button type="button" data-action="aero-from-source" data-source="today" data-prompt="What needs my attention today?">What needs my attention?</button>
+          <button type="button" data-action="aero-from-source" data-source="today" data-prompt="Plan my next focused hour">Plan a focused hour</button>
         </div>
+        <button class="btn" type="button" data-action="nav" data-view="sol">Open Aero ↗</button>
       </section>
-
-      <section class="panel tilt cx-tile cx-ring">${dailyRing}</section>
-
-      <section class="panel tilt cx-tile heat-card cx-heat">
-        <span class="eyebrow">LAST 30 DAYS</span>
-        ${heat30()}
-        <p class="heat-cap">brighter = more finished · dot = you showed up</p>
-      </section>
-
-      <section class="panel tilt cx-tile cx-projects">
-        <div class="panel-head"><h2>Projects</h2><button class="linklike" data-action="nav" data-view="projects">OPEN ALL ↗</button></div>
+      <section class="panel">
+        <div class="panel-head"><h2>Projects</h2><button class="linklike" type="button" data-action="nav" data-view="projects">All projects ↗</button></div>
         <div class="panel-body">${projList}</div>
       </section>
-
-      <section class="panel tilt cx-tile cx-notes">
-        <div class="panel-head"><h2>Memory bank</h2><button class="linklike" data-action="nav" data-view="notes">OPEN NOTES ↗</button></div>
+      <section class="panel">
+        <div class="panel-head"><h2>Recent notes</h2><button class="linklike" type="button" data-action="nav" data-view="notes">All notes ↗</button></div>
         <div class="panel-body">${noteList}</div>
       </section>
-
-      <section class="panel tilt cx-tile mini-sol-card cx-solcard">
-        ${aeroHomeBody}
-      </section>
-
-      <a class="cx-connect-card" href="connect.html">
-        <span class="cx-connect-mark"><img src="../assets/lyfe_connect_logo.svg" alt=""></span>
-        <span class="cx-connect-copy"><span class="eyebrow">LYFE CONNECT / PRIVATE PREVIEW</span><strong>Find the people and rooms your work needs.</strong><span>A calmer network for collaborators, work posts, focused Circles, and shared project pages.</span></span>
-        <span class="cx-connect-link">OPEN CONNECT <span aria-hidden="true">↗</span></span>
-      </a>
-      ${connectInbox}
-    </section>
-
-    <div class="home-reset-deck">${wanderHome}${calmHome}</div>
-
-    <section class="cx-endcap" data-reveal>
-      <i class="cx-endcap-disc" aria-hidden="true"></i>
-      <span class="cx-endcap-kicker">START WHERE YOU ARE.</span>
-      <h2>Choose one thing.<br>Begin there.</h2>
-      <a class="btn btn-primary" href="#home-wander-title">open Wander ${icon("wander")}</a>
-    </section>
-  </div>`;
-  }
-
-  // ORBIT (dark): the cinematic control room, unchanged.
-  return `<div class="home-stage">
-    <section class="home-intro">
-      <div class="home-index">LYFE / ${String(new Date().getMonth() + 1).padStart(2, "0")}.${String(new Date().getDate()).padStart(2, "0")}</div>
-      <div class="home-title-row">
-        <h1>Good ${partCap}, ${esc(who)}<span class="blink-dot">.</span></h1>
-        <div class="home-actions">
-          <button class="btn ghost-pill" data-action="nav" data-view="sol">${icon("sol")} talk to Aero</button>
-          <button class="btn btn-primary punch-pill" data-action="new-task">+ capture</button>
-        </div>
-      </div>
-      <p class="home-deck">Everything important, held lightly. <span>No clutter. No guilt.</span></p>
-    </section>
-
-    <section class="cosmos-hero">
-      <div class="grid-scene" aria-hidden="true">
-        <div class="sky-body" id="sky-body"><i class="sky-crater c1"></i><i class="sky-crater c2"></i><i class="sky-crater c3"></i></div>
-        <div class="grid-glow" id="grid-glow-line"></div>
-        <div class="grid-floor"></div>
-        <div class="scanlines"></div>
-      </div>
-      <div class="cosmos-top"><span>PERSONAL SYSTEM / LIVE</span><span>${esc(fmtLongISO(t))}</span></div>
-      <div class="cosmos-copy">
-        <span class="signal-dot"></span>
-        <p>YOUR DAY, RIGHT NOW</p>
-        <h2>${open.length}<small> open loop${open.length === 1 ? "" : "s"}</small></h2>
-      </div>
-      <button class="sol-chip" data-action="nav" data-view="sol" aria-label="Open Aero">
-        ${aeroBrandMark(42, "aero-home-status")}
-        <span class="sol-chip-txt">
-          <span class="sol-chip-main">AERO</span>
-          <span class="sol-chip-sub">tap to use your Lyfe context</span>
-        </span>
-      </button>
-      <div class="orbit-dock">
-        <button data-action="nav" data-view="tasks"><b>${overdue.length + dueToday.length}</b><span>due now</span></button>
-        <button data-action="nav" data-view="projects"><b>${activeProjects.length}</b><span>projects</span></button>
-        <button data-action="nav" data-view="work"><b>${fmtHours(wh)}h</b><span>work logged</span></button>
-        <button data-action="nav" data-view="education"><b>${d.education.filter(x => x.status === "in-progress").length}</b><span>learning</span></button>
-      </div>
-    </section>
-
+    </div>
     ${homeTabs}
-
     ${gmailRailHtml()}
-
-    <section class="home-grid">
-      <div class="home-focus">
-        <div class="section-number">01 / NOW</div>
-        <section class="panel tilt home-task-panel">
-          <div class="panel-head">
-            <div><span class="eyebrow">TODAY'S QUEUE</span><h2>Do the next thing.</h2></div>
-            <span class="queue-count">${overdue.length + dueToday.length} live</span>
-          </div>
-          <div class="panel-body">
-            <form class="quick-add command-add" data-form="quick-task-today">
-              <span>+</span>
-              <input type="text" id="qa-title" name="title" maxlength="200" placeholder="Type it before it disappears…" autocomplete="off">
-              <button class="btn btn-primary btn-sm" type="submit">LOCK</button>
-            </form>
-            ${dayList}
-          </div>
-        </section>
-      </div>
-
-      <div class="home-side">
-        <div class="section-number">02 / SIGNAL</div>
-        <section class="panel tilt level-card">
-          <div class="level-orb" style="--score:${score * 3.6}deg"><span>LVL</span><b>${String(level).padStart(2, "0")}</b></div>
-          <div><span class="eyebrow">${esc(li.name.toUpperCase())} · ${li.xp} XP</span><h2>${finished} things finished</h2><p>${li.need - li.into} XP to level ${level + 1}.</p></div>
-        </section>
-        <section class="panel tilt">${dailyRing}</section>
-        <section class="panel tilt heat-card">
-          <span class="eyebrow">LAST 30 DAYS</span>
-          ${heat30()}
-          <p class="heat-cap">brighter = more finished · dot = you showed up</p>
-        </section>
-      </div>
-    </section>
-
-    <section class="home-wide">
-      <div class="section-number">03 / IN MOTION</div>
-      <div class="wide-columns">
-        <section class="panel tilt">
-          <div class="panel-head"><h2>Projects</h2><button class="linklike" data-action="nav" data-view="projects">OPEN ALL ↗</button></div>
-          <div class="panel-body">${projList}</div>
-        </section>
-        <section class="panel tilt">
-          <div class="panel-head"><h2>Memory bank</h2><button class="linklike" data-action="nav" data-view="notes">OPEN NOTES ↗</button></div>
-          <div class="panel-body">${noteList}</div>
-        </section>
-        <section class="panel tilt mini-sol-card">
-          ${aeroHomeBody}
-        </section>
-        <a class="panel tilt connect-card" href="connect.html">
-          <span class="connect-card-mark"><img src="../assets/lyfe_connect_logo.svg" alt=""></span>
-          <span class="eyebrow">LYFE CONNECT / PRIVATE PREVIEW</span>
-          <strong>Find the people and rooms your work needs.</strong>
-          <span>Discover collaborators, share work in context, and turn a useful thread into organized action.</span>
-          <span class="btn">open connect <span aria-hidden="true">↗</span></span>
-        </a>
-        ${connectInbox}
-      </div>
-    </section>
-
+    ${connectInbox}
+    <details class="panel lyfe-progress">
+      <summary>Activity <span>${doneToday.length} completed today</span></summary>
+      <div class="panel-body"><p>Level ${progress.lvl + 1} · ${progress.xp} XP · ${d.game?.streak || 0} day streak</p>${heat30()}</div>
+    </details>
     <div class="home-reset-deck">${wanderHome}${calmHome}</div>
-
-    <section class="home-endcap">
-      <span>START WHERE YOU ARE.</span>
-      <h2>Choose one thing.<br>Begin there.</h2>
-      <a class="btn btn-primary" href="#home-wander-title">open Wander ${icon("wander")}</a>
-    </section>
   </div>`;
 }
 
@@ -2367,7 +2177,7 @@ function viewSol() {
   const memoryCount = metrics.activeMemories + " kept" + (metrics.candidateMemories ? " · " + metrics.candidateMemories + " candidate" + (metrics.candidateMemories === 1 ? "" : "s") : "");
   const proofLabel = metrics.proofReady ? "working" : "learning your baseline";
   return `<header class="aero-head">
-      <div class="aero-title-lockup"><img src="../assets/aero_logo.svg" alt=""><div><span class="eyebrow">YOUR OPERATING LAYER</span><h1>Aero</h1><p>One context. Clear routes. Reviewable actions.</p></div></div>
+      <div class="aero-title-lockup"><img src="../assets/aero_logo.svg" alt=""><div><h1>Aero</h1><p>Ask about your workspace or prepare a change.</p></div></div>
       <div class="aero-head-actions"><span class="sol-status">${statusHtml}</span><button class="linklike" data-action="settings">Controls</button><button class="linklike" data-action="sol-clear">Clear chat</button></div>
     </header>
     <div class="aero-workspace">
@@ -3505,78 +3315,23 @@ window.addEventListener("scroll", () => {
   });
 }, { passive: true });
 
-/* the app's one logo: a half sun on the horizon whose rays ARE the nav -
-   one ray per section, the lit ray sweeps as you move through the app */
-function sunNav() {
-  const cx = 100, cy = 100, r1 = 40, r2 = 76;
-  const step = 180 / VIEWS.length;
-  const rays = VIEWS.map((v, i) => {
-    const a = (180 - (i + 0.5) * step) * Math.PI / 180;
-    const x1 = (cx + Math.cos(a) * r1).toFixed(1), y1 = (cy - Math.sin(a) * r1).toFixed(1);
-    const x2 = (cx + Math.cos(a) * r2).toFixed(1), y2 = (cy - Math.sin(a) * r2).toFixed(1);
-    const active = topSectionOf(state.view) === v.id;
-    const ping = v.id === "sol" && state.unread > 0;
-    return `<g class="ray ${active ? "active" : ""} ${ping ? "ping" : ""}" data-action="nav" data-view="${v.id}" data-raylabel="${esc(v.label)}">
-      <line class="ray-hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
-      <line class="ray-line" pathLength="100" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
-      <title>${esc(v.label)}</title>
-    </g>`;
-  }).join("");
-  const activeLabel = (VIEWS.find(v => v.id === topSectionOf(state.view)) || VIEWS[0]).label;
-  return `<div class="sunnav">
-    <svg viewBox="0 0 200 106" aria-label="Sun navigation">
-      <path class="sun-disc" d="M 70 100 A 30 30 0 0 1 130 100"/>
-      <line class="horizon" x1="12" y1="100" x2="188" y2="100"/>
-      ${rays}
-    </svg>
-    <div class="sunnav-foot">
-      <button class="brand-mark" data-action="nav" data-view="today">Lyfe</button>
-      <span id="sunnav-label">${esc(activeLabel)}</span>
-    </div>
-  </div>`;
-}
-
-function hudHtml() {
-  const g = state.data.game || { xp: 0, streak: 0 };
-  const li = levelInfo();
-  return `<div class="hud" data-action="nav" data-view="today" title="Level ${li.lvl + 1} · ${li.xp} XP · ${g.streak || 0} day streak">
-    <div class="hud-top">
-      <span class="hud-lvl">LVL ${String(li.lvl + 1).padStart(2, "0")} · ${esc(li.name)}</span>
-      <span class="hud-streak">${(g.streak || 0) > 0 ? "▲ " + g.streak : "▲ 0"}</span>
-    </div>
-    <div class="hud-bar"><i style="width:${li.pct}%"></i></div>
-    <div class="hud-xp">${li.into} / ${li.need} XP</div>
-  </div>`;
-}
-
 function renderNav() {
   const openCt = state.data.tasks.filter(x => x.status !== "done").length;
   const connectActivity = connectSummary();
   const connectNav = `<a class="nav-item nav-connect" href="connect.html" aria-label="Open Lyfe Connect">
     <span class="nav-connect-mark"><img src="../assets/lyfe_connect_logo.svg" alt=""></span>
     <span>Connect</span>
-    ${connectActivity.unread ? `<span class="nav-count">${connectActivity.unread}</span>` : `<span class="nav-connect-pulse" aria-hidden="true"></span>`}
+    ${connectActivity.unread ? `<span class="nav-count">${connectActivity.unread}</span>` : ""}
   </a>`;
-  document.getElementById("nav").innerHTML = sunNav() + VIEWS.map(v => `
-    <button class="nav-item ${topSectionOf(state.view) === v.id ? "active" : ""}" data-action="nav" data-view="${v.id}">
+  const section = topSectionOf(state.view);
+  document.getElementById("nav").innerHTML = VIEWS.map(v => `
+    <button class="nav-item ${section === v.id ? "active" : ""}" type="button" data-action="nav" data-view="${v.id}"${section === v.id ? ' aria-current="page"' : ""}>
       ${icon(v.id, "nav-ic")}
       <span>${v.label}</span>
       ${v.id === "tracking" && openCt ? `<span class="nav-count">${openCt}</span>` : ""}
       ${v.id === "sol" && state.unread > 0 ? `<span class="nav-dot" title="${state.unread} new"></span>` : ""}
-    </button>${v.id === "sol" ? connectNav : ""}`).join("") + hudHtml();
+    </button>${v.id === "sol" ? connectNav : ""}`).join("");
 }
-
-/* ray hover shows the section name under the sun */
-document.addEventListener("mouseover", (e) => {
-  const ray = e.target.closest ? e.target.closest("[data-raylabel]") : null;
-  const lab = document.getElementById("sunnav-label");
-  if (ray && lab) lab.textContent = ray.dataset.raylabel;
-});
-document.addEventListener("mouseout", (e) => {
-  const ray = e.target.closest ? e.target.closest("[data-raylabel]") : null;
-  const lab = document.getElementById("sunnav-label");
-  if (ray && lab) lab.textContent = (VIEWS.find(v => v.id === topSectionOf(state.view)) || VIEWS[0]).label;
-});
 
 /* ---------------- motion engine: scramble + scroll reveal ---------------- */
 
@@ -3806,6 +3561,8 @@ setInterval(() => {
 function render() {
   renderNav();
   const main = document.getElementById("main");
+  const restoreComposer = document.activeElement?.id === "sol-input";
+  main.removeAttribute("aria-busy");
   main.classList.toggle("internal-view", !["today", "sol"].includes(state.view));
   main.dataset.view = state.view;
   let html = "";
@@ -3848,7 +3605,7 @@ function render() {
   if (state.view === "sol") {
     scrollChat();
     const inp = document.getElementById("sol-input");
-    if (inp) inp.focus();
+    if (inp && restoreComposer) inp.focus({ preventScroll: true });
   }
 }
 
@@ -3951,7 +3708,12 @@ document.addEventListener("click", (e) => {
   else if (!action.startsWith("delete")) sfxClick("tap");
 
   switch (action) {
-    case "nav": setView(el.dataset.view); break;
+    case "nav": {
+      const fromNav = el.closest("#sidebar");
+      setView(el.dataset.view);
+      if (fromNav) document.getElementById("main").focus({ preventScroll: true });
+      break;
+    }
     case "home-tab": {
       const tab = el.dataset.homeTab;
       if (tab === "pins") {
