@@ -1,0 +1,427 @@
+/* Shared materials and control treatments for the Sonne workspaces. */
+:root {
+  --workspace-paper: #f4f0e8;
+  --workspace-panel: #fffdf8;
+  --workspace-soft: #ebe5da;
+  --workspace-line: #d9d0c2;
+  --workspace-ink: #262521;
+  --workspace-muted: #615c53;
+  --workspace-accent: #91451e;
+  --workspace-wash: #f1dfce;
+  --workspace-night: #22231f;
+  --workspace-light: #faf4e9;
+  --workspace-shadow: 0 14px 36px #33271712;
+  --workspace-sans: "Inter", "DM Sans", system-ui, sans-serif;
+  --workspace-display: "Space Grotesk", "Inter", "DM Sans", system-ui, sans-serif;
+  --workspace-mono: "SFMono-Regular", Consolas, monospace;
+}
+
+:root[data-theme="dark"] {
+  --workspace-paper: #171819;
+  --workspace-panel: #20211f;
+  --workspace-soft: #2b2a26;
+  --workspace-line: #433f37;
+  --workspace-ink: #f3eee3;
+  --workspace-muted: #bbb0a0;
+  --workspace-accent: #edaf7d;
+  --workspace-wash: #372b23;
+  --workspace-shadow: 0 14px 36px #0003;
+}
+
+:is(.lyfe-studio, .connect-workspace, .aero-studio) :focus-visible {
+  outline: 2px solid var(--workspace-accent);
+  outline-offset: 3px;
+}
+
+:root.lyfe-studio[data-theme] {
+  --bg: var(--workspace-paper);
+  --bg-deep: var(--workspace-soft);
+  --panel: var(--workspace-panel);
+  --panel-2: var(--workspace-soft);
+  --field: var(--workspace-panel);
+  --ink: var(--workspace-ink);
+  --ink-2: var(--workspace-muted);
+  --ink-3: var(--workspace-muted);
+  --hair: var(--workspace-line);
+  --hair-soft: var(--workspace-line);
+  --accent: var(--workspace-accent);
+  --accent-deep: var(--workspace-accent);
+  --accent-2: var(--workspace-accent);
+  --accent-dim: var(--workspace-wash);
+  --accent-glow: transparent;
+  --track: var(--workspace-soft);
+  --sans: var(--workspace-sans);
+  --display: var(--workspace-display);
+  --mono: var(--workspace-mono);
+  --shadow: var(--workspace-shadow);
+  --shadow-lift: var(--workspace-shadow);
+}
+
+.lyfe-studio body { background: var(--bg); }
+.lyfe-studio body::before, .lyfe-studio #stars, .lyfe-studio #bg-glow { display: none; }
+:root.lyfe-studio #app { display: grid; grid-template-columns: 198px minmax(0, 1fr); }
+:root.lyfe-studio body.gated #app { display: none; }
+:root.lyfe-studio #sidebar {
+  position: sticky;
+  top: 0;
+  align-items: stretch;
+  flex-direction: column;
+  width: auto;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 22px 13px 14px;
+  gap: 12px;
+  border: 0;
+  border-right: 1px solid var(--hair);
+  border-radius: 0;
+  outline: none;
+  background: var(--panel);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.lyfe-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  min-height: 44px;
+  margin: 0 6px 16px;
+  padding: 0 6px;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  font: 700 1.18rem/1 var(--display);
+  cursor: pointer;
+}
+.lyfe-brand img { width: 30px; height: 30px; border-radius: 7px; }
+:root.lyfe-studio #nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  padding: 3px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+:root.lyfe-studio .nav-item {
+  min-height: 44px;
+  padding: 9px 11px;
+  gap: 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ink-2);
+  background: transparent;
+  box-shadow: none;
+  font: 600 .84rem/1.2 var(--sans);
+  text-transform: none;
+  letter-spacing: 0;
+}
+:root.lyfe-studio .nav-item:is(.active, :hover) {
+  color: var(--ink);
+  background: var(--accent-dim);
+}
+:root.lyfe-studio .nav-item.active { border-color: var(--hair); }
+:root.lyfe-studio .nav-item::before, :root.lyfe-studio .nav-item::after { display: none; }
+:root.lyfe-studio .nav-item.active :is(.nav-ic, .nav-count) { color: var(--accent); }
+:root.lyfe-studio .nav-count { color: var(--ink-2); background: var(--panel-2); }
+.lyfe-studio .nav-connect-mark { width: 19px; height: 19px; }
+:root.lyfe-studio .side-foot { display: flex; gap: 9px; margin: 0; padding: 10px 8px 0; border-color: var(--hair); }
+.lyfe-studio .side-foot .linklike { min-height: 36px; color: var(--ink-2); font-weight: 600; text-transform: none; }
+
+:root.lyfe-studio #main { max-width: 1380px; padding: clamp(24px, 4vw, 58px) clamp(18px, 4vw, 64px) 93px; }
+.workspace-loading, .workspace-no-script { margin: 20px 0; color: var(--workspace-muted); }
+.lyfe-today { display: grid; gap: 16px; }
+.lyfe-today-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px 24px; padding-block: 4px 25px; border-bottom: 1px solid var(--hair); }
+.lyfe-today-head .eyebrow { color: var(--accent); }
+.lyfe-today-head h1 { margin: 7px 0 8px; font: 600 clamp(2rem, 5vw, 4.55rem)/1 var(--display); letter-spacing: -.065em; overflow-wrap: anywhere; }
+.lyfe-today-head p:last-child { margin: 0; color: var(--ink-2); font-size: .97rem; }
+.lyfe-today-head .btn { flex: none; }
+.lyfe-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--hair); border-radius: 11px; overflow: hidden; background: var(--panel); }
+.lyfe-metrics button { display: grid; align-content: end; gap: 7px; min-height: 93px; padding: 15px; border: 0; color: var(--ink); background: transparent; text-align: start; cursor: pointer; }
+.lyfe-metrics button + button { border-left: 1px solid var(--hair); }
+.lyfe-metrics button:is(:hover, :focus-visible) { background: var(--accent-dim); outline-offset: -3px; }
+.lyfe-metrics b { font: 600 clamp(1.45rem, 3.2vw, 2.15rem)/1 var(--display); letter-spacing: -.045em; }
+.lyfe-metrics span { color: var(--ink-2); font-size: .76rem; line-height: 1.3; }
+.lyfe-today-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(245px, 1fr); gap: 16px; }
+.lyfe-today-grid > *, .lyfe-progress { min-width: 0; }
+.lyfe-studio .lyfe-today-grid .panel-head { align-items: center; }
+.lyfe-studio .lyfe-today-grid .panel-head h2, .lyfe-today-aero h2 { margin: 0; font: 600 1.23rem/1.18 var(--display); letter-spacing: -.035em; }
+.lyfe-today-queue .quick-add { display: flex; gap: 8px; }
+.lyfe-today-queue .quick-add input { flex: 1; min-width: 0; min-height: 44px; border-radius: 7px; }
+.lyfe-today-queue .quick-add button { min-height: 44px; }
+
+.lyfe-today-aero h2 { color: inherit; }
+.lyfe-today-aero > p { margin: 12px 0; color: #dbd1c0; font-size: .87rem; }
+.lyfe-studio .aero-home-lockup img { width: 30px; height: 30px; filter: none; }
+.lyfe-studio .lyfe-today-aero .aero-home-prompts button { min-height: 34px; border-color: #62574b; background: transparent; color: #f5decb; font: 500 .76rem/1.2 var(--sans); }
+.lyfe-studio .lyfe-today-aero .aero-home-prompts button:hover { background: #453930; }
+:root.lyfe-studio .lyfe-today-aero > .btn { background: #efb689; border-color: #efb689; color: #2b1b14; }
+.lyfe-progress summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; cursor: pointer; font-weight: 600; }
+.lyfe-progress summary::after { content: "+"; color: var(--accent); font-size: 1.25rem; }
+.lyfe-progress[open] summary::after { content: "−"; }
+.lyfe-progress summary span { margin-left: auto; color: var(--ink-2); font-size: .82rem; font-weight: 500; }
+.lyfe-progress p { margin: 0 0 12px; color: var(--ink-2); font-size: .87rem; }
+
+:root.lyfe-studio :is(.panel, .home-tab, .connect-inbox-card, .aero-head, .aero-rail-card, .aero-conversation, .profile-hero, .home-gmail, .card, .section-tabs) {
+  border-color: var(--hair);
+  border-radius: 11px;
+  outline: none;
+  background: var(--panel);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+:root.lyfe-studio .lyfe-today-aero {
+  padding: 21px 22px;
+  background: var(--workspace-night);
+  color: var(--workspace-light);
+  border-color: #4e463d;
+}
+:root.lyfe-studio :is(.aero-source-card, .aero-memory-list li, .aero-proof-grid > div) { background: var(--bg); border-color: var(--hair); border-radius: 8px; }
+:root.lyfe-studio .internal-view .view-anim { min-height: auto; padding: 0; border: 0; outline: none; background: none; box-shadow: none; }
+:root.lyfe-studio .internal-view .section-tabs { position: static; padding: 4px; margin: 0 0 20px; border-radius: 9px; }
+:root.lyfe-studio .internal-view .section-tabs button { min-height: 40px; border-radius: 6px; }
+:root.lyfe-studio .section-tab.active { color: var(--accent); background: var(--accent-dim); }
+:root.lyfe-studio :is(.btn, .btn-primary) { background: var(--panel); color: var(--ink); border: 1px solid var(--hair); border-radius: 7px; box-shadow: none; text-transform: none; font-family: var(--sans); }
+:root.lyfe-studio .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+:root.lyfe-studio .btn:not(.btn-primary):hover { background: var(--accent-dim); }
+:root.lyfe-studio .btn-primary:hover { filter: brightness(1.08); }
+:root.lyfe-studio .btn::before, :root.lyfe-studio .btn::after { display: none; }
+.lyfe-studio .aero-head { min-height: 0; padding: 19px 21px; }
+.lyfe-studio .aero-title-lockup h1 { font-size: clamp(2.1rem, 5vw, 3.5rem); }
+.lyfe-studio .aero-title-lockup img { width: 46px; height: 46px; filter: none; }
+.lyfe-studio .aero-workspace { grid-template-columns: minmax(0, 1fr) minmax(235px, 32%); gap: 16px; }
+.lyfe-studio .aero-conversation #chat-log { min-height: clamp(245px, 43svh, 440px); }
+.lyfe-studio .aero-empty img { width: 48px; height: 48px; }
+.lyfe-studio .aero-rail-card > header b { font-size: .66rem; }
+.lyfe-studio .aero-source-card p, .lyfe-studio .aero-memory-list li p { font-size: .76rem; }
+.lyfe-studio .aero-proposal { border-color: var(--hair); }
+.lyfe-studio .aero-global { grid-template-columns: 24px auto; min-height: 46px; padding: 7px 13px 7px 8px; border: 1px solid #5f5346; border-radius: 9px; color: var(--workspace-light); background: var(--workspace-night); box-shadow: var(--workspace-shadow); }
+.lyfe-studio .aero-global:hover { box-shadow: var(--workspace-shadow); transform: translateY(-2px); }
+.lyfe-studio .aero-global img { width: 24px; height: 24px; filter: none; }
+
+.lyfe-studio #auth-gate {
+  --panel: #fffdf8;
+  --panel-2: #ebe5da;
+  --ink: #262521;
+  --ink-2: #615c53;
+  --ink-3: #615c53;
+  --hair: #d9d0c2;
+  --accent: #91451e;
+  --accent-glow: transparent;
+  --display: var(--workspace-display);
+  background: #ebe5da;
+  color-scheme: light;
+}
+.lyfe-studio .auth-shell { width: min(990px, 100%); min-height: 0; grid-template-columns: 1fr minmax(335px, .86fr); border: 1px solid #c9beb0; border-radius: 14px; outline: none; box-shadow: 0 21px 60px #2a201c26; }
+.lyfe-studio .auth-story { padding: clamp(24px, 5vw, 55px); color: #faf4e9; background: #262520; }
+.lyfe-studio .auth-story::after { inset: auto -190px -215px auto; width: 430px; height: 430px; border: 1px solid #9f73543b; box-shadow: 0 0 0 35px #9f735415, inset 0 0 0 42px #9f73541a; }
+.lyfe-studio .auth-story :focus-visible { outline-color: #edbd9a; }
+.lyfe-studio .auth-story-brand { width: fit-content; color: inherit; text-decoration: none; }
+.lyfe-studio .auth-story-brand img { width: 25px; height: 25px; filter: brightness(0) invert(1); }
+.lyfe-studio .auth-story h1 { max-width: 9ch; margin: 0 0 16px; font-size: clamp(2.75rem, 6.1vw, 5rem); font-weight: 500; }
+.lyfe-studio .auth-story-main > p { max-width: 33ch; margin: 0; color: #dfd1c0; font-size: .95rem; }
+.lyfe-studio .auth-boundary { z-index: 1; width: fit-content; color: #edbd9a; font: 500 .8rem/1.35 var(--workspace-sans); text-decoration: underline; text-underline-offset: 3px; }
+.lyfe-studio .auth-shell .auth-card { justify-content: center; padding: clamp(23px, 4.25vw, 49px); background: var(--panel); color: var(--ink); }
+.lyfe-studio .auth-shell .auth-mark { width: 40px; height: 40px; margin-bottom: 12px; }
+.lyfe-studio .auth-shell .auth-title { font-weight: 650; letter-spacing: -.045em; }
+.lyfe-studio .auth-shell .auth-tag { font-size: .88rem; margin: 5px 0 14px; }
+.lyfe-studio #auth-gate :is(.auth-btn, input) { border-color: var(--hair); border-radius: 7px; box-shadow: none; }
+.lyfe-studio #auth-gate :is(.auth-email-form button, .auth-otp-form button[type="submit"]) { color: #fffdf8; background: #91451e; }
+.lyfe-studio #auth-gate .auth-guest { color: var(--ink); background: var(--panel-2); }
+.lyfe-studio .auth-shell .auth-fine { color: var(--ink-2); margin-top: 10px; }
+.lyfe-studio #onboard-gate { background: var(--bg); }
+
+:root.connect-workspace {
+  --bg: var(--workspace-paper);
+  --surface: var(--workspace-panel);
+  --surface-2: var(--workspace-soft);
+  --surface-3: var(--workspace-wash);
+  --ink: var(--workspace-ink);
+  --muted: var(--workspace-muted);
+  --quiet: var(--workspace-muted);
+  --hair: var(--workspace-line);
+  --hair-strong: var(--workspace-line);
+  --blue: var(--workspace-accent);
+  --accent: var(--workspace-accent);
+  --accent-soft: var(--workspace-wash);
+  --button-ink: var(--workspace-panel);
+  --field: var(--workspace-panel);
+  --reply: var(--workspace-wash);
+  --list: var(--workspace-paper);
+  --bridge: var(--workspace-soft);
+  --topbar: var(--workspace-panel);
+  --mobile-bar: var(--workspace-panel);
+  --mono: var(--workspace-mono);
+  --sans: var(--workspace-sans);
+  --display: var(--workspace-display);
+  --suite-shadow: var(--workspace-shadow);
+}
+.connect-workspace body { background: var(--bg); }
+.connect-workspace body::before { display: none; }
+:root.connect-workspace .connect-topbar {
+  top: 0;
+  width: 100%;
+  margin: 0;
+  padding: 7px clamp(12px, 2vw, 29px);
+  gap: clamp(9px, 1.6vw, 24px);
+  border: 0;
+  border-bottom: 1px solid var(--hair);
+  border-radius: 0;
+  outline: none;
+  background: var(--surface);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.connect-workspace .connect-brand { gap: 7px; }
+.connect-workspace .connect-brand img { width: 35px; height: 35px; border-radius: 7px; box-shadow: none; }
+.connect-workspace .connect-brand-lockup strong { color: var(--ink); background: none; font: 700 .98rem/1 var(--display); letter-spacing: -.025em; }
+.connect-workspace .primary-nav { gap: 3px; }
+.connect-workspace .top-nav { min-height: 42px; border-radius: 7px; font-size: .8rem; }
+:root.connect-workspace .top-nav.active { color: var(--accent); background: var(--accent-soft); box-shadow: none; }
+.connect-workspace .top-nav.active::after { display: none; }
+:root.connect-workspace .top-actions :is(.account-button, .ask-aero-connect, .open-lyfe, .icon-button) { border-radius: 7px; background: var(--surface); color: var(--ink); box-shadow: none; }
+.connect-workspace .top-actions :is(.account-button, .ask-aero-connect, .open-lyfe, .icon-button):hover { background: var(--accent-soft); }
+.connect-workspace .app-screen { padding-top: clamp(26px, 4vw, 53px); }
+.connect-workspace .app-screen:focus { outline: none; }
+.connect-workspace .screen-heading { margin-bottom: 25px; gap: 20px; }
+.connect-workspace .screen-heading h1 { font-weight: 600; font-size: clamp(2.25rem, 5vw, 4.75rem); line-height: .99; letter-spacing: -.065em; }
+.connect-workspace .screen-heading p { margin-top: 11px; font-size: .98rem; }
+.connect-workspace .daily-note { width: fit-content; margin-top: 12px; border-radius: 9px; box-shadow: none; }
+.connect-workspace .network-pulse { margin: 17px 0; border-radius: 10px; }
+.connect-workspace .network-pulse-copy h2 { font-size: 1.13rem; font-weight: 650; }
+.connect-workspace :is(.connect-stories, .spark-rail, .network-pulse, .quick-share, .profile-preview-card, .suite-tabs, .conversation-list, .conversation-panel, .form-card, .feed-card, .opportunity-card, .plan-card, .circle-card, .channel-layout) {
+  border-color: var(--hair);
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: none;
+}
+.connect-workspace .spark-rail { top: 83px; }
+.connect-workspace .spark-rail h2 { font-size: 1.14rem; font-weight: 650; }
+.connect-workspace .choice-button { border-radius: 9px; box-shadow: none; }
+:root.connect-workspace :is(.primary-button, .quiet-button) { border-radius: 7px; box-shadow: none; }
+:root.connect-workspace .primary-button { color: var(--button-ink); background: var(--accent); border-color: var(--accent); }
+:root.connect-workspace .primary-button:hover { filter: brightness(1.09); }
+.connect-workspace .modal-overlay { padding: clamp(10px, 3vh, 24px); background: #1b1814af; backdrop-filter: blur(5px); }
+.connect-workspace .modal-card { max-height: calc(100dvh - 2 * clamp(10px, 3vh, 24px)); padding: clamp(16px, 4vw, 30px); border-radius: 13px; box-shadow: var(--workspace-shadow); overscroll-behavior: contain; }
+.connect-workspace .modal-card:focus { outline: none; }
+.connect-workspace .modal-head h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 650; }
+.connect-workspace .modal-head p { margin-top: 7px; }
+.connect-workspace .modal-card.connect-onboard { display: flex; flex-direction: column; width: min(590px, 100%); overflow: hidden; }
+.connect-onboard .modal-body { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; margin-top: 15px; }
+.connect-onboard .connect-onboard-fields { min-height: 0; overflow: auto; padding: 2px 4px 4px; }
+.connect-onboard .modal-body label { margin-top: 0; }
+.connect-onboard .field-grid { gap: 10px; }
+.connect-onboard fieldset { padding: 0; margin: 13px 0 0; border: 0; min-inline-size: 0; }
+.connect-onboard legend { margin-bottom: 8px; color: var(--muted); font-size: .82rem; font-weight: 650; }
+.connect-onboard .profile-sparks { gap: 6px; }
+.connect-onboard .profile-spark { min-height: 36px; padding: 6px 10px; font-size: .78rem; }
+.connect-onboard .modal-actions { margin-top: 9px; padding-top: 10px; border-top: 1px solid var(--hair); }
+.connect-onboard .modal-actions > button { min-height: 43px; }
+
+:root.aero-studio {
+  --bg: var(--workspace-paper);
+  --panel: var(--workspace-panel);
+  --panel-2: var(--workspace-soft);
+  --ink: var(--workspace-ink);
+  --ink-2: var(--workspace-muted);
+  --ink-3: var(--workspace-muted);
+  --line: var(--workspace-line);
+  --line-strong: #c4b8a9;
+  --accent: var(--workspace-accent);
+  --accent-soft: var(--workspace-wash);
+  --shadow: var(--workspace-shadow);
+  --radius: 11px;
+  --font: var(--workspace-sans);
+}
+.aero-studio :is(.overlay-open, .overlay) :focus-visible { outline-offset: 2px; }
+.aero-studio .topbar { height: 64px; border-color: var(--line); background: var(--panel); backdrop-filter: none; }
+.aero-studio .brand img { border-radius: 7px; }
+.aero-studio .primary-nav { border-radius: 9px; background: var(--bg); }
+.aero-studio .nav-item { min-height: 37px; border-radius: 6px; }
+.aero-studio .nav-item.is-active, .aero-studio .mobile-nav button.is-active { color: var(--accent); background: var(--accent-soft); box-shadow: none; }
+.aero-studio .surface { padding-top: clamp(26px, 4vw, 55px); }
+.aero-studio .page-head { margin-bottom: 22px; padding-bottom: 19px; border-bottom: 1px solid var(--line); }
+.aero-studio h1 { font-family: var(--workspace-display); letter-spacing: -.064em; }
+.aero-studio .now-grid { gap: 16px; }
+.aero-studio .focus-card { min-height: 0; border-color: #4d4339; border-radius: 12px; background: var(--workspace-night); color: var(--workspace-light); box-shadow: none; }
+.aero-studio .focus-card::after { right: -93px; bottom: -152px; border-color: #ad785b4a; box-shadow: 0 0 0 47px #ad785b14, 0 0 0 94px #ad785b0c; }
+.aero-studio .focus-card :is(p, .section-label, .focus-meta span) { color: #dbd0c0; }
+.aero-studio .focus-card .primary-button { color: #2c1a12; background: #efb689; }
+.aero-studio .focus-card .secondary-button { color: var(--workspace-light); }
+.aero-studio :is(.activity-panel, .queue-list, .workspace-card, .settings-card, .route-empty, .sheet, .composer) { border-color: var(--line); border-radius: 11px; box-shadow: none; }
+.aero-studio .queue-section { margin-top: 19px; }
+.aero-studio .composer-wrap { background: linear-gradient(0deg, var(--bg) 45%, #f4f0e800); }
+.aero-studio .composer { max-width: 820px; margin-inline: auto; box-shadow: 0 10px 32px #3327171a; }
+.aero-studio .composer:focus-within { border-color: var(--accent); box-shadow: 0 10px 32px #3327171a; }
+.aero-studio .send-button:not(:disabled), .aero-studio .sheet-primary { background: var(--accent); border-color: var(--accent); }
+.aero-studio .mobile-nav { background: var(--panel); }
+
+@media (max-width: 880px) {
+  :root.lyfe-studio #app { grid-template-columns: minmax(0, 1fr); }
+  :root.lyfe-studio #sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: auto;
+    padding: max(5px, env(safe-area-inset-top)) 10px 3px;
+    gap: 0 7px;
+    border-right: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .lyfe-brand { margin: 0; }
+  .lyfe-brand img { width: 25px; height: 25px; }
+  :root.lyfe-studio #nav { grid-row: 2; grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; overflow-x: auto; }
+  :root.lyfe-studio .nav-item { flex: 1 0 auto; justify-content: center; min-height: 42px; padding: 7px 8px; }
+  :root.lyfe-studio .side-foot { grid-row: 1; grid-column: 2; align-items: center; justify-content: flex-end; padding: 0 5px; border: 0; }
+  .lyfe-studio .aero-workspace { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 920px) {
+  :root.connect-workspace .connect-topbar { min-height: 55px; }
+  .connect-workspace .connect-topbar::after { content: none; }
+  .connect-workspace .connect-brand { position: static; }
+  .connect-workspace .connect-brand-lockup { display: inline; }
+  .connect-workspace .spark-rail { padding: 15px; }
+  .connect-workspace .mobile-nav { background: var(--surface); }
+  .connect-workspace .mobile-nav .active { color: var(--accent); background: var(--accent-soft); }
+}
+
+@media (max-width: 650px) {
+  :root.lyfe-studio #main { padding-inline: 13px; }
+  :root.lyfe-studio .nav-item { font-size: .72rem; }
+  :root.lyfe-studio .nav-item .nav-ic, .lyfe-studio .nav-connect-mark { display: none; }
+  .lyfe-today-grid { grid-template-columns: 1fr; gap: 12px; }
+  .lyfe-today-head { align-items: center; padding-block: 0 14px; }
+  .lyfe-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lyfe-metrics button { min-height: 73px; padding: 11px; }
+  .lyfe-metrics button:nth-child(odd) { border-left: 0; }
+  .lyfe-metrics button:nth-child(n+3) { border-top: 1px solid var(--hair); }
+  .lyfe-studio .aero-global { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .lyfe-studio #auth-gate { place-items: start center; padding-block: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom)); }
+  .lyfe-studio .auth-shell { grid-template-columns: minmax(0, 1fr); }
+  .lyfe-studio .auth-story { display: block; padding: 19px 21px; }
+  .lyfe-studio .auth-story-main { padding-block: 14px 10px; }
+  .lyfe-studio .auth-story h1 { max-width: none; margin-bottom: 7px; font-size: clamp(1.8rem, 7.7vw, 2.5rem); }
+  .lyfe-studio .auth-story-main > p { font-size: .83rem; }
+  .connect-workspace .top-actions { gap: 3px; }
+  .connect-workspace .top-actions .ask-aero-connect { display: none; }
+  .connect-workspace .top-actions .icon-button { width: 34px; height: 36px; }
+  .connect-workspace .screen-heading h1 { font-size: 2.55rem; }
+  .connect-workspace .connect-onboard .field-grid { grid-template-columns: 1fr; }
+  .aero-studio .topbar { height: 56px; }
+  .aero-studio .focus-card { padding: 18px; }
+}
+
+@media (max-width: 360px) {
+  .connect-workspace .connect-brand-lockup { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.lyfe-studio, .connect-workspace, .aero-studio) *, :is(.lyfe-studio, .connect-workspace, .aero-studio) *::before, :is(.lyfe-studio, .connect-workspace, .aero-studio) *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -92,7 +92,7 @@
       due: task.due,
     };
     if (project) return { type: "project", id: project.id, title: project.name || project.title, copy: project.description || "Choose the next concrete move.", project: project, due: project.end };
-    return { type: "empty", id: "", title: "Choose the next outcome", copy: "Aero will keep the work, context, and proof together.", project: null, due: null };
+    return { type: "empty", id: "", title: "What are you working on?", copy: "Start with a task or give Aero an outcome to work toward.", project: null, due: null };
   }
 
   function recentEvents(data) {
@@ -127,7 +127,7 @@
     var queue = tasks.slice(focus.type === "task" ? 1 : 0, focus.type === "task" ? 4 : 3);
     var day = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
     return '<section class="page-head" aria-labelledby="page-title">' +
-      '<div><p class="eyebrow">' + esc(day) + ' · ' + openTasks(data).length + ' open loop' + (openTasks(data).length === 1 ? '' : 's') + '</p><h1 id="page-title">' + esc(greeting()) + ', ' + esc(displayName(data, vm.account)) + '.</h1></div>' +
+      '<div><p class="eyebrow">' + esc(day) + '</p><h1 id="page-title">' + esc(greeting()) + ', ' + esc(displayName(data, vm.account)) + '.</h1></div>' +
       '<button class="quiet-button" type="button" data-action="open-context"><span class="status-dot"></span>' + vm.context.count + ' sources ready</button>' +
       '</section>' +
       '<div class="now-grid"><section class="main-column" aria-label="Current work">' +
@@ -138,9 +138,9 @@
       '<div class="focus-actions"><button class="primary-button" type="button" data-action="continue-focus" data-id="' + esc(focus.id) + '" data-type="' + esc(focus.type) + '">' + (focus.type === 'empty' ? 'Start' : 'Continue') + '</button><button class="secondary-button" type="button" data-route="archive" data-tab="activity">Activity</button></div>' +
       '</article>' +
       '<section class="queue-section" aria-labelledby="queue-title"><div class="section-heading"><h2 id="queue-title">Up next</h2><button type="button" data-route="work">View work</button></div>' +
-      (queue.length ? '<div class="queue-list">' + queue.map(function (task, index) {
+      (queue.length ? '<div class="queue-list">' + queue.map(function (task) {
         var project = task.projectId && data.projects.find(function (item) { return item.id === task.projectId; });
-        return '<button class="queue-row" type="button" data-action="open-task" data-id="' + esc(task.id) + '"><span class="queue-index">0' + (index + 1) + '</span><span class="queue-copy"><b>' + esc(task.title) + '</b><small>' + esc(project ? project.name || project.title : task.area || 'Open loop') + ' · ' + esc(dateLabel(task.due)) + '</small></span><span class="queue-state' + (task.priority === 'High' ? '' : ' is-muted') + '">' + esc(task.priority || 'Open') + '</span>' + icon('chevron') + '</button>';
+        return '<button class="queue-row" type="button" data-action="open-task" data-id="' + esc(task.id) + '"><span class="queue-index" aria-hidden="true">·</span><span class="queue-copy"><b>' + esc(task.title) + '</b><small>' + esc(project ? project.name || project.title : task.area || 'Open loop') + ' · ' + esc(dateLabel(task.due)) + '</small></span><span class="queue-state' + (task.priority === 'High' ? '' : ' is-muted') + '">' + esc(task.priority || 'Open') + '</span>' + icon('chevron') + '</button>';
       }).join('') + '</div>' : emptyInline('No other loops in the queue.', 'quick-task', 'Add one')) + '</section></section>' +
       '<aside class="activity-panel" aria-labelledby="activity-title"><div class="section-heading"><h2 id="activity-title">Recent</h2><button type="button" data-route="archive" data-tab="activity">History</button></div>' +
       (events.length ? '<ol class="activity-list">' + events.map(function (event) {

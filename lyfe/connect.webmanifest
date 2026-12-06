@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
-  "background_color": "#edf5ff",
-  "theme_color": "#2b5cf0",
+  "background_color": "#f4f0e8",
+  "theme_color": "#f4f0e8",
   "orientation": "any",
   "categories": ["social", "productivity", "business"],
   "icons": [

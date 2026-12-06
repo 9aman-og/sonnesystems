@@ -1,20 +1,20 @@
 :root {
-  --paper: #f4f4f0;
-  --paper-bright: #fbfbf8;
-  --ink: #121419;
-  --ink-soft: #62656d;
+  --paper: #f4f0e8;
+  --paper-bright: #fffdf8;
+  --ink: #222329;
+  --ink-soft: #625b51;
   --line: rgba(18, 20, 25, .13);
-  --dark: #101217;
-  --dark-raised: #1a1d24;
-  --white: #f8f9fb;
-  --aqua: #63dce8;
-  --aqua-soft: #cdf8f8;
-  --blue: #5f8aff;
-  --violet: #7868ff;
-  --lime: #c9ff66;
+  --dark: #191a18;
+  --dark-raised: #262620;
+  --white: #faf4e9;
+  --aqua: #edb47e;
+  --aqua-soft: #f3dfca;
+  --blue: #9ab7c5;
+  --violet: #9f8dad;
+  --lime: #dbcc9f;
   --page: min(1320px, calc(100vw - 48px));
-  --radius: 28px;
-  --radius-large: 44px;
+  --radius: 14px;
+  --radius-large: 20px;
 }
 
 * { box-sizing: border-box; }

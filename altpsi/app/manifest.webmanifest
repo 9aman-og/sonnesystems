@@ -1,5 +1,5 @@
 {
-  "name": "Aero by AltPsi",
+  "name": "Aero by Sonne Systems",
   "short_name": "Aero",
   "description": "Your personal operating environment.",
   "start_url": "./index.html",
@@ -7,8 +7,8 @@
   "id": "aero-workspace",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f4f5f7",
-  "theme_color": "#f4f5f7",
+  "background_color": "#f4f0e8",
+  "theme_color": "#f4f0e8",
   "categories": ["productivity", "lifestyle", "utilities"],
   "icons": [
     { "src": "../app-next/brand-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },

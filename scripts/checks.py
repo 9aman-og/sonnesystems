@@ -55,7 +55,10 @@ def check_links():
         ROOT / "aero" / "index.html",
         ROOT / "lyfe" / "index.html",
         ROOT / "lyfe" / "connect.html",
-        *(ROOT / name / "index.html" for name in ("devices", "2piarc", "downloads")),
+        ROOT / "altpsi" / "app" / "index.html",
+        ROOT / "altpsi" / "app" / "connect.html",
+        ROOT / "altpsi" / "app-next" / "index.html",
+        *(ROOT / name / "index.html" for name in ("devices", "2piarc", "downloads", "lab")),
         *(ROOT / "research").rglob("*.html"),
     ]
     for page in pages:
@@ -187,6 +190,7 @@ def check_brand_and_indexing():
             "https://sonnesystems.com/devices/",
             "https://sonnesystems.com/2piarc/",
             "https://sonnesystems.com/downloads/",
+            "https://sonnesystems.com/lab/",
         }
         if locations != expected_locations:
             PROBLEMS.append("indexing: sitemap.xml does not contain exactly the canonical public URLs")

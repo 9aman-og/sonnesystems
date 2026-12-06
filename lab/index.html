@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111419">
+  <meta name="description" content="Run two interactive research simulations from Sonne Systems. Inspect spike timing in Spiking Mammal and replay evidence-gated adaptation in EOS.">
+  <meta property="og:title" content="Research demos | Sonne Systems">
+  <meta property="og:description" content="Step through Spiking Mammal and EOS with synthetic inputs and inspect each decision.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sonnesystems.com/lab/">
+  <meta property="og:image" content="https://sonnesystems.com/assets/og.png">
+  <link rel="canonical" href="https://sonnesystems.com/lab/">
+  <link rel="icon" href="/assets/SonneSystemsCompanyLogo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/studio.css?v=sonne-1">
+  <link rel="stylesheet" href="lab.css?v=1">
+  <script defer src="models.js?v=1"></script>
+  <script defer src="lab.js?v=1"></script>
+  <title>Research demos | Sonne Systems</title>
+</head>
+<body class="studio-site lab-site">
+  <a class="studio-skip" href="#main">Skip to demos</a>
+  <header class="studio-header">
+    <div class="studio-shell studio-header-row">
+      <a class="studio-brand" href="/"><img src="/assets/SonneSystemsCompanyLogo.svg" alt="" width="27" height="27">Sonne Systems</a>
+      <nav class="studio-nav" aria-label="Primary"><a href="/research.html">Research</a><a href="/2piarc/">2πarc</a></nav>
+      <a class="studio-header-action" href="/lab/" aria-current="page">Demos</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="lab-intro">
+      <div class="studio-shell lab-intro-row">
+        <div>
+          <h1>Research demos</h1>
+          <p>Watch a spiking network make a decision. See how a model can test a change before it keeps it.</p>
+        </div>
+        <nav class="lab-jump" aria-label="Jump to a demo">
+          <a href="#spiking-mammal"><span>Spiking Mammal</span><span aria-hidden="true">↓</span></a>
+          <a href="#eos"><span>EOS</span><span aria-hidden="true">↓</span></a>
+        </nav>
+      </div>
+    </section>
+    <noscript><p class="studio-shell">Enable JavaScript to run the two simulations.</p></noscript>
+
+    <section class="lab-section studio-shell" id="spiking-mammal" aria-labelledby="spike-title" data-demo="spike">
+      <header class="lab-section-head">
+        <div><h2 id="spike-title">Spiking Mammal</h2><p>Two leaky integrate-and-fire units accumulate synthetic feature inputs. A spike fires when a unit reaches its threshold.</p></div>
+        <a class="lab-source" href="https://github.com/9aman-og/Project-Spiking-Mammal">Project design <span aria-hidden="true">↗</span></a>
+      </header>
+      <div class="lab-console">
+        <fieldset class="lab-controls" disabled>
+          <legend class="lab-sr">Spiking Mammal simulation controls</legend>
+          <label for="spike-sample">Input signal</label>
+          <select id="spike-sample" data-setting="sample"><option value="cat">Clear cat-like features</option><option value="mixed">Ambiguous features</option><option value="dog">Clear dog-like features</option></select>
+          <label for="spike-threshold">Firing threshold <output data-threshold for="spike-threshold">1.00</output></label>
+          <input id="spike-threshold" type="range" min=".75" max="1.5" step=".05" value="1" data-setting="threshold">
+          <label for="spike-leak">Charge retained per tick <output data-leak for="spike-leak">72%</output></label>
+          <input id="spike-leak" type="range" min=".35" max=".95" step=".01" value=".72" data-setting="leak">
+          <label class="lab-toggle"><input type="checkbox" checked data-setting="earlyExit"> Allow early exit</label>
+          <div class="lab-transport">
+            <button class="lab-play" type="button" data-play>Run</button>
+            <button type="button" data-step>Step</button>
+            <button type="button" data-reset>Reset</button>
+          </div>
+        </fieldset>
+        <div class="lab-instrument">
+          <header class="lab-instrument-head">
+            <h3>Membrane potential</h3><span data-counter>0 / 16 ticks</span>
+          </header>
+          <div class="lab-chart"><canvas role="img" aria-label="Membrane potential and spike raster for two simulated output neurons." data-chart></canvas></div>
+          <div class="lab-legend" aria-hidden="true"><span class="is-amber">Cat unit</span><span class="is-blue">Dog unit</span><span class="is-dotted">Firing threshold</span></div>
+          <dl class="lab-readout">
+            <div><dt>Cat unit spikes</dt><dd data-cat>0</dd></div>
+            <div><dt>Dog unit spikes</dt><dd data-dog>0</dd></div>
+            <div><dt>Decision</dt><dd data-decision>Waiting for input</dd></div>
+          </dl>
+          <p class="lab-caption" data-status>Run a sequence or advance one tick at a time.</p>
+          <span class="lab-sr" data-announce role="status"></span>
+        </div>
+      </div>
+      <details class="lab-details">
+        <summary>Inspect the run and its inputs</summary>
+        <p>The design proposes MobileNetV3 features before the spiking network. This simulation supplies two synthetic currents directly. Early exit requires a lead of two spikes after at least four ticks.</p>
+        <div class="lab-table-wrap"><table><caption>Per-tick spiking data</caption><thead><tr><th scope="col">Tick</th><th scope="col">Cat current</th><th scope="col">Dog current</th><th scope="col">Cat potential</th><th scope="col">Dog potential</th><th scope="col">Spikes C / D</th></tr></thead><tbody data-rows></tbody></table></div>
+      </details>
+    </section>
+
+    <section class="lab-section studio-shell" id="eos" aria-labelledby="eos-title" data-demo="eos">
+      <header class="lab-section-head">
+        <div><h2 id="eos-title">EOS</h2><p>Replay a signal and watch the controller choose between a stored regime, a temporary trial, and a lasting update.</p></div>
+        <a class="lab-source" href="/research.html#project-sol">Research record <span aria-hidden="true">↗</span></a>
+      </header>
+      <div class="lab-console">
+        <fieldset class="lab-controls" disabled>
+          <legend class="lab-sr">EOS simulation controls</legend>
+          <label for="eos-sample">Signal sequence</label>
+          <select id="eos-sample" data-setting="sample"><option value="shift">Persistent shift</option><option value="noise">Single outlier</option><option value="reuse">Return of a known regime</option></select>
+          <label for="eos-evidence">Fresh confirmations</label>
+          <select id="eos-evidence" data-setting="required"><option value="2">2 observations</option><option value="3" selected>3 observations</option><option value="4">4 observations</option></select>
+          <p class="lab-control-note">Each trial makes a prediction before the next observation is revealed.</p>
+          <div class="lab-transport">
+            <button class="lab-play" type="button" data-play>Run</button>
+            <button type="button" data-step>Step</button>
+            <button type="button" data-reset>Reset</button>
+          </div>
+        </fieldset>
+        <div class="lab-instrument">
+          <header class="lab-instrument-head">
+            <h3>Prediction and evidence</h3><span data-counter>0 / 12 observations</span>
+          </header>
+          <div class="lab-chart"><canvas role="img" aria-label="Observed signal, active prediction, and candidate prediction across time." data-chart></canvas></div>
+          <div class="lab-legend" aria-hidden="true"><span class="is-amber">Observed</span><span class="is-blue">Active prediction</span><span class="is-dotted">Trial prediction</span></div>
+          <dl class="lab-readout">
+            <div><dt>Active regime</dt><dd data-active>0.24</dd></div>
+            <div><dt>Fresh evidence</dt><dd data-evidence>0 / 3</dd></div>
+            <div><dt>Controller action</dt><dd data-decision>Waiting for input</dd></div>
+          </dl>
+          <p class="lab-caption" data-status>Run the sequence or reveal one observation at a time.</p>
+          <span class="lab-sr" data-announce role="status"></span>
+        </div>
+      </div>
+      <details class="lab-details">
+        <summary>Inspect the prediction and update record</summary>
+        <p>This deterministic simulation starts with two stored regimes, 0.24 and 0.62. It compares predictions with fresh observations in a one-dimensional signal. The public EOS research record describes the full system.</p>
+        <p class="lab-receipt" data-receipt>No committed update in this run.</p>
+        <div class="lab-table-wrap"><table><caption>Per-observation evidence</caption><thead><tr><th scope="col">Tick</th><th scope="col">Active prediction</th><th scope="col">Trial prediction</th><th scope="col">Observed</th><th scope="col">Action</th></tr></thead><tbody data-rows></tbody></table></div>
+      </details>
+    </section>
+  </main>
+  <footer class="studio-footer">
+    <div class="studio-shell studio-footer-main">
+      <a class="studio-brand" href="/"><img src="/assets/SonneSystemsCompanyLogo.svg" alt="" width="27" height="27">Sonne Systems</a>
+      <nav class="studio-footer-nav" aria-label="Footer"><a href="/research.html">Research</a><a href="/2piarc/">2πarc</a><a href="/ventures.html">Products</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -806,8 +806,14 @@
     renderNavigation();
   }
 
+  function screenFor(view) {
+    return Array.from(document.querySelectorAll("[data-screen]")).find(function (screen) {
+      return screen.dataset.screen === view;
+    });
+  }
+
   function setView(view, focusMain) {
-    var target = document.querySelector("[data-screen='" + view + "']");
+    var target = screenFor(view);
     if (!target) return;
     ui.view = view;
     document.querySelectorAll("[data-screen]").forEach(function (screen) {
@@ -823,8 +829,11 @@
     if (view === "plans") renderPlans();
     if (view === "circles") renderCircles();
     try { history.replaceState(null, "", "#" + view); } catch (error) {}
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    if (focusMain !== false) setTimeout(function () { target.focus({ preventScroll: true }); }, 250);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (focusMain !== false) {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
   }
 
   function toast(message) {
@@ -834,20 +843,25 @@
     ui.toastTimer = setTimeout(function () { root.innerHTML = ""; }, 3200);
   }
 
-  function openModal(content, wide) {
-    ui.returnFocus = document.activeElement;
+  function openModal(content, wide, kind) {
+    var root = document.getElementById("modal-root");
+    if (!root.firstElementChild) ui.returnFocus = document.activeElement;
     document.body.classList.add("modal-open");
-    document.getElementById("modal-root").innerHTML = [
+    document.getElementById("connect-app").inert = true;
+    root.innerHTML = [
       "<div class=\"modal-overlay\" data-action=\"modal-backdrop\">",
-        "<section class=\"modal-card ", wide ? "wide" : "", "\" role=\"dialog\" aria-modal=\"true\">",
+        "<section class=\"modal-card ", wide ? "wide " : "", kind || "", "\" role=\"dialog\" aria-modal=\"true\" tabindex=\"-1\">",
           content,
         "</section>",
       "</div>"
     ].join("");
-    setTimeout(function () {
-      var focusable = document.querySelector("#modal-root input, #modal-root textarea, #modal-root select, #modal-root button");
-      if (focusable) focusable.focus();
-    }, 0);
+    var dialog = root.querySelector("[role='dialog']");
+    var title = dialog.querySelector(".modal-head h2");
+    if (title) {
+      title.id = "connect-dialog-title";
+      dialog.setAttribute("aria-labelledby", title.id);
+    }
+    dialog.focus({ preventScroll: true });
   }
 
   function closeModal() {
@@ -855,8 +869,11 @@
     ui.returnFocus = null;
     document.getElementById("modal-root").innerHTML = "";
     document.body.classList.remove("modal-open");
-    if (back && back.isConnected) back.focus();
+    document.getElementById("connect-app").inert = false;
+    if (back && back.isConnected) back.focus({ preventScroll: true });
   }
+
+  window.LyfeConnectDialog = { open: openModal, close: closeModal };
 
   function modalHead(title, copy) {
     return [
@@ -1016,16 +1033,19 @@
         "\" aria-pressed=\"" + (active ? "true" : "false") + "\">" + esc(spark) + "</button>";
     }).join("");
     openModal([
-      "<img class=\"onboard-mark\" src=\"../assets/lyfe_connect_logo.svg\" alt=\"\">",
-      modalHead("Build a network around your work.", "Choose a few interests to shape your home feed, opportunities, and communities."),
+      modalHead("Set up Lyfe Connect", "Choose interests to tailor your introductions. You can change them in your profile."),
       "<form class=\"modal-body\" data-form=\"onboarding\">",
-        "<label><span>What should we call you?</span><input name=\"name\" maxlength=\"40\" autocomplete=\"name\" placeholder=\"First name\" value=\"", esc(state.profile.name), "\"></label>",
-        "<label><span>Your city or time zone (optional)</span><input name=\"city\" maxlength=\"60\" autocomplete=\"address-level2\" placeholder=\"City, region, or UTC offset\" value=\"", esc(state.profile.city), "\"></label>",
-        "<label><span>Choose a few fields</span><div class=\"profile-sparks\">", chips, "</div></label>",
-        "<p class=\"form-note\">You can edit this later. Nothing is published until you choose to publish it.</p>",
+        "<div class=\"connect-onboard-fields\">",
+          "<div class=\"field-grid\">",
+            "<label><span>Name</span><input name=\"name\" maxlength=\"40\" autocomplete=\"name\" placeholder=\"First name\" value=\"", esc(state.profile.name), "\"></label>",
+            "<label><span>City or time zone (optional)</span><input name=\"city\" maxlength=\"60\" autocomplete=\"address-level2\" placeholder=\"City, region, or UTC offset\" value=\"", esc(state.profile.city), "\"></label>",
+          "</div>",
+          "<fieldset><legend>Interests</legend><div class=\"profile-sparks\">", chips, "</div></fieldset>",
+          "<p class=\"form-note\">Your profile stays private until you publish it.</p>",
+        "</div>",
         "<div class=\"modal-actions\"><button class=\"quiet-button\" type=\"button\" data-suite-action=\"auth\">Sign in</button><button class=\"primary-button\" type=\"submit\">Enter Connect</button></div>",
       "</form>"
-    ].join(""), true);
+    ].join(""), true, "connect-onboard");
   }
 
   function showRespond(profile, context) {
@@ -1624,7 +1644,7 @@
   });
 
   var requestedView = location.hash.replace("#", "");
-  if (document.querySelector("[data-screen='" + requestedView + "']")) ui.view = requestedView;
+  if (screenFor(requestedView)) ui.view = requestedView;
   setView(ui.view, false);
   renderAll();
   if (requestedView === "notifications") setTimeout(showNotifications, 180);
