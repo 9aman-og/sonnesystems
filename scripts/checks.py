@@ -55,7 +55,8 @@ def check_links():
         ROOT / "aero" / "index.html",
         ROOT / "lyfe" / "index.html",
         ROOT / "lyfe" / "connect.html",
-        *(ROOT / name / "index.html" for name in ("devices", "2piarc", "downloads")),
+        ROOT / "lyfe" / "privacy.html",
+        *(ROOT / name / "index.html" for name in ("devices", "2piarc", "downloads", "aerodeck")),
         *(ROOT / "research").rglob("*.html"),
     ]
     for page in pages:
@@ -181,6 +182,8 @@ def check_brand_and_indexing():
             "https://sonnesystems.com/",
             "https://sonnesystems.com/research.html",
             "https://sonnesystems.com/ventures.html",
+            "https://sonnesystems.com/aero/",
+            "https://sonnesystems.com/aerodeck/",
             "https://sonnesystems.com/lyfe/",
             "https://sonnesystems.com/lyfe/connect.html",
             "https://sonnesystems.com/about.html",
@@ -208,6 +211,9 @@ def check_lyfe_shell():
         "manifest.webmanifest",
         "connect.html",
         "connect.css",
+        "connect.js",
+        "identity.css",
+        "legal.css",
     }
     for filename in sorted(required):
         if not (lyfe / filename).is_file():
@@ -237,6 +243,9 @@ def check_lyfe_shell():
 def main() -> int:
     check_dashes()
     check_links()
+    for asset in ("assets/engineering/glasses.mesh", "assets/lyfe.svg", "assets/sonne-home/geist.woff2"):
+        if not (ROOT / asset).is_file():
+            PROBLEMS.append(f"missing product asset: {asset}")
     check_papers()
     check_brand_and_indexing()
     check_lyfe_shell()

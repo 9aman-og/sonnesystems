@@ -38,9 +38,9 @@
 
 <link rel="stylesheet" href="/assets/sonne-home/site.css?v=6">
 <script src="/assets/sonne-home/main.js?v=6" defer></script>
-<link rel="stylesheet" href="/assets/sonne-home/work.css?v=6">
+<link rel="stylesheet" href="/assets/sonne-home/work.css?v=7">
 <script defer src="/assets/sonne-home/work.js?v=6"></script>
-<script defer src="/assets/sonne-home/cad.js?v=1"></script>
+<script defer src="/assets/sonne-home/cad.js?v=2"></script>
 </head>
 <body id="top" class="devices" data-area="devices">
 <a class="skip" href="#main">Skip to content</a>
@@ -52,8 +52,9 @@
 <section class="spotlight device-lead"><div class="focus-frame"><img src="/assets/studio/locket-pendant.webp" alt="Aero Locket pendant CAD render" fetchpriority="high"></div>
 <div><p class="eyebrow">Wearable design</p><h1>Devices</h1><p class="intro">Explore the geometry of four wearable designs, from the hinge of a pendant to the fit of a headset.</p><a href="#glasses" class="action">Glasses in 3D</a></div></section>
 <nav class="strip" aria-label="Device index"><a href="#glasses">Glasses</a><a href="#locket">Locket</a><a href="#ecosystem">Signal</a><a href="#neural">Neural</a></nav>
-<section class="hardware" id="glasses"><figure><div class="photo"><img class="shown" loading="lazy" src="/assets/studio/glasses-r02.webp" alt="Aero Glasses / Frame and temples"><canvas hidden id="cad" tabindex="0" aria-label="Aero Glasses CAD model. Drag or use arrow keys to rotate."></canvas></div>
-<figcaption><button id="rotate" aria-pressed="false">View in 3D</button><button data-detail aria-pressed="false">Zoom in</button></figcaption><div id="modeltools" hidden><label>Part <select aria-label="Inspect a part"><option value="-1">All parts</option></select></label><button id="reset-cad">Reset view</button></div><output id="model-status" aria-live="polite"></output></figure>
+<section class="hardware" id="glasses"><figure><div class="photo"><img class="shown" loading="lazy" src="/assets/studio/glasses-r02.webp" alt="Aero Glasses / Frame and temples"><canvas hidden id="cad" tabindex="0" aria-label="Aero Glasses CAD model. Use arrow keys to rotate, plus and minus to zoom."></canvas></div>
+<figcaption><button id="rotate" aria-pressed="false">View in 3D</button><button data-detail aria-pressed="false">Zoom in</button>
+<label hidden id="cad-zoom"><input type="range" id="cad-scale" min="70" max="250" value="100" aria-label="Model zoom"><span id="cad-percent" aria-hidden="true">100%</span></label></figcaption><div id="modeltools" hidden><label>Part <select aria-label="Inspect a part"><option value="-1">All parts</option></select></label><button id="reset-cad">Reset view</button></div><output id="model-status" aria-live="polite"></output></figure>
 <div class="lift"><p class="eyebrow">01 / R02 fit model</p><h2>Aero Glasses</h2><p class="copy">The camera window sits flush with the frame. Each temple has its own access door. The CAD model defines the fit and leaves optics and image quality for hardware testing.</p>
 <dl><div><dt>Lens width</dt><dd>49.4 mm</dd></div><div><dt>Bridge</dt><dd>19.2 mm</dd></div></dl><details><summary>Design files</summary><div class="linky"><a href="https://rexzen.si/assets/site/devices/aero-glasses-r02-fit-kit.zip">R02 fit kit</a><a href="https://rexzen.si/assets/site/devices/aero-glasses-r02.glb">Original 3D model</a><a href="https://rexzen.si/assets/site/devices/aero-glasses-r02-engineering.md">Engineering brief</a></div></details></div></section>
 <section class="hardware" id="locket"><figure><div class="photo"><img class="shown" loading="lazy" src="/assets/studio/locket.webp" alt="Aero Locket / Mounts"><img class="" loading="lazy" src="/assets/studio/locket-pendant.webp" alt="Aero Locket / Open lid"></div>

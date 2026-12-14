@@ -279,6 +279,11 @@ html:has(.strip){scroll-padding-top:145px}
 .hardware .rotating img{display:none}
 #cad{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 #cad:active{cursor:grabbing}
+#cad-zoom:not([hidden]){display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
+#cad-scale{width:clamp(74px,23vw,150px);margin:0;height:42px;accent-color:var(--sun);cursor:pointer}
+#cad-percent{width:4ch;min-width:42px;font-variant-numeric:tabular-nums;letter-spacing:0;text-align:right}
+#modeltools label{min-width:0;display:flex;gap:10px;align-items:center}
+#modeltools select{min-width:0}
 .hardware figcaption,#modeltools:not([hidden]){display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;font-size:.96rem;padding-top:14px;color:#c6c8ca}
 .hardware button{padding-block:11px;border-bottom:1px solid transparent}
 .hardware button:hover,.hardware button[aria-pressed=true]{border-color:var(--sun);color:white}

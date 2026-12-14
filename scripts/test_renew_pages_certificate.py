@@ -25,7 +25,7 @@ class CertificateRenewalTests(unittest.TestCase):
 
         with patch.object(renewal, "github_api", side_effect=api):
             with self.assertRaisesRegex(RuntimeError, "Transient reattachment failure"):
-                renewal.reset_domain("9aman-og/sonnesystems", "sonnesystems.com")
+                renewal.reset_domain("9aman-og/sonne-systems-web", "sonnesystems.com")
         self.assertEqual(binding["cname"], "sonnesystems.com")
 
     def test_permission_denial_preserves_existing_binding(self):
@@ -36,7 +36,7 @@ class CertificateRenewalTests(unittest.TestCase):
 
         with patch.object(renewal, "github_api", side_effect=api) as calls:
             with self.assertRaisesRegex(RuntimeError, "permission denied"):
-                renewal.reset_domain("9aman-og/sonnesystems", "sonnesystems.com")
+                renewal.reset_domain("9aman-og/sonne-systems-web", "sonnesystems.com")
         writes = [call for call in calls.call_args_list if call.args[1] == "PUT"]
         self.assertEqual(len(writes), 1)
 
@@ -48,7 +48,7 @@ class CertificateRenewalTests(unittest.TestCase):
 
         with patch.object(renewal, "github_api", side_effect=api) as calls:
             with self.assertRaisesRegex(RuntimeError, "preserving their binding"):
-                renewal.reset_domain("9aman-og/sonnesystems", "sonnesystems.com")
+                renewal.reset_domain("9aman-og/sonne-systems-web", "sonnesystems.com")
         self.assertEqual(len([call for call in calls.call_args_list if call.args[1] == "PUT"]), 1)
 
     def test_expired_approved_certificate_needs_renewal(self):
@@ -61,10 +61,10 @@ class CertificateRenewalTests(unittest.TestCase):
         with patch.object(renewal, "github_api", return_value=site) as api, \
                 patch.object(renewal, "reset_domain") as reset, \
                 patch.object(renewal, "verify_site") as verify:
-            renewal.renew_certificate("9aman-og/sonnesystems", "sonnesystems.com")
+            renewal.renew_certificate("9aman-og/sonne-systems-web", "sonnesystems.com")
         reset.assert_not_called()
         verify.assert_called_once_with("sonnesystems.com")
-        api.assert_any_call("9aman-og/sonnesystems", "PUT", {"https_enforced": True})
+        api.assert_any_call("9aman-og/sonne-systems-web", "PUT", {"https_enforced": True})
 
 
 if __name__ == "__main__":

@@ -2,15 +2,13 @@
 
 ## The site (GitHub Pages)
 
-Production deploys are automatic: **push to `main` and GitHub Pages rebuilds** (~1 minute).
+[sonne-systems-web](https://github.com/9aman-og/sonne-systems-web) is the production repository. GitHub Pages publishes the root of `main` at [sonnesystems.com](https://sonnesystems.com). The root `CNAME` contains `sonnesystems.com`. The [Pages address](https://9aman-og.github.io/sonne-systems-web/) redirects to the custom domain.
 
-- Repo: https://github.com/9aman-og/sonnesystems
-- Pages config: branch `main`, root `/`, custom domain `sonnesystems.com` (the `CNAME` file)
-- Pages URL: https://9aman-og.github.io/sonnesystems/ (redirects to the custom domain while it is configured)
+Check both the CI and Pages runs in [Actions](https://github.com/9aman-og/sonne-systems-web/actions) after a push. In [Pages settings](https://github.com/9aman-og/sonne-systems-web/settings/pages), confirm the custom domain and certificate status. Use the manual **Renew Pages certificate** workflow with **Read DNS and certificate state without changing Pages settings** selected for a read-only check. This option requires no additional secret.
 
 ### DNS
 
-The domain must point at GitHub Pages. Set these records at the authoritative DNS provider for `sonnesystems.com`:
+These are the origin records for a direct GitHub Pages configuration. A proxy can return different addresses to visitors.
 
 | Type  | Name | Value              |
 |-------|------|--------------------|
@@ -20,54 +18,24 @@ The domain must point at GitHub Pages. Set these records at the authoritative DN
 | A     | @    | 185.199.111.153    |
 | CNAME | www  | 9aman-og.github.io |
 
-If using Cloudflare, set the apex and `www` records to **DNS only** while
-GitHub validates the domain and renews the certificate. Proxied records hide
-the Pages addresses and can prevent validation. On 2026-10-08, both names
-resolved to Cloudflare proxy addresses and the site returned HTTP 526.
-
-**Important:** GoDaddy "Domain Forwarding" must be OFF. Forwarding overrides A records;
-its telltale IPs are `13.248.243.5` and `76.223.105.230`. If a lookup returns those,
-forwarding is still active.
+A successful browser visit through Cloudflare confirms the public connection. GitHub manages a separate certificate for the origin. Check its state and expiry independently. See [GitHub's HTTPS troubleshooting guide](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https) if issuance fails. Keep the production domain attached during diagnosis.
 
 After DNS propagates and GitHub issues the certificate, enforce HTTPS:
 
 ```powershell
-& "C:\Program Files\GitHub CLI\gh.exe" api -X PUT repos/9aman-og/sonnesystems/pages -F https_enforced=true
+& "C:\Program Files\GitHub CLI\gh.exe" api -X PUT repos/9aman-og/sonne-systems-web/pages -F https_enforced=true
 ```
 
 ### Checks after a deploy
 
 ```powershell
-& "C:\Program Files\GitHub CLI\gh.exe" api repos/9aman-og/sonnesystems/pages --jq .status          # "built"
-& "C:\Program Files\GitHub CLI\gh.exe" api repos/9aman-og/sonnesystems/pages/builds/latest --jq .status
+& "C:\Program Files\GitHub CLI\gh.exe" api repos/9aman-og/sonne-systems-web/pages --jq .status          # "built"
+& "C:\Program Files\GitHub CLI\gh.exe" api repos/9aman-og/sonne-systems-web/pages/builds/latest --jq .status
 ```
 
-## Renewing a failed Pages certificate
+## Manual renewal
 
-GitHub reported `bad_authz` on 2026-10-08 for the certificate that expired on
-2026-10-05. Redeployment and removing/restoring `CNAME` did not clear it.
-Both the connected GitHub integration and Actions `GITHUB_TOKEN` rejected
-custom-domain updates with HTTP 403.
-
-First correct the DNS records above. A repository administrator can then
-remove and re-add `sonnesystems.com` in **Settings > Pages**, wait for GitHub
-to provision a certificate, and enable **Enforce HTTPS**.
-
-For scripted renewal, use a repository administrator's token with **Pages:
-read and write** permission, scoped to this repository. The cloud environment
-accepts it securely as `SONNE_PAGES_ADMIN_TOKEN`; the script uses that token
-through `gh`. Run `python scripts/renew_pages_certificate.py` from the repo
-root. Alternatively, add a repository Actions secret with the same name and
-manually run **Renew Pages certificate**. Its `diagnostics_only` option needs
-no extra secret and makes no changes.
-
-It removes and restores the configured domain, waits for a valid certificate,
-verifies HTTPS and site content on the apex and `www` hosts, then enables HTTPS
-enforcement. A failed reset restores the original domain binding. A current
-certificate is verified without resetting the domain. The workflow runs only
-on manual dispatch. A Cloudflare token for automated DNS repair requires
-**Zone: Read** and **DNS: Edit**, scoped to `sonnesystems.com`; enter it securely
-as `SONNE_CLOUDFLARE_API_TOKEN` in the cloud environment settings.
+The write mode of `scripts/renew_pages_certificate.py` can detach and reattach the domain and briefly interrupt service. It requires Pages write permission on the production repository. Confirm ownership and DNS configuration before using this mode. Never commit a token. The workflow uses the repository secret `SONNE_PAGES_ADMIN_TOKEN` only in write mode.
 
 ## The backend (when a feature needs it)
 

@@ -2,7 +2,7 @@
    HTML is network-first (always fresh when online); versioned assets cache-first. */
 "use strict";
 
-const CACHE = "lyfe-studio-7";
+const CACHE = "lyfe-studio-8";
 const SHELL = [
   "./",
   "./index.html",
@@ -22,7 +22,7 @@ const SHELL = [
   "../assets/SonneSystemsCompanyLogo.svg",
   "./connect.webmanifest",
   "./privacy.html",
-  "./legal.css?v=1",
+  "./legal.css?v=2",
   "../assets/lyfe_connect_logo.png",
   "../assets/lyfe_connect_logo.svg",
   "../assets/lyfe-aero.svg",

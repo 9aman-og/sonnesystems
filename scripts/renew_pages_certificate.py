@@ -106,7 +106,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--diagnose-only", action="store_true", help="Read DNS and Pages state without changing the domain.")
     args = parser.parse_args()
-    repository = os.environ.get("GITHUB_REPOSITORY", "9aman-og/sonnesystems")
+    repository = os.environ.get("GITHUB_REPOSITORY", "9aman-og/sonne-systems-web")
     domain = os.environ.get("SONNE_PAGES_DOMAIN", "sonnesystems.com")
     if os.environ.get("SONNE_PAGES_ADMIN_TOKEN"):
         os.environ["GH_TOKEN"] = os.environ["SONNE_PAGES_ADMIN_TOKEN"]

@@ -1,22 +1,35 @@
-:root { color-scheme: light; --ink:#13265d; --muted:#52678f; --blue:#2f61ed; --hair:#cadcf4; --panel:rgba(255,255,255,.78); }
-* { box-sizing: border-box; }
-html { min-height: 100%; background: #eaf4ff; }
-body { min-height: 100vh; margin: 0; color: var(--ink); background: radial-gradient(circle at 85% 0%, rgba(255,126,190,.25), transparent 30%), radial-gradient(circle at 8% 12%, rgba(78,203,255,.28), transparent 32%), linear-gradient(150deg,#f7fbff,#e7f2ff 54%,#f5edff); font-family:"DM Sans",system-ui,sans-serif; }
-body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.28; background-image:radial-gradient(circle,rgba(45,93,186,.42) 1px,transparent 1px); background-size:24px 24px; }
-header { position:relative; z-index:1; width:min(1120px,calc(100% - 32px)); margin:16px auto 0; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:20px; border:1px solid rgba(255,255,255,.9); border-radius:20px; background:rgba(255,255,255,.72); box-shadow:0 18px 50px rgba(54,94,164,.12); backdrop-filter:blur(20px); }
-.wordmark { padding-right:5px; color:var(--blue); font-size:25px; font-style:italic; font-weight:700; letter-spacing:-.06em; text-decoration:none; }
-nav { display:flex; gap:8px; }
-nav a, footer a { color:var(--blue); font-weight:700; text-decoration:none; }
-nav a { padding:9px 12px; border:1px solid var(--hair); border-radius:999px; background:rgba(255,255,255,.7); }
-main { position:relative; z-index:1; width:min(850px,calc(100% - 32px)); margin:clamp(60px,9vw,120px) auto 60px; }
-.eyebrow { color:var(--blue); font:700 11px/1 "Space Mono",monospace; letter-spacing:.16em; }
-h1 { max-width:760px; margin:16px 0 24px; font-size:clamp(48px,9vw,92px); line-height:.92; letter-spacing:-.07em; }
-.lead { max-width:720px; margin:0 0 52px; color:var(--muted); font-size:clamp(18px,2.5vw,23px); line-height:1.6; }
-section { margin:14px 0; padding:clamp(24px,5vw,42px); border:1px solid rgba(255,255,255,.95); border-radius:26px; background:var(--panel); box-shadow:0 18px 48px rgba(52,89,155,.1); backdrop-filter:blur(18px); }
-h2 { margin:0 0 14px; font-size:25px; letter-spacing:-.04em; }
-p, li { color:var(--muted); font-size:15px; line-height:1.72; }
-section p:last-child { margin-bottom:0; }
-li + li { margin-top:8px; }
-a { color:var(--blue); }
-footer { margin-top:32px; padding:18px 4px; display:flex; justify-content:space-between; gap:18px; color:var(--muted); font-size:13px; }
-@media (max-width:620px) { header { align-items:flex-start; } nav { flex-direction:column; } h1 { font-size:53px; } section { border-radius:20px; } footer { flex-direction:column; } }
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/sonne-home/geist.woff2") format("woff2");
+}
+:root {color-scheme:dark; background:#101112; color:#f8f8f7; font:100%/1.58 Geist,Arial,sans-serif; --line:1px solid #ffffff30}
+* {box-sizing:border-box}
+body {margin:0}
+header, nav, .wordmark, footer {display:flex; align-items:center; justify-content:space-between; gap:clamp(14px,3vw,44px)}
+header {padding:16px 5vw; border-bottom:var(--line)}
+.wordmark {font-weight:560; font-size:1.65rem; gap:10px; letter-spacing:-.05em}
+main {width:min(790px,89%); margin:clamp(60px,9vw,136px) auto 0}
+a {color:inherit; text-underline-offset:.25em; overflow-wrap:anywhere}
+header a,footer a {text-decoration:none; padding-block:9px}
+a:is(:hover,:focus-visible) {text-decoration:underline; text-decoration-color:#fa683a; text-underline-offset:.3em}
+:focus-visible {outline:2px solid #fa683a; outline-offset:4px}
+.eyebrow {font-size:.77rem; text-transform:uppercase; letter-spacing:.1em; font-weight:520}
+h1,h2 {line-height:1.03; font-weight:510; margin:0 0 22px; letter-spacing:-.045em}
+h1 {font-size:clamp(4.4rem,10vw,8rem)}
+h2 {font-size:clamp(1.76rem,4vw,2.65rem); text-wrap:balance}
+.lead {font-size:clamp(1.3rem,2.2vw,1.7rem); max-width:30em; line-height:1.38; letter-spacing:-.018em; margin:0 0 11%}
+section,footer {border-top:var(--line); padding:clamp(34px,5vw,60px) 0}
+p,li {font-size:clamp(1.04rem,1.4vw,1.2rem); color:#c8c9cb}
+li+li {margin-top:8px}
+ul {padding-left:1.25em}
+section :last-child {margin-bottom:0}
+footer {flex-wrap:wrap; font-size:.93rem}
+@media (max-width:520px) {
+  header {padding-inline:4vw; flex-wrap:wrap; gap:4px}
+  nav {font-size:.86rem}
+  .wordmark {font-size:1.3rem; gap:7px}
+  .wordmark img {width:24px; height:24px}
+}

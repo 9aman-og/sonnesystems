@@ -7,12 +7,21 @@
   const stage = canvas.parentElement;
   const zoom = stage.parentElement.querySelector('[data-detail]');
   const ctx = canvas.getContext('2d');
-  let model, yaw, pitch, drag, frame;
+  const scaleControl = document.querySelector('#cad-scale');
+  const touches = new Map();
+  let model, yaw, pitch, frame, magnification=1;
+  function setScale(percent) {
+    scaleControl.value=String(percent);
+    magnification=scaleControl.valueAsNumber/100;
+    scaleControl.setAttribute('aria-valuetext',scaleControl.value+'%');
+    document.querySelector('#cad-percent').textContent=scaleControl.value+'%';
+    schedule();
+  }
   function reset() {
     yaw = -.47;
     pitch = .32;
     picker.value = '-1';
-    schedule();
+    setScale(100);
   }
   async function readModel(){
     const response = await fetch('/assets/engineering/glasses.mesh');
@@ -37,7 +46,7 @@
   function draw(){
     frame = null;
     if(!model || canvas.hidden || !canvas.clientWidth)return;
-    const width = Math.round(Math.min(canvas.clientWidth*devicePixelRatio,drag?700:1450));
+    const width = Math.round(Math.min(canvas.clientWidth*devicePixelRatio,touches.size?700:1450));
     const height = Math.round(width*canvas.clientHeight/canvas.clientWidth);
     if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height}
     const image = ctx.createImageData(width,height);
@@ -64,7 +73,7 @@
       }
       return v;
     });
-    const scale=Math.min(width*.84/(maxX-minX||1),height*.73/(maxY-minY||1));
+    const scale=magnification*Math.min(width*.84/(maxX-minX||1),height*.73/(maxY-minY||1));
     parts.forEach(({indices,color},index)=>{
       const v=screen[index];
       for(let i=0;i<v.length;i+=4){
@@ -76,8 +85,10 @@
         const x0=v[a],y0=v[a+1],bx=v[b]-x0,by=v[b+1]-y0,cx=v[c]-x0,cy=v[c+1]-y0;
         const det=bx*cy-cx*by;
         if(Math.abs(det)<.001)continue;
-        const left=Math.floor(x0+Math.min(0,bx,cx)),right=Math.ceil(x0+Math.max(0,bx,cx));
-        const top=Math.floor(y0+Math.min(0,by,cy)),bottom=Math.ceil(y0+Math.max(0,by,cy));
+        const left=Math.max(0,Math.floor(x0+Math.min(0,bx,cx)));
+        const right=Math.min(width-1,Math.ceil(x0+Math.max(0,bx,cx)));
+        const top=Math.max(0,Math.floor(y0+Math.min(0,by,cy)));
+        const bottom=Math.min(height-1,Math.ceil(y0+Math.max(0,by,cy)));
         for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
           const u=((x-x0)*cy-(y-y0)*cx)/det,w=(bx*(y-y0)-by*(x-x0))/det,t=1-u-w;
           if(u<-.0001||w<-.0001||t<-.0001)continue;
@@ -117,29 +128,46 @@
     view.textContent=open?'Show render':'View in 3D';
     zoom.hidden=open;
     stage.classList.toggle('rotating',open);
-    status.textContent=open?'Drag or use the arrow keys to rotate.':'';
+    document.querySelector('#cad-zoom').hidden=!open;
+    status.textContent=open?'Drag or use arrow keys to rotate. Pinch or use the slider to zoom.':'';
     if(open){schedule();canvas.focus({preventScroll:true})}
   };
+  scaleControl.oninput=()=>setScale(scaleControl.valueAsNumber);
   canvas.onpointerdown=e=>{
-    if(drag)return;
+    if(e.button!==0 || touches.size>=2)return;
     canvas.setPointerCapture(e.pointerId);
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};
+    touches.set(e.pointerId,e);
   };
+  const span=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
   canvas.onpointermove=e=>{
-    if(drag?.id!==e.pointerId)return;
-    yaw=drag.yaw+(e.clientX-drag.x)*.011;
-    pitch=drag.pitch+(e.clientY-drag.y)*.011;
+    const previous=touches.get(e.pointerId);
+    if(!previous)return;
+    touches.set(e.pointerId,e);
+    if(touches.size===2) {
+      const other=[...touches.values()].find(p=>p.pointerId!==e.pointerId);
+      const distance=span(previous,other);
+      if(distance>1)setScale(100*magnification*span(e,other)/distance);
+      return;
+    }
+    yaw+=(e.clientX-previous.clientX)*.011;
+    pitch+=(e.clientY-previous.clientY)*.011;
     schedule();
   };
-  canvas.onlostpointercapture=()=>{drag=null;schedule()};
+  canvas.onlostpointercapture=e=>{touches.delete(e.pointerId);schedule()};
   canvas.onkeydown=e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(['+','=','-','0'].includes(e.key)){
+      e.preventDefault();
+      setScale(e.key==='0'?100:scaleControl.valueAsNumber+(e.key==='-'?-10:10));
+      return;
+    }
     if(!e.key.startsWith('Arrow'))return;
     e.preventDefault();
     yaw+=e.key==='ArrowLeft'?-.14:e.key==='ArrowRight'?.14:0;
     pitch+=e.key==='ArrowUp'?-.14:e.key==='ArrowDown'?.14:0;
     schedule();
   };
-  picker.onchange=schedule;
+  picker.onchange=()=>setScale(100);
   document.querySelector('#reset-cad').onclick=reset;
   new ResizeObserver(schedule).observe(stage);
   document.querySelector('.device-lead .action').addEventListener('click',()=>{
