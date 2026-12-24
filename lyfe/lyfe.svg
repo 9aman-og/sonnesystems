@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#fff">
+<title>Lyfe</title><rect width="100" height="100" rx="24" fill="#171819"/>
+<g transform="translate(11 11) scale(.78)"><path d="M6 16 18 4v46a32 32 0 0 0 32 32h46L84 94H50A44 44 0 0 1 6 50Z"/>
+<path d="M23 16 35 4v46a15 15 0 0 0 15 15h46L84 77H50a27 27 0 0 1-27-27Z"/>
+<path d="M40 16 52 4v44h44L84 60H50a10 10 0 0 1-10-10Z"/>
+<circle fill="#fa683a" cx="76" cy="24" r="12"/>
+</g></svg>

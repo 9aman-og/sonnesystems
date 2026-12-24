@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" id="top"><head>
+<meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; img-src 'self' data: blob:"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sonne WM | Sonne Systems</title><meta name="description" content="Sonne WM is a small world model that predicts what its own actions will change. Three releases, what worked, what did not, and every number to check.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sonnesystems.com/research/world-model/"><meta name="theme-color" content="#080b0e">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sonne Systems">
+<meta property="og:title" content="Sonne WM | Sonne Systems"><meta property="og:description" content="Sonne WM is a small world model that predicts what its own actions will change. Three releases, what worked, what did not, and every number to check."><meta property="og:url" content="https://sonnesystems.com/research/world-model/">
+<meta property="og:image" content="https://sonnesystems.com/assets/og.png"><meta property="og:image:alt" content="Sonne Systems">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image:alt" content="Sonne Systems">
+<link rel="icon" href="/favicon-48.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+
+<link rel="preload" href="/assets/sonne-home/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/sonne-home/atlas.css?v=20">
+<script defer src="/assets/sonne-home/atlas.js?v=20"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://sonnesystems.com/research/world-model/#webpage","url":"https://sonnesystems.com/research/world-model/","name":"Sonne WM | Sonne Systems","description":"Sonne WM is a small world model that predicts what its own actions will change. Three releases, what worked, what did not, and every number to check.","isPartOf":{"@id":"https://sonnesystems.com/#website"},"publisher":{"@id":"https://sonnesystems.com/#organization"},"breadcrumb":{"@id":"https://sonnesystems.com/research/world-model/#navigation"},"inLanguage":"en"},{"@type":"BreadcrumbList","@id":"https://sonnesystems.com/research/world-model/#navigation","itemListElement":[{"@type":"ListItem","position":1,"name":"Sonne Systems","item":"https://sonnesystems.com/"},{"@type":"ListItem","position":2,"name":"Research","item":"https://sonnesystems.com/research.html"},{"@type":"ListItem","position":3,"name":"Sonne WM","item":"https://sonnesystems.com/research/world-model/"}]}]}</script>
+<link rel="preload" href="/assets/sonne-home/wordmark.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/assets/sonne-home/navigation.css?v=20">
+<link rel="stylesheet" href="/assets/sonne-home/movement.css?v=20">
+<link rel="stylesheet" href="/research/research.css?v=1">
+<script src="/assets/sonne-home/movement.js?v=20"></script>
+<script defer src="/assets/sonne-home/main.js?v=20"></script>
+</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><a class="brand" href="/" aria-label="Sonne Systems home"><img src="/assets/SonneSystemsCompanyLogo.svg" alt="" width="39" height="39"><span>Sonne Systems</span></a>
+<nav aria-label="Main"><a href="/product.html">Lyfe</a><a href="/research.html">Research</a><a href="/papers.html">Papers</a><a href="/about.html">Company</a></nav>
+<div class="right"><a class="open-lyfe" href="/lyfe/">Open Lyfe</a><button class="menu" type="button" aria-label="Open menu" aria-controls="panel" aria-expanded="false" aria-haspopup="dialog"><i></i><i></i></button></div>
+</header>
+<dialog id="panel" aria-label="Site menu">
+<div class="panel-images" aria-hidden="true"><img data-scene="0" loading="lazy" src="/assets/sonne-home/ridge.webp" alt=""><img data-scene="1" loading="lazy" src="/assets/studio/substrate.webp" alt=""><img data-scene="2" loading="lazy" src="/assets/sonne-home/wafer.webp" alt=""><img data-scene="3" loading="lazy" src="/assets/studio/horizon.webp" alt=""></div>
+<div class="panel-content"><div class="panel-head"><a class="brand" href="/" aria-label="Sonne Systems home"><img src="/assets/SonneSystemsCompanyLogo.svg" alt="" width="39" height="39"><span>Sonne Systems</span></a><button type="button" class="dismiss-menu" aria-label="Close menu" autofocus></button></div>
+<nav class="sections" aria-label="Site menu"><details name="sections" data-preview="0"><summary>Lyfe</summary><div class="sub-links"><a href="/product.html">What it does</a><a href="/lyfe/">Open Lyfe</a><a href="/aero/">Open Aero</a><a href="/lyfe/privacy.html">Privacy</a></div></details>
+<details name="sections" data-preview="1"><summary>Research</summary><div class="sub-links"><a href="/research.html">Overview</a><a href="/research/world-model/">Sonne WM</a><a href="/research/eos-f1/">EOS-F1</a><a href="/devices/">Device studies</a></div></details>
+<a data-preview="2" href="/papers.html">Papers</a>
+<details name="sections" data-preview="3"><summary>Company</summary><div class="sub-links"><a href="/about.html">About</a><a href="/about.html#contact">Contact</a></div></details></nav>
+</div></dialog>
+<main id="main">
+<section class="headline"><h1>Sonne WM</h1><p>A world model is a program that predicts what will happen next, including what its own actions will change. Sonne WM asks how far a machine can trust those predictions: when to act on them, when to stop, and when to learn something new.</p><a class="go" href="#downloads">Downloads<span aria-hidden="true">↓</span></a></section>
+<section class="row"><div><h2>What we know so far</h2><p>The models learn to predict. That has not yet made them better at controlling a robot arm. A controller of about the same size, trained on the same examples but with no world model, did just as well.</p><p>Sonne WM 2 failed its own release test. Sonne WM 3 came closer but did not pass it either. All of this is simulation, with no camera and no real robot, and none of the models asks a person for help yet.</p></div><div class="links"><a class="line" href="#sonne-wm-1">The three releases<span aria-hidden="true">↓</span></a><a class="line" href="#results">Results<span aria-hidden="true">↓</span></a><a class="line" href="#numbers">Check the numbers<span aria-hidden="true">↓</span></a></div></section>
+<section class="films" aria-label="Films of Sonne WM 3 in simulation"><ul>
+<li><video controls muted playsinline preload="none" width="1600" height="900" poster="/research/world-model/pick.webp" aria-label="Simulation: the robot arm picks up an orange cylinder and holds it at its target"><source src="/research/world-model/pick.mp4" type="video/mp4"></video><b>Picking up</b></li>
+<li><video controls muted playsinline preload="none" width="1600" height="900" poster="/research/world-model/push.webp" aria-label="Simulation: the robot arm pushes an orange cylinder to its target"><source src="/research/world-model/push.mp4" type="video/mp4"></video><b>Pushing</b></li>
+<li><video controls muted playsinline preload="none" width="1600" height="900" poster="/research/world-model/door.webp" aria-label="Simulation: the robot arm opens a cabinet by its orange handle"><source src="/research/world-model/door.mp4" type="video/mp4"></video><b>Opening a door</b></li>
+</ul><p>This is a simulation, not a real robot. Sonne WM 3 controls the arm. Each film replays part of a published test run in slow motion. Only the colours, the lighting and the camera were changed.</p></section>
+
+<section class="row release" id="sonne-wm-1"><div><h2>Sonne WM 1</h2><p class="when">Version 0.1.0, October 2026</p><p>A small practice world. One object moves along a line, and partway through, the rules change. The model has to adjust, and it can look up what it learned if an old situation comes back.</p></div><div class="links"><h3>What worked</h3><p>After a change, a model that kept adjusting predicted better than one left as it was.</p><h3>What did not</h3><p>Remembering did not reliably help. Using only the last eight observations did as well or better in 8 of 10 paired runs, and in 8 of 10 more.</p></div></section>
+<section class="row release" id="sonne-wm-2"><div><h2>Sonne WM 2</h2><p class="when">Version 0.2.0, 18 December 2026</p><p>A controller for a simulated robot arm with four jobs: reach, push, pick up and place, and open a door. With each move it predicts what will change. It holds still only when it also predicts that the job is done.</p></div><div class="links"><h3>What worked</h3><p>Four steps ahead, its predictions had less than half the error of assuming that nothing changes.</p><h3>What did not</h3><p><strong>It failed its own release test in all three training runs.</strong> One target was to have the job done at the end of 75% of test runs. It managed 54.2%, and the controller without a world model 55.0%.</p><p>A simple linear formula also predicted better at most distances: one, four and sixteen steps ahead, though not eight.</p><a class="line" href="/releases/eos-wm2/eos-wm2-technical-report.pdf">Read the technical report: PDF<span aria-hidden="true">↗</span></a></div></section>
+<section class="row release" id="sonne-wm-3"><div><h2>Sonne WM 3</h2><p class="when">Version 0.3.0, 19 December 2026</p><p>The same four jobs with a larger model. Both controllers, with and without the world model, were also given the distances between hand, object and goal, and a fixed routine for holding still.</p></div><div class="links"><h3>What worked</h3><p>It ended 119 of 120 test runs with the job done. Four steps ahead, its predictions again had less than half the error of assuming that nothing changes.</p><h3>What did not</h3><p><strong>It did not beat the controller without a world model</strong>, which ended all 120 with the job done. The one miss also cost it the release test. It had to match that controller in all three training runs, and did so in two.</p><p>The jump since Sonne WM 2 came with changes that both controllers share, so it cannot be credited to the world model.</p><a class="line" href="/releases/eos-wm3/eos-wm3-technical-report.pdf">Read the technical report: PDF<span aria-hidden="true">↗</span></a></div></section>
+
+<section class="wide" id="results"><h2>Results side by side</h2>
+<table class="bars" role="table"><caption>Test runs that ended with the job done. The dashed line marks the 75% target.</caption>
+<thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Controller</th><th role="columnheader" scope="col">Runs that ended with the job done</th></tr></thead>
+<tbody role="rowgroup"><tr role="row" class="ours"><th role="rowheader" scope="row">Sonne WM 2</th><td role="cell"><span class="track" style="--v:54.2%" aria-hidden="true"></span><span>65 of 120 (54.2%)</span></td></tr><tr role="row"><th role="rowheader" scope="row">Same size, no world model</th><td role="cell"><span class="track" style="--v:55.0%" aria-hidden="true"></span><span>66 of 120 (55.0%)</span></td></tr></tbody>
+<tbody role="rowgroup"><tr role="row" class="ours"><th role="rowheader" scope="row">Sonne WM 3</th><td role="cell"><span class="track" style="--v:99.2%" aria-hidden="true"></span><span>119 of 120 (99.2%)</span></td></tr><tr role="row"><th role="rowheader" scope="row">Same size, no world model</th><td role="cell"><span class="track" style="--v:100%" aria-hidden="true"></span><span>120 of 120 (100%)</span></td></tr></tbody></table>
+<p>The scripted controller that comes with the simulator ended 24 of 40 runs with the job done, and random moves none. Sonne WM 1 is not here because its task was different.</p></section>
+
+<section class="wide numbers" id="numbers"><h2>Check the numbers</h2><p>We recounted these totals from the record of every single run. The records are in the ZIPs.</p>
+<details><summary>The release test</summary><div class="body"><p>The targets were fixed before the final test cases were collected. Each of the three training runs had to meet every line on its own. The percentages below cover all three together.</p>
+<div class="scroller" tabindex="0" role="region" aria-label="Release test table"><table class="grid"><thead><tr><th scope="col">What had to be true</th><th scope="col">Sonne WM 2</th><th scope="col">Sonne WM 3</th></tr></thead><tbody>
+<tr><th scope="row">Job done at some point, in at least 90% of runs</th><td>64.2%</td><td>100%</td></tr>
+<tr><th scope="row">Job done at the end, in at least 75% of runs</th><td>54.2%</td><td>99.2%</td></tr>
+<tr><th scope="row">Each job done at some point, in at least 50% of runs</th><td>Lowest 36.7%</td><td>Lowest 100%</td></tr>
+<tr><th scope="row">At the end, no worse than without a world model</th><td>54.2% against 55.0%</td><td>99.2% against 100%</td></tr>
+<tr><th scope="row">Predictions better than simple guesses</th><td>Yes, in all three</td><td>Yes, in all three</td></tr>
+<tr class="total"><th scope="row">Training runs that met every line</th><td>0 of 3: failed</td><td>2 of 3: not passed</td></tr></tbody></table></div>
+<p>The simple guesses were that nothing changes, and that the chance of success is always the average from training. The linear formula was not part of the test.</p></div></details>
+<details><summary>Results for each job</summary><div class="body"><p>The first number counts runs with the job done at some point, the second counts runs with it still done at the end. Each is out of 30. &ldquo;Without&rdquo; is the controller that has no world model.</p>
+<div class="scroller" tabindex="0" role="region" aria-label="Results for each job"><table class="grid tight"><thead><tr><th scope="col">Job</th><th scope="col">WM 2</th><th scope="col">Without</th><th scope="col">WM 3</th><th scope="col">Without</th></tr></thead><tbody>
+<tr><th scope="row">Reach</th><td>23 / 20</td><td>30 / 22</td><td>30 / 30</td><td>30 / 30</td></tr>
+<tr><th scope="row">Push</th><td>13 / 13</td><td>12 / 12</td><td>30 / 30</td><td>30 / 30</td></tr>
+<tr><th scope="row">Pick up and place</th><td>11 / 4</td><td>5 / 3</td><td>30 / 29</td><td>30 / 30</td></tr>
+<tr><th scope="row">Open a door</th><td>30 / 28</td><td>29 / 29</td><td>30 / 30</td><td>30 / 30</td></tr>
+<tr class="total"><th scope="row">All four, out of 120</th><td>77 / 65</td><td>76 / 66</td><td>120 / 119</td><td>120 / 120</td></tr></tbody></table></div></div></details>
+<details><summary>How well they predict</summary><div class="body"><p>Average squared error on scaled values, times 1,000. Lower is better. &ldquo;No change&rdquo; means guessing that nothing changes, and &ldquo;Linear&rdquo; is the simple formula. The two versions were tested on different recordings, so compare numbers within one version only.</p>
+<div class="scroller" tabindex="0" role="region" aria-label="Prediction error table"><table class="grid tight"><thead><tr><th scope="col">Steps ahead</th><th scope="col">WM 2</th><th scope="col">No change</th><th scope="col">Linear</th><th scope="col">WM 3</th><th scope="col">No change</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>0.29</td><td>0.45</td><td>0.06</td><td>0.28</td><td>0.48</td></tr>
+<tr><th scope="row">4</th><td>2.72</td><td>6.72</td><td>1.87</td><td>3.28</td><td>7.35</td></tr>
+<tr><th scope="row">8</th><td>7.46</td><td>24.35</td><td>8.12</td><td>8.76</td><td>27.17</td></tr>
+<tr><th scope="row">16</th><td>35.46</td><td>78.20</td><td>26.44</td><td>39.04</td><td>88.81</td></tr></tbody></table></div>
+<p>The Sonne WM 3 package has no comparison with a linear formula, so we cannot say whether it would win.</p></div></details>
+<details><summary>How the robot tests were run</summary><div class="body"><ul>
+<li>The robot is a Sawyer arm in four Meta-World tasks, simulated in MuJoCo. The models read 39 numbers from the simulator, mostly positions, and the number of the job.</li>
+<li>Within each version, every controller started from the same 40 positions, ten for each job. Three training runs make 120 test runs, which is not the same as 120 independent cases.</li>
+<li>Each test run lasted 500 steps.</li>
+<li>We fixed the targets ourselves. No outside group registered or checked them.</li>
+<li>While the robot moves, the world model only helps decide when to hold still. It does not plan ahead.</li>
+<li>Sonne WM 3 has 455,065 parameters and the controller without a world model has 448,805. For Sonne WM 2 the counts are 208,793 and 208,307.</li>
+<li>One full decision by Sonne WM 3 took 1.8 milliseconds on average on one processor core, against 1.1 without the world model. That leaves out the simulator itself.</li>
+<li>Sonne WM 1 also had a simple movement task. Every method solved it, so it showed no difference.</li>
+<li>On 23 December 2026 we replayed all 240 published runs of Sonne WM 3 and its comparison. Every run came out the same, step for step. We did not repeat the training.</li>
+<li>In the ZIPs, start with <code>evidence/c2-summary.json</code> for Sonne WM 2, <code>evidence/wm3-summary.json</code> for Sonne WM 3 and <code>docs/research-notes.md</code> for Sonne WM 1.</li></ul></div></details></section>
+
+<section class="wide numbers" id="downloads"><h2>Downloads</h2><p>Free, with no sign-in. Each ZIP holds the source code, the trained weights and a README with the steps to run it.</p><p>The files keep the names they were first published under. They say EOS, and the first one unpacks into a folder with an even older name. Renaming them would break their checksums.</p><p>Sonne WM 1 has an MIT licence. The other two packages have no licence file, so please <a href="mailto:aman@sonnesystems.com">ask us</a> before you reuse their code.</p>
+<div class="links"><a class="line" href="/releases/eos-wm/eos-wm-0.1.0.zip" download>Sonne WM 1: ZIP, 0.5 MB<span aria-hidden="true">↓</span></a><a class="line" href="/releases/eos-wm2/eos-wm2-0.2.0.zip" download>Sonne WM 2: ZIP, 5.2 MB<span aria-hidden="true">↓</span></a><a class="line" href="/releases/eos-wm2/eos-wm2-technical-report.pdf">Sonne WM 2 technical report: PDF, 254 KB<span aria-hidden="true">↗</span></a><a class="line" href="/releases/eos-wm3/eos-wm3-0.3.0.zip" download>Sonne WM 3: ZIP, 10.6 MB<span aria-hidden="true">↓</span></a><a class="line" href="/releases/eos-wm3/eos-wm3-technical-report.pdf">Sonne WM 3 technical report: PDF, 243 KB<span aria-hidden="true">↗</span></a></div>
+<details><summary>Checksums (SHA-256)</summary><div class="body"><p>Compare these with the files you downloaded. There is also a list for every file inside each ZIP: <a href="/releases/eos-wm/SHA256SUMS.txt">Sonne WM 1</a>, <a href="/releases/eos-wm2/SHA256SUMS.txt">Sonne WM 2</a>, <a href="/releases/eos-wm3/SHA256SUMS.txt">Sonne WM 3</a>.</p>
+<dl class="sums"><div><dt>Sonne WM 1, ZIP</dt><dd>1f857b9f1c99776cda721c03926e4676791cdc547f0a911b26a03c08c761e84c</dd></div><div><dt>Sonne WM 2, ZIP</dt><dd>00ddbf5b407b5d410ad301e5a3d111d8c1b7fddf670844affa8076c43930c84d</dd></div><div><dt>Sonne WM 3, ZIP</dt><dd>be790ca47c908ef223182f1c1d82095710b3ea39e82fbb1fcb043fe368a05096</dd></div><div><dt>Sonne WM 2 technical report, PDF</dt><dd>368407840870ef46c58198c17946787ab62b22021a4e749187fe5f89352abeb6</dd></div><div><dt>Sonne WM 3 technical report, PDF</dt><dd>5cbbe8038d4a733dd224ac34fa445d6271c7de748d46c74bce2e88640c9a9c13</dd></div></dl></div></details></section>
+</main>
+<footer class="site-foot">
+<div class="sign"><a class="brand" href="/" aria-label="Sonne Systems home"><img src="/assets/SonneSystemsCompanyLogo.svg" alt="" width="39" height="39"><span>Sonne Systems</span></a><a href="mailto:aman@sonnesystems.com">aman@sonnesystems.com</a></div>
+<nav aria-label="Footer"><a href="/product.html">Lyfe</a><a href="/research.html">Research</a><a href="/research/world-model/">Sonne WM</a><a href="/research/eos-f1/">EOS-F1</a><a href="/papers.html">Papers</a><a href="/devices/">Devices</a><a href="/about.html">Company</a><a href="/lyfe/privacy.html">Privacy</a></nav>
+<div class="foot-end"><span>© 2026 Sonne Systems</span><a href="/about.html#credits">Credits</a><a href="#top">Back to top</a></div>
+</footer><div id="sweep" aria-hidden="true"><img src="/assets/SonneSystemsCompanyLogo.svg" alt="" width="54" height="54"></div>
+</body></html>

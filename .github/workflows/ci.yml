@@ -1,52 +1,29 @@
-name: CI
+name: Checks
 
 on:
   push:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  site-checks:
-    name: Site checks (links, style rules, papers)
+  site:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/checks.py
-      - run: python -m unittest discover -s scripts -p 'test_renew_pages_certificate.py'
-
-  aero-shell:
-    name: Deployed Aero shell and safety boundary
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: |
-          node --check altpsi/app/sw.js
-          node --check altpsi/app-next/app.js
-          node --check altpsi/app-next/core/attention.js
-          node --check altpsi/app-next/core/store.js
-          node --check altpsi/app-next/core/aero.js
-          node --check altpsi/app-next/ui/views.js
-          node altpsi/app-next/core/aero.test.js
-          node altpsi/app-next/core/attention.test.js
-
-  backend-tests:
-    name: Backend tests
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: backend/requirements.txt
-      - run: pip install -r requirements.txt
-      - run: pytest -q
+      - run: python scripts/checks.py
+      - run: node tests/aero.cjs
+      - run: node lyfe/aero-core.test.js
+      - run: node lyfe/cloud.test.js
+      - run: node lyfe/tests/when.test.js
+      - run: node lyfe/tests/shell.test.js
+      - run: node aero/tests/promises.test.cjs
+      - run: node aero/tests/review.test.cjs

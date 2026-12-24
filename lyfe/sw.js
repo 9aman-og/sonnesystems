@@ -1,42 +1,68 @@
-/* Lyfe service worker - offline app shell for the installed Android/PWA app.
-   HTML is network-first (always fresh when online); versioned assets cache-first. */
+/* Lyfe service worker: opens the app without a connection.
+   Pages come from the network first, so a new version shows at once. Files with
+   a ?v= number come from the cache first.
+   When a file in NEEDED or EXTRA changes: raise its ?v= here and in the pages,
+   and raise CACHE. */
 "use strict";
 
-const CACHE = "lyfe-studio-7";
-const SHELL = [
-  "./",
+const CACHE = "lyfe-shell-20";
+
+/* Lyfe cannot open without these. If one fails to download, the update is
+   dropped and the installed version keeps working. */
+const NEEDED = [
   "./index.html",
-  "./styles.css?v=aero-core-14",
+  "./people.html",
+  "./boot.js?v=19",
+  "./styles.css?v=19",
+  "./identity.css?v=19",
+  "./desk.css?v=19",
+  "./connect.css?v=19",
+  "./connect.js?v=19",
   "./supabase-config.js?v=aero-core-12",
-  "./cloud.js?v=aero-core-12",
-  "./aero-core.js?v=lyfe-7",
+  "./cloud.js?v=19",
+  "./aero-core.js?v=19",
   "./aero-knowledge.js?v=aero-core-10",
-  "./app.js?v=lyfe-7",
-  "./connect.html",
-  "./connect.css?v=people7",
-  "./identity.css?v=7",
-  "./connect.js?v=people7",
-  "../assets/lyfe.svg",
+  "./when.js?v=1",
+  "./desk.js?v=19",
+  "./app.js?v=19",
+  "../aero/workspace.js?v=13",
+];
+const EXTRA = [
+  '../aero/reader.js?v=1',
+  "../aero/aero.css?v=1",
+  "../aero/planner.js?v=1",
+  "../aero/promises.js?v=1",
+  "../aero/changes.js?v=1",
+  "../aero/engine.js?v=1",
+  "../aero/review.js?v=1",
+  "./lyfe.svg?v=18",
+  "../assets/lyfe-aero.svg?v=14",
   "../assets/sonne-home/geist.woff2",
-  "../assets/sonne-home/orbit.webp",
-  "../assets/SonneSystemsCompanyLogo.svg",
-  "./connect.webmanifest",
-  "./privacy.html",
-  "./legal.css?v=1",
-  "../assets/lyfe_connect_logo.png",
-  "../assets/lyfe_connect_logo.svg",
-  "../assets/lyfe-aero.svg",
-  "../assets/lyfe_logo.png",
+  "./assets/ridge.webp",
   "./manifest.webmanifest",
-  "./icon-192.png?v=lyfe-7",
-  "./favicon-32.png?v=lyfe-7",
+  "./icon-192.png?v=lyfe-13",
   "./icon-192.png",
   "./icon-512.png",
+  "../assets/SonneSystemsCompanyLogo.svg",
+  "./connect.html",
+  "./network.js?v=19",
+  "./network.css?v=12",
+  "../assets/lyfe_connect_logo.svg",
+  "./connect.webmanifest",
+  "./connect-512.png",
+  "./privacy.html",
+  "./legal.css?v=2",
 ];
 
+// past the browser's own cache, which may still hold the previous page
+const fresh = (url) => new Request(url, { cache: "reload" });
+
 self.addEventListener("install", (e) => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))));
+  e.waitUntil(caches.open(CACHE).then(async (cache) => {
+    await cache.addAll(NEEDED.map(fresh));
+    await Promise.allSettled(EXTRA.map((url) => cache.add(fresh(url))));
+    await self.skipWaiting();
+  }));
 });
 
 self.addEventListener("activate", (e) => {
@@ -47,52 +73,52 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+const PAGES = ["./index.html", "./people.html", "./connect.html", "./privacy.html"];
+
+/* The network, or the saved copy if there is no answer within three seconds. */
+async function page(request, key) {
+  const cache = await caches.open(CACHE), saved = await cache.match(key);
+  const online = fetch(request, { cache: "no-store" }).then((res) => {
+    if (res.ok && !res.redirected) cache.put(key, res.clone()).catch(() => {});
+    return res;
+  });
+  if (!saved) return online;
+  return Promise.race([
+    online.catch(() => saved),
+    new Promise((resolve) => setTimeout(resolve, 3000, saved)),
+  ]).then((res) => (res.status >= 500 ? saved : res));
+}
+
 self.addEventListener("fetch", (e) => {
-  const req = e.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
+  const req = e.request, url = new URL(req.url);
+  // never touch the person's data or another site
+  if (req.method !== "GET" || url.origin !== location.origin) return;
 
-  // never touch the user's data or third-party APIs (Ollama, Wikipedia, fonts, photos)
-  if (url.origin !== location.origin) return;
-
-  const isDoc = req.mode === "navigate" ||
-    (req.headers.get("accept") || "").includes("text/html");
-
-  if (isDoc) {
-    // network-first so the app shell updates the moment you're online
-    e.respondWith(
-      fetch(req, { cache: "no-store" }).then((res) => {
-        const copy = res.clone();
-        const pageKey = url.pathname.endsWith("/connect.html") ? "./connect.html" : "./index.html";
-        caches.open(CACHE).then((c) => c.put(pageKey, copy)).catch(() => {});
-        return res;
-      }).catch(() => caches.match(req).then((h) => h || caches.match(url.pathname.endsWith("/connect.html") ? "./connect.html" : "./index.html")))
-    );
+  if (req.mode === "navigate") {
+    const key = url.pathname === "/lyfe/" ? "./index.html" : "./" + url.pathname.split("/").pop();
+    if (PAGES.includes(key)) e.respondWith(page(req, key));
     return;
   }
 
-  // the cloud config must never be served stale: filling in the Supabase keys
-  // later has to take effect without bumping a version. Network-first, with the
-  // cache only as an offline fallback.
-  if (url.pathname.endsWith("supabase-config.js")) {
-    e.respondWith(
-      fetch(req, { cache: "no-store" }).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-        return res;
-      }).catch(() => caches.match(req))
-    );
+  // the account settings must never be stale: network first
+  if (url.pathname.endsWith("/supabase-config.js")) {
+    e.respondWith(fetch(req, { cache: "no-store" }).then((res) => {
+      const copy = res.clone();
+      if (res.ok) caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      return res;
+    }).catch(() => caches.match(req)));
     return;
   }
 
-  // versioned static assets: cache-first, then fill the cache
+  if (req.headers.has("authorization") || !/\.(?:js|css|woff2?|png|svg|webp|webmanifest)$/i.test(url.pathname)) return;
+  if ([...url.searchParams.keys()].some((k) => k !== "v")) return;
   e.respondWith(
     caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      if (res && res.status === 200 && res.type === "basic") {
+      if (res.status === 200 && res.type === "basic") {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
       }
       return res;
-    }).catch(() => Response.error()))
+    }))
   );
 });

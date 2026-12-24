@@ -21,33 +21,22 @@ function readKey(k) {
   catch (e) { return null; }
 }
 
-const VIEWS = [
-  { id: "today",     label: "Today" },
-  { id: "sol",       label: "Aero" },
-  { id: "tracking",  label: "Tracking" },
-  { id: "library",   label: "Library" },
-  { id: "profile",   label: "Profile" },
-];
-
-const TRACKING_VIEWS = ["tasks", "projects", "goals", "work"];
+const TRACKING_VIEWS = ["tasks", "projects", "goals", "work", "education"];
 const LIBRARY_VIEWS = ["notes", "docs", "saved"];
-const PROFILE_VIEWS = ["profile", "education"];
-const ROUTE_VIEWS = ["today", "aero", "sol", "tracking", "library", "profile", "wander"]
-  .concat(TRACKING_VIEWS, LIBRARY_VIEWS, PROFILE_VIEWS);
+const ROUTE_VIEWS = ["today", "calendar", "aero", "sol", "tracking", "library", "profile", "wander"]
+  .concat(TRACKING_VIEWS, LIBRARY_VIEWS);
 
 function topSectionOf(view) {
-  if (TRACKING_VIEWS.includes(view) || view === "tracking") return "tracking";
-  if (LIBRARY_VIEWS.includes(view) || view === "library") return "library";
-  if (PROFILE_VIEWS.includes(view)) return "profile";
-  return view === "wander" ? "today" : view;
+  if (TRACKING_VIEWS.includes(view)) return "tracking";
+  if (LIBRARY_VIEWS.includes(view)) return "library";
+  return view;
 }
 
 function resolvedViewId(view) {
   if (view === "aero") return "sol";
   if (view === "tracking") return state.trackingView || "tasks";
   if (view === "library") return state.libraryView || "notes";
-  if (view === "profile") return state.profileView || "profile";
-  if (view === "wander") return "today";
+  if (view === "wander") return "today";      // an old address
   return view;
 }
 
@@ -67,237 +56,17 @@ const EDU_STATUSES = [
 ];
 const EDU_ORDER = { "in-progress": 0, planned: 1, paused: 2, completed: 3 };
 
-const GOAL_STATUSES = [["active", "In pursuit"], ["achieved", "Achieved"]];
+const GOAL_STATUSES = [["active", "Working on it"], ["achieved", "Achieved"]];
 
 const MONTHS = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
 const WDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/* ---------------- Wander: 110 places (Wikipedia photos + blurbs) ---------------- */
-/* [name, country, one-line, wikipedia-title-for-image] */
-const PLACES = [
-  ["Machu Picchu", "Peru", "A 15th-century Inca citadel high in the Andes.", "Machu_Picchu"],
-  ["Santorini", "Greece", "White-washed cliffs above a flooded volcanic caldera.", "Santorini"],
-  ["Kyoto", "Japan", "Old imperial capital of temples, gardens and geisha districts.", "Kyoto"],
-  ["Petra", "Jordan", "A city carved into rose-red sandstone by the Nabataeans.", "Petra"],
-  ["Banff", "Canada", "Turquoise glacial lakes ringed by the Rockies.", "Banff_National_Park"],
-  ["Reykjavik", "Iceland", "The world's northernmost capital, gateway to fire and ice.", "Reykjavík"],
-  ["Marrakesh", "Morocco", "A maze of souks, riads and the roar of Jemaa el-Fnaa.", "Marrakesh"],
-  ["Cappadocia", "Turkey", "Fairy chimneys and dawn skies full of balloons.", "Cappadocia"],
-  ["Queenstown", "New Zealand", "Adventure capital on a fjord-like alpine lake.", "Queenstown,_New_Zealand"],
-  ["Venice", "Italy", "A city of canals built across a lagoon.", "Venice"],
-  ["Bagan", "Myanmar", "A plain scattered with thousands of ancient temples.", "Bagan"],
-  ["Salar de Uyuni", "Bolivia", "The world's largest salt flat, a mirror to the sky.", "Salar_de_Uyuni"],
-  ["Cinque Terre", "Italy", "Five pastel villages clinging to the Ligurian coast.", "Cinque_Terre"],
-  ["Zhangjiajie", "China", "Sandstone pillars that inspired floating mountains on film.", "Zhangjiajie"],
-  ["Halong Bay", "Vietnam", "Emerald water dotted with limestone karsts.", "Hạ_Long_Bay"],
-  ["Chefchaouen", "Morocco", "The blue city washed in a thousand shades of indigo.", "Chefchaouen"],
-  ["Lofoten", "Norway", "Jagged peaks rising straight from Arctic fishing villages.", "Lofoten"],
-  ["Angkor Wat", "Cambodia", "The largest religious monument on Earth.", "Angkor_Wat"],
-  ["Torres del Paine", "Chile", "Granite towers over Patagonian steppe and glaciers.", "Torres_del_Paine_National_Park"],
-  ["Dubrovnik", "Croatia", "Marble streets inside medieval sea walls.", "Dubrovnik"],
-  ["Grand Canyon", "USA", "A mile-deep chasm carved by the Colorado River.", "Grand_Canyon"],
-  ["Serengeti", "Tanzania", "Endless plains and the great migration.", "Serengeti"],
-  ["Ha Giang", "Vietnam", "Hairpin roads through terraced karst highlands.", "Hà_Giang_province"],
-  ["Isfahan", "Iran", "Half the world in one blue-tiled square.", "Isfahan"],
-  ["Guilin", "China", "Karst hills mirrored in the Li River.", "Guilin"],
-  ["Meteora", "Greece", "Monasteries perched on sheer rock pinnacles.", "Meteora"],
-  ["Uluru", "Australia", "A sacred sandstone monolith glowing red at dusk.", "Uluru"],
-  ["Plitvice Lakes", "Croatia", "Sixteen terraced lakes linked by waterfalls.", "Plitvice_Lakes_National_Park"],
-  ["Jaipur", "India", "The pink city of palaces and hill forts.", "Jaipur"],
-  ["Antelope Canyon", "USA", "Light beams falling through sculpted slot walls.", "Antelope_Canyon"],
-  ["Positano", "Italy", "Cliffside houses tumbling to the Amalfi sea.", "Positano"],
-  ["Bora Bora", "French Polynesia", "A turquoise lagoon around a green volcanic core.", "Bora_Bora"],
-  ["Pamukkale", "Turkey", "White travertine terraces of warm mineral water.", "Pamukkale"],
-  ["Cusco", "Peru", "Inca stonework beneath Spanish baroque.", "Cusco"],
-  ["Interlaken", "Switzerland", "Between two lakes under the Eiger and Jungfrau.", "Interlaken"],
-  ["Wadi Rum", "Jordan", "A Martian desert of red sand and towering cliffs.", "Wadi_Rum"],
-  ["Yosemite", "USA", "Granite domes, giant sequoias and thundering falls.", "Yosemite_National_Park"],
-  ["Kotor", "Montenegro", "A walled town at the head of a hidden bay.", "Kotor"],
-  ["Luang Prabang", "Laos", "Golden temples where two rivers meet.", "Luang_Prabang"],
-  ["Faroe Islands", "Denmark", "Green cliffs and grass-roofed houses in the North Atlantic.", "Faroe_Islands"],
-  ["Rio de Janeiro", "Brazil", "Beaches and peaks watched over by Christ the Redeemer.", "Rio_de_Janeiro"],
-  ["Prague", "Czechia", "A hundred spires over the Vltava.", "Prague"],
-  ["Sydney", "Australia", "A harbour city crowned by sail-shaped shells.", "Sydney"],
-  ["Cape Town", "South Africa", "A city cradled by Table Mountain and two oceans.", "Cape_Town"],
-  ["Amsterdam", "Netherlands", "Gabled houses along a web of canals.", "Amsterdam"],
-  ["Edinburgh", "Scotland", "A castle on a crag above a medieval old town.", "Edinburgh"],
-  ["Havana", "Cuba", "Faded grandeur, classic cars and live son.", "Havana"],
-  ["Petra", "Jordan", "A Nabataean city hidden in a desert gorge.", "Al-Khazneh"],
-  ["Bergen", "Norway", "Colourful wharf houses at the mouth of the fjords.", "Bergen"],
-  ["Ljubljana", "Slovenia", "A dragon-guarded riverside capital.", "Ljubljana"],
-  ["Tallinn", "Estonia", "A fairy-tale Hanseatic old town.", "Tallinn"],
-  ["Petronas Towers", "Malaysia", "Twin steel towers over Kuala Lumpur.", "Petronas_Towers"],
-  ["Great Barrier Reef", "Australia", "The largest living structure on the planet.", "Great_Barrier_Reef"],
-  ["Iguazu Falls", "Argentina", "275 cascades along a jungle border.", "Iguazu_Falls"],
-  ["Namib Desert", "Namibia", "The oldest desert, with dunes that meet the sea.", "Namib"],
-  ["Socotra", "Yemen", "An island of dragon's-blood trees found nowhere else.", "Socotra"],
-  ["Lake Bled", "Slovenia", "An island church on an alpine lake.", "Lake_Bled"],
-  ["Matterhorn", "Switzerland", "The most photographed peak in the Alps.", "Matterhorn"],
-  ["Petrified Forest", "USA", "Ancient trees turned to rainbow stone.", "Petrified_Forest_National_Park"],
-  ["Giza", "Egypt", "The last standing ancient wonder.", "Giza_pyramid_complex"],
-  ["Santorini", "Greece", "Sunsets over a drowned volcano at Oia.", "Oia,_Greece"],
-  ["Mont Saint-Michel", "France", "A tidal island abbey rising from the sands.", "Mont-Saint-Michel"],
-  ["Antarctica", "Antarctica", "A white continent of ice, penguins and silence.", "Antarctica"],
-  ["Galapagos", "Ecuador", "The living laboratory of evolution.", "Galápagos_Islands"],
-  ["Petra", "Jordan", "Tombs glowing in candlelight at night.", "Petra"],
-  ["Seville", "Spain", "Orange trees, flamenco and Moorish palaces.", "Seville"],
-  ["Budapest", "Hungary", "Thermal baths beside a grand parliament.", "Budapest"],
-  ["Kandy", "Sri Lanka", "A sacred lake city ringed by tea hills.", "Kandy"],
-  ["Guanajuato", "Mexico", "A colonial mining town of tunnels and colour.", "Guanajuato_City"],
-  ["Vancouver", "Canada", "Glass towers between mountains and sea.", "Vancouver"],
-  ["Petra", "Jordan", "The Monastery reached by 800 rock-cut steps.", "Ad_Deir"],
-  ["Lake Louise", "Canada", "A glacier-fed lake of impossible blue.", "Lake_Louise"],
-  ["Bruges", "Belgium", "A medieval town threaded with canals.", "Bruges"],
-  ["Petra", "Jordan", "A Roman theatre carved from the cliff.", "Petra"],
-  ["Milford Sound", "New Zealand", "Sheer cliffs and waterfalls in a rainforest fjord.", "Milford_Sound"],
-  ["Jiuzhaigou", "China", "Multi-coloured lakes in a Tibetan valley.", "Jiuzhaigou_Valley"],
-  ["Amalfi Coast", "Italy", "Lemon groves above a dizzying coastal road.", "Amalfi_Coast"],
-  ["Petra", "Jordan", "Colonnaded streets of a lost trading empire.", "Petra"],
-  ["Zermatt", "Switzerland", "A car-free village under the Matterhorn.", "Zermatt"],
-  ["Great Wall", "China", "A stone dragon winding over mountain ridges.", "Great_Wall_of_China"],
-  ["Taj Mahal", "India", "A marble mausoleum built for love.", "Taj_Mahal"],
-  ["Colosseum", "Italy", "The great amphitheatre of ancient Rome.", "Colosseum"],
-  ["Neuschwanstein", "Germany", "The fairy-tale castle in the Bavarian Alps.", "Neuschwanstein_Castle"],
-  ["Sahara", "Algeria", "Endless golden dunes under a huge sky.", "Sahara"],
-  ["Victoria Falls", "Zambia", "The smoke that thunders on the Zambezi.", "Victoria_Falls"],
-  ["Petra", "Jordan", "The Siq, a narrow canyon leading to wonder.", "Siq"],
-  ["Hallstatt", "Austria", "A lakeside village beneath salt-mine peaks.", "Hallstatt"],
-  ["Bali", "Indonesia", "Rice terraces, temples and volcanic ridgelines.", "Bali"],
-  ["Petra", "Jordan", "Facades of a civilization built on trade.", "Petra"],
-  ["Fjaðrárgljúfur", "Iceland", "A serpentine canyon of moss and mist.", "Fjaðrárgljúfur"],
-  ["Yellowstone", "USA", "Geysers and hot springs over a supervolcano.", "Yellowstone_National_Park"],
-  ["Petra", "Jordan", "Desert light on two-thousand-year-old stone.", "Petra"],
-  ["Lisbon", "Portugal", "Tiled hills and yellow trams above the Tagus.", "Lisbon"],
-  ["Ronda", "Spain", "A white town split by a deep gorge.", "Ronda"],
-  ["Douro Valley", "Portugal", "Terraced vineyards along a winding river.", "Douro_River"],
-  ["Salzburg", "Austria", "Baroque spires beneath a hilltop fortress.", "Salzburg"],
-  ["Petra", "Jordan", "Where India, Arabia and Rome once traded.", "Petra"],
-  ["Cenotes", "Mexico", "Crystal sinkholes in the Yucatán jungle.", "Cenote"],
-  ["Whitsundays", "Australia", "Swirling white silica sand and turquoise sea.", "Whitsunday_Islands"],
-  ["Verona", "Italy", "A Roman arena and Juliet's balcony.", "Verona"],
-  ["Petra", "Jordan", "Rose-red half as old as time.", "Petra"],
-  ["Aoraki", "New Zealand", "The Southern Alps' highest, darkest sky.", "Aoraki_/_Mount_Cook"],
-  ["Chamonix", "France", "Beneath the white dome of Mont Blanc.", "Chamonix"],
-  ["Gdansk", "Poland", "A rebuilt Hanseatic port of narrow gabled houses.", "Gdańsk"],
-  ["Petra", "Jordan", "Carved wonder of the ancient world.", "Petra"],
-  ["Wulingyuan", "China", "A forest of quartzite spires wrapped in cloud.", "Wulingyuan"],
-  ["Cartagena", "Colombia", "A walled Caribbean city of balconies and colour.", "Cartagena,_Colombia"],
-  ["Tromsø", "Norway", "An Arctic city under the northern lights.", "Tromsø"],
-  ["Petra", "Jordan", "Nabataean genius etched in sandstone.", "Petra"],
-  ["Death Valley", "USA", "The hottest, driest, lowest place in America.", "Death_Valley"],
-  ["Naxos", "Greece", "The largest, greenest of the Cyclades.", "Naxos"],
-  ["Ubud", "Indonesia", "Bali's leafy heart of art and rice fields.", "Ubud"],
-];
-
-/* random facts bank */
-const FACTS = [
-  "Honey never spoils. Archaeologists found edible honey in 3,000-year-old tombs.",
-  "Octopuses have three hearts and blue blood.",
-  "A day on Venus is longer than its year.",
-  "Bananas are berries, but strawberries are not.",
-  "There are more trees on Earth than stars in the Milky Way.",
-  "The Eiffel Tower can grow over 15 cm taller in summer heat.",
-  "Wombat poop is cube-shaped.",
-  "A group of flamingos is called a flamboyance.",
-  "Sharks existed before trees did.",
-  "Your body has more bacterial cells than human ones.",
-  "The shortest war in history lasted about 38 minutes.",
-  "Sea otters hold hands while sleeping so they don't drift apart.",
-  "A bolt of lightning is five times hotter than the surface of the Sun.",
-  "The human brain uses about 20% of the body's energy.",
-  "Cows have best friends and get stressed when apart.",
-  "Neptune has only completed one orbit since its discovery in 1846.",
-  "The inventor of the frisbee was turned into a frisbee after death.",
-  "Hot water can freeze faster than cold water, the Mpemba effect.",
-  "A single strand of spaghetti is called a spaghetto.",
-  "There is enough DNA in your body to stretch to Pluto and back many times.",
-  "Scotland's national animal is the unicorn.",
-  "Butterflies taste with their feet.",
-  "The Great Wall of China is not visible from space with the naked eye.",
-  "A jiffy is an actual unit of time: 1/100th of a second.",
-  "Tardigrades can survive the vacuum of space.",
-  "The dot over a lowercase i or j is called a tittle.",
-  "Antarctica is the largest desert on Earth.",
-  "Some turtles can breathe through their back ends.",
-  "A cloud can weigh more than a million pounds.",
-  "The unicorn was thought real for centuries because of narwhal tusks.",
-  "Venus is the only planet that spins clockwise.",
-  "Humans share about 60% of their DNA with bananas.",
-  "The first computer bug was a real moth, found in 1947.",
-  "Saturn would float if you could find a bathtub big enough.",
-  "A snail can sleep for up to three years.",
-  "The longest place name has 85 letters, a hill in New Zealand.",
-  "Time moves faster for your face than your feet, general relativity.",
-  "Polar bears have black skin under their clear fur.",
-  "The Sun makes up 99.8% of the mass of the solar system.",
-  "An ostrich's eye is bigger than its brain.",
-];
-
 /* pads: notes + docs share one implementation */
 const PADS = {
-  notes: {
-    key: "notes", sel: "noteId", query: "noteQuery", noun: "note",
-    searchPh: "Search notes…", bodyPh: "Write freely…",
-    emptyList: "No notes yet.", emptyEditor: "Pick a note, or start a new one.",
-  },
-  docs: {
-    key: "docs", sel: "docId", query: "docQuery", noun: "doc",
-    searchPh: "Search docs…", bodyPh: "A longer piece of writing lives here…",
-    emptyList: "No docs yet.", emptyEditor: "Pick a doc, or start a new one.",
-  },
+  notes: { key: "notes", sel: "noteId", query: "noteQuery", noun: "note", searchPh: "Search notes", emptyList: "No notes yet" },
+  docs: { key: "docs", sel: "docId", query: "docQuery", noun: "doc", searchPh: "Search docs", emptyList: "No docs yet" },
 };
-
-function aeroBrandMark(px, cls) {
-  return `<span class="aero-brand-mark ${cls || ""}" style="--aero-mark-size:${px}px" aria-hidden="true"><img src="../assets/lyfe-aero.svg" alt=""></span>`;
-}
-
-const SOL_AVATAR = `<span class="aero-avatar" aria-hidden="true"><img src="../assets/lyfe-aero.svg" alt=""></span>`;
-
-/* small stroke icons - inline svg, themed via currentColor.
-   Two visual languages: ORBIT (dark, sharp editorial) and CRYSTAL
-   (light, rounded y2k bubbles) - the light mode is its own app. */
-const ICONS_ORBIT = {
-  today: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M8.7 15l2.2 2.2 4.4-4.6"/>',
-  sol: '<path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.2 0-2.4-.2-3.4-.7L4 21l1.3-4.4A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
-  tracking: '<path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="19" r="2" fill="currentColor" stroke="none"/>',
-  library: '<path d="M5 4.5h5.5v15H5zM13.5 4.5H19v15h-5.5z"/><path d="M10.5 7.5h3M10.5 16.5h3"/>',
-  profile: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4.2 3.1-6.3 7-6.3s6.2 2.1 7 6.3"/>',
-  tasks: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/>',
-  projects: '<path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12.5l8 4.5 8-4.5"/><path d="M4 17l8 4.5 8-4.5" opacity=".4"/>',
-  goals: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.7"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
-  education: '<path d="M3 8.5L12 4l9 4.5-9 4.5L3 8.5z"/><path d="M7 11v5c0 1.4 2.2 2.8 5 2.8s5-1.4 5-2.8v-5"/>',
-  work: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>',
-  notes: '<path d="M5 4h11l3 3v13H5V4z"/><path d="M16 4v3h3M8.5 11h7M8.5 14.5h5"/>',
-  docs: '<path d="M6 3.5h9l3.5 3.5v13.5H6V3.5z"/><path d="M15 3.5V7h3.5M9 11h6M9 14h6M9 17h4"/>',
-  photo: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M3.5 16l4.5-4 4 3.5 3-2.5 5.5 4"/>',
-  pin: '<path d="M7 4h10v16l-5-4-5 4V4z"/>',
-  wander: '<circle cx="12" cy="12" r="8.5"/><path d="M15 9l-2.1 4.9L8 16l2.1-4.9L15 9z"/>',
-};
-
-const ICONS_CRYSTAL = {
-  today: '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.1"/><path d="M12 1.8v2M12 20.2v2M1.8 12h2M20.2 12h2"/>',
-  sol: '<rect x="3.4" y="4.4" width="17.2" height="12.8" rx="6.4"/><path d="M8.6 17.2L7.4 21l4.6-3.8"/><circle cx="9.3" cy="10.8" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="10.8" r="1" fill="currentColor" stroke="none"/>',
-  tracking: '<rect x="3.6" y="4" width="16.8" height="16" rx="5"/><path d="M7.4 9h9.2M7.4 13h6.4M7.4 17h4"/>',
-  library: '<path d="M4.2 5.2A2.2 2.2 0 0 1 6.4 3h4.1c1 0 1.5.4 1.5 1.4V20c0-1.4-.8-2.2-2.2-2.2H4.2V5.2z"/><path d="M19.8 5.2A2.2 2.2 0 0 0 17.6 3h-4.1c-1 0-1.5.4-1.5 1.4V20c0-1.4.8-2.2 2.2-2.2h5.6V5.2z"/>',
-  profile: '<circle cx="12" cy="8.1" r="3.4"/><path d="M5.2 20c.8-4.1 3-6.2 6.8-6.2s6 2.1 6.8 6.2"/>',
-  tasks: '<circle cx="12" cy="12" r="8.6"/><path d="M8.2 12.4l2.6 2.6 5-5.6"/>',
-  projects: '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="3.4" r="1.7" fill="currentColor" stroke="none"/><circle cx="4.6" cy="16.4" r="1.7" fill="currentColor" stroke="none"/><circle cx="19.4" cy="16.4" r="1.7" fill="currentColor" stroke="none"/>',
-  goals: '<path d="M6.5 21V4.2"/><path d="M6.5 5.2c2.6-1.7 5.2-1.7 7.7-.2s5 1.6 6.3.8v7.6c-1.3.8-3.8.7-6.3-.8s-5.1-1.5-7.7.2"/>',
-  education: '<path d="M12 6.3C10 4.7 7.2 4 4 4.4v13.2c3.2-.4 6 .3 8 1.9 2-1.6 4.8-2.3 8-1.9V4.4C16.8 4 14 4.7 12 6.3z"/><path d="M12 6.3v13.2"/>',
-  work: '<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="5.2"/><path d="M13.1 6.8L9.6 12h4.4l-3.5 5.2"/>',
-  notes: '<path d="M4.4 6.6A2.6 2.6 0 0 1 7 4h10a2.6 2.6 0 0 1 2.6 2.6v6.8L13.4 20H7a2.6 2.6 0 0 1-2.6-2.6V6.6z"/><path d="M13.4 20v-4a2.6 2.6 0 0 1 2.6-2.6h3.6"/>',
-  docs: '<rect x="4.8" y="3.4" width="14.4" height="17.2" rx="3.2"/><path d="M8.6 8.6h6.8M8.6 12h6.8M8.6 15.4h4.2"/>',
-  photo: '<rect x="3.4" y="6.4" width="17.2" height="13.2" rx="3.6"/><path d="M9 6.4l1.4-2.4h3.2L15 6.4"/><circle cx="12" cy="12.8" r="3.1"/>',
-  pin: '<path d="M9.2 3.4h5.6l-.9 5.8 3.3 3.4H6.8l3.3-3.4-.9-5.8z"/><path d="M12 12.6V21"/>',
-  wander: '<path d="M20.6 3.4L3.4 10.7l6.7 2.6 2.6 6.7 7.9-16.6z"/><path d="M10.1 13.3l4.3-4.3"/>',
-};
-
-function icon(name, cls) {
-  const crystal = document.documentElement.getAttribute("data-theme") === "light";
-  const set = crystal ? ICONS_CRYSTAL : ICONS_ORBIT;
-  return `<svg class="ic ${cls || ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${crystal ? 1.8 : 1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${set[name] || set.today}</svg>`;
-}
 
 /* ---------------- helpers ---------------- */
 
@@ -341,9 +110,9 @@ function timeAgo(ts) {
   const s = Math.floor((Date.now() - ts) / 1000);
   if (s < 60) return "just now";
   const m = Math.floor(s / 60);
-  if (m < 60) return m + "m ago";
+  if (m < 60) return m + (m === 1 ? " minute ago" : " minutes ago");
   const h = Math.floor(m / 60);
-  if (h < 24) return h + "h ago";
+  if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago");
   return fmtShortFromDate(new Date(ts));
 }
 function clock(ts) {
@@ -361,11 +130,12 @@ function labelOf(pairs, key) {
 }
 function snippet(body) {
   const s = String(body || "").replace(/\s+/g, " ").trim();
-  return s ? s.slice(0, 84) : "Nothing here yet";
+  return s.slice(0, 84);
 }
-function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 /* ---------------- data & state ---------------- */
+
+const LEDGER_LISTS = ["tasks", "projects", "goals", "education", "worklog", "notes", "docs", "saved", "chat"];
 
 function defaultData() {
   return {
@@ -377,7 +147,9 @@ function defaultData() {
     settings: {
       name: "",
       nameSet: false,
-      theme: "light",                // auto | light | dark - default Crystal light
+      theme: "system",               // system | auto (by the clock) | light | dark
+      dateOrder: "",                 // "dmy" | "mdy"; empty means decide from the device
+      sections: {},                  // optional sections the person switched on
       provider: "auto",              // auto | ollama | groq | offline
       ollamaUrl: "http://localhost:11434",
       ollamaModel: "qwen3:8b",
@@ -394,8 +166,8 @@ function defaultData() {
       aeroLocalLearning: true,
       aeroTrainingConsent: false,
       lastGreeted: "",
-      sound: true,
-      // profile, collected at onboarding after Google sign-in; Aero uses these
+      sound: false,
+      alarmSound: true,
       age: "",
       country: "",
       username: "",
@@ -405,8 +177,8 @@ function defaultData() {
       website: "",
       profileInterests: [],
       connectSync: true,
-      focus: [],                     // what they are here to do (goal areas)
-      commitment: "",                // how committed: exploring | committed | all-in
+      focus: [],
+      commitment: "",
       onboarded: false,
     },
     game: { xp: 0, streak: 0, lastActiveDay: "", bestStreak: 0, logins: [] },
@@ -421,10 +193,6 @@ function defaultData() {
     chat: [],
     aero: window.AeroCore ? AeroCore.freshState() : { version: 1, memories: [], episodes: [], lastContext: null },
   };
-}
-
-function firstRunData() {
-  return defaultData();
 }
 
 /* The consumer companion is now Aero. Keep the storage schema and
@@ -444,12 +212,69 @@ function migrateLegacyCompanionText(value) {
   return legacyIntro[migrated] || migrated;
 }
 
+/* A file or an older copy can hold anything. Repair each item so one bad
+   value can never blank the app, and keep the words of anything unreadable. */
+const DATE_FIELDS = ["due", "targetDate", "startDate", "horizon", "date"];
+const TEXT_FIELDS = ["title", "name", "body", "text", "notes", "description", "why", "provider", "area", "priority", "status", "kind", "source"];
+const SAFE_IMAGE = /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+
+function realDate(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? m[0] : null;
+}
+function realTime(value) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(value || ""));
+  return m && +m[1] < 24 && +m[2] < 60 ? m[1].padStart(2, "0") + ":" + m[2] : "";
+}
+function cleanRepeat(rule) {
+  if (!rule || typeof rule !== "object" || !["day", "week", "month", "year"].includes(rule.unit)) return null;
+  const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const out = { unit: rule.unit, every: whole(rule.every, 1, 999) ? rule.every : 1 };
+  if (Array.isArray(rule.days)) { const days = [...new Set(rule.days.filter(d => whole(d, 0, 6)))]; if (days.length) out.days = days; }
+  if (whole(rule.date, 1, 31)) out.date = rule.date;
+  if (whole(rule.nth, -1, 4) && rule.nth && out.days) out.nth = rule.nth;
+  if (realDate(rule.until)) out.until = rule.until;
+  return out;
+}
+function cleanItem(kind, item, seen) {
+  const x = Object.assign({}, item);
+  if (typeof x.id !== "string" || !x.id || seen.has(x.id)) x.id = x.id != null && x.id !== "" && !seen.has(String(x.id)) ? String(x.id) : uid();
+  seen.add(x.id);
+  for (const k of TEXT_FIELDS) if (k in x && typeof x[k] !== "string") x[k] = x[k] == null ? "" : typeof x[k] === "object" ? JSON.stringify(x[k]) : String(x[k]);
+  for (const k of DATE_FIELDS) if (x[k] && !realDate(x[k])) {
+    if (kind === "tasks" && k === "due") x.notes = [x.notes, "Due: " + x[k]].filter(Boolean).join("\n");
+    x[k] = kind === "worklog" ? todayStr() : null;
+  }
+  if (kind === "tasks") {
+    x.title = x.title || "Untitled";
+    if (x.dueTime) x.dueTime = realTime(x.dueTime);
+    if (x.endTime) x.endTime = realTime(x.endTime);
+    if (x.repeat) x.repeat = x.due ? cleanRepeat(x.repeat) : null;
+    if (x.status !== "done") x.status = "open";
+  } else if (kind === "notes" || kind === "docs") {
+    x.title = x.title || ""; x.body = x.body || "";
+    if (x.images) x.images = Array.isArray(x.images) ? x.images.filter(i => i && SAFE_IMAGE.test(String(i.data))).map(i => Object.assign({}, i, { id: String(i.id || uid()) })) : [];
+  } else if (kind === "goals") {
+    x.title = x.title || "Untitled";
+    x.milestones = Array.isArray(x.milestones) ? x.milestones.filter(m => m && typeof m === "object").map(m => ({ id: String(m.id || uid()), text: String(m.text || ""), done: !!m.done })) : [];
+  } else if (kind === "projects") x.name = x.name || x.title || "Untitled";
+  else if (kind === "education") x.title = x.title || "Untitled";
+  else if (kind === "worklog") { x.text = x.text || ""; x.date = x.date || todayStr(); if (x.hours != null && !Number.isFinite(x.hours)) x.hours = null; }
+  return x;
+}
+
 function normalize(raw) {
   const base = defaultData();
   if (!raw || typeof raw !== "object") return base;
-  for (const k of ["tasks", "projects", "goals", "education", "worklog", "notes", "docs", "saved", "chat"]) {
-    base[k] = Array.isArray(raw[k]) ? raw[k].filter(x => x && typeof x === "object") : [];
+  // keep anything a newer version of Lyfe may have added
+  for (const k of Object.keys(raw)) if (!(k in base) && k !== "contacts") base[k] = raw[k];
+  for (const k of LEDGER_LISTS) {
+    const seen = new Set();
+    base[k] = Array.isArray(raw[k]) ? raw[k].filter(x => x && typeof x === "object" && !Array.isArray(x)).map(x => cleanItem(k, x, seen)) : [];
   }
+  base.threads = Array.isArray(raw.threads) ? raw.threads.filter(t => Array.isArray(t) && t.every(m => m && typeof m.text === "string")) : [];
   base.chat = base.chat.map(message => Object.assign({}, message, {
     text: String(message.text || "").replace(/\s*[\u2014\u2013]\s*/g, ", "),
   }));
@@ -469,7 +294,11 @@ function normalize(raw) {
   });
   if (raw.settings && typeof raw.settings === "object") {
     base.settings = Object.assign(base.settings, raw.settings);
+    // someone who had turned sounds off keeps silent alarms too
+    if (typeof raw.settings.alarmSound !== "boolean") base.settings.alarmSound = raw.settings.sound !== false;
   }
+  for (const k of ["name", "headline", "username", "city", "country", "bio", "website"]) base.settings[k] = String(base.settings[k] == null ? "" : base.settings[k]);
+  if (!base.settings.sections || typeof base.settings.sections !== "object") base.settings.sections = {};
   base.settings.aeroSources = Object.assign({
     today: true, tracking: true, library: true, connect: true, gmail: true, profile: true, knowledge: true,
   }, raw.settings && raw.settings.aeroSources && typeof raw.settings.aeroSources === "object" ? raw.settings.aeroSources : {});
@@ -489,8 +318,7 @@ function normalize(raw) {
   base.settings.connectSync = base.settings.connectSync !== false;
   // older builds shipped "Aman" as the default name; clear that leftover so no
   // one ever sees it. `nameSet` is true only once the user actually chooses a
-  // name (onboarding or Settings), so a deliberately kept "Aman" survives while
-  // the stale default is wiped, whatever the onboarded flag says.
+  // name, so a deliberately kept "Aman" survives while the stale default is wiped.
   if (raw.settings && base.settings.name === "Aman" && !base.settings.nameSet) {
     base.settings.name = "";
   }
@@ -502,6 +330,7 @@ function normalize(raw) {
   if (raw.game && typeof raw.game === "object") {
     base.game = Object.assign(base.game, raw.game);
   }
+  if (!Array.isArray(base.game.logins)) base.game.logins = [];
   // pre-rev payloads (and hand-rolled backups) count as revision 0
   if (typeof raw.rev === "number" && isFinite(raw.rev) && raw.rev >= 0) base.rev = Math.floor(raw.rev);
   if (typeof raw.savedAt === "number" && isFinite(raw.savedAt)) base.savedAt = raw.savedAt;
@@ -509,56 +338,88 @@ function normalize(raw) {
   return base;
 }
 
+/* What this tab last read from or wrote to storage. It is the common ground
+   when another tab has saved in the meantime. */
+let lastRaw = null;
+let damagedCopy = "";
+
+/* Never write over something that could not be read. Put it aside first. */
+function stashDamaged(raw) {
+  damagedCopy = ACTIVE_KEY + ".damaged";
+  try { if (!localStorage.getItem(damagedCopy)) localStorage.setItem(damagedCopy, raw); }
+  catch (e) { try { localStorage.removeItem(ACTIVE_KEY); localStorage.setItem(damagedCopy, raw); } catch (err) { /* nothing more can be done here */ } }
+}
+
 function loadData() {
+  let raw = null;
+  try { raw = localStorage.getItem(ACTIVE_KEY); } catch (e) { return defaultData(); }
+  lastRaw = raw;
+  if (!raw) return defaultData();
   try {
-    const raw = localStorage.getItem(ACTIVE_KEY);
-    if (!raw) return firstRunData();
-    return normalize(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") throw new Error("not a workspace");
+    return normalize(parsed);
   } catch (e) {
-    return firstRunData();
+    stashDamaged(raw);
+    lastRaw = null;
+    return defaultData();
   }
 }
 
-/* multi-tab safety: every payload carries a revision counter. A tab may only
-   write if it holds the latest revision - otherwise a stale tab (say, one that
-   sat open for hours and then fired its beforeunload save) would overwrite
-   newer data with its old in-memory snapshot. External writes are absorbed
-   live by the storage listener near the bottom of this file. */
+/* multi-tab safety: every payload carries a revision counter. A tab that is
+   behind folds the newer copy into its own before it writes. */
 function revOfRaw(raw) {
   if (raw == null) return -1;              // nothing stored yet
   const m = /^\{"rev":(\d+)/.exec(raw);    // rev is always the first key
   return m ? Number(m[1]) : 0;             // no match = legacy pre-rev payload
 }
 
-function storedRev() {
-  try { return revOfRaw(localStorage.getItem(ACTIVE_KEY)); }
-  catch (e) { return -1; }
+function foldIn(raw) {
+  let theirs = null, known = null;
+  try { theirs = normalize(JSON.parse(raw)); } catch (e) { stashDamaged(raw); return; }
+  try { known = lastRaw ? LyfeLedger.basis(normalize(JSON.parse(lastRaw))) : null; } catch (e) { /* no common ground: keep everything */ }
+  state.data = LyfeLedger.merge(state.data, theirs, known);
+}
+
+/* ---- what the person sees about saving ---- */
+let saveProblem = false;
+function showSaveState() {
+  const el = document.getElementById("save-state");
+  if (el) {
+    const [kind, text] = saveProblem ? ["bad", "Not saved"] : CLOUD_MODE ? syncText() : ["ok", "Saved on this device"];
+    if (el.textContent !== text) el.textContent = text;
+    el.dataset.state = kind;
+  }
+  let bar = document.getElementById("save-problem");
+  if (!saveProblem) { if (bar) bar.remove(); return; }
+  if (bar) return;
+  bar = document.createElement("div");
+  bar.id = "save-problem";
+  bar.setAttribute("role", "alert");
+  bar.innerHTML = `<p><strong>Your latest changes are not saved.</strong> This browser has no room left for Lyfe. Download a backup now, then delete some photos or old notes.</p><button type="button" class="btn" data-action="export">Download backup</button>`;
+  document.body.prepend(bar);
 }
 
 function save(force, immediateCloud) {
+  if (typeof force !== "boolean") force = false;    // also used as a timer callback
   try {
-    const stored = storedRev();
-    if (!force && stored > (state.data.rev || 0)) {
-      // another tab wrote a newer revision we haven't absorbed yet; the
-      // queued storage/visibility events will fold it in - don't clobber it
-      return false;
-    }
-    state.data.rev = Math.max(state.data.rev || 0, stored) + 1;
+    const raw = localStorage.getItem(ACTIVE_KEY);
+    if (!force && raw !== lastRaw && revOfRaw(raw) >= (state.data.rev || 0) && raw) foldIn(raw);
+    state.data.rev = Math.max(state.data.rev || 0, revOfRaw(raw)) + 1;
     state.data.savedAt = Date.now();
-    localStorage.setItem(ACTIVE_KEY, JSON.stringify(state.data));
+    const next = JSON.stringify(state.data);
+    localStorage.setItem(ACTIVE_KEY, next);
+    lastRaw = next;
     padDirty = false;
-    // Most edits are safely debounced. Action decisions and learning signals
-    // flush immediately so a fast reload cannot resurrect a dismissed preview
-    // or lose feedback that should personalize Aero.
-    if (CLOUD_MODE && window.LyfeCloud) {
-      if (immediateCloud) LyfeCloud.push(state.data, state.data.rev).catch(function () { /* local cache remains authoritative offline */ });
-      else LyfeCloud.pushDebounced(state.data, state.data.rev);
-    }
-    return true;
+    saveProblem = false;
   } catch (e) {
-    toast("Could not save - storage may be full");
+    saveProblem = true;
+    showSaveState();
     return false;
   }
+  if (CLOUD_MODE) queueSync(immediateCloud ? 0 : 900);
+  showSaveState();
+  return true;
 }
 
 const state = {
@@ -566,7 +427,6 @@ const state = {
   view: "today",
   trackingView: "tasks",
   libraryView: "notes",
-  profileView: "profile",
   taskStatusFilter: "open",
   taskAreaFilter: "all",
   eduFilter: "all",
@@ -575,13 +435,199 @@ const state = {
   docId: null,
   docQuery: "",
   doneOpen: false,
+  laterOpen: null,
+  showAll: "",
+  calDay: "",
+  calMonth: "",
   unread: 0,
-  wanderIndex: Math.floor(Math.random() * PLACES.length),
-  factIndex: Math.floor(Math.random() * FACTS.length),
-  calmIndex: Math.floor(Math.random() * 100000),
   aeroSourceView: "today",
   aeroObject: null,
 };
+
+/* ---------------- account sync ----------------
+   The copy in this browser is always complete and always opens, online or not.
+   `agreed` records what this device and the account last had in common:
+     { rev, local, basis }   account revision, our revision then, fingerprints
+   A push only lands if the account still holds that revision. If it does not,
+   the two copies are merged first, so no device can erase another. */
+
+let syncUser = "";          // account id, known from the stored session even when offline
+let syncState = "idle";     // idle | busy | offline | signed-out | error
+let syncTimer = null;
+let syncRunning = null;
+let syncAgain = "";
+let lastPull = 0;
+let agreed = null;
+
+const syncKey = () => "lyfe.sync." + syncUser;
+function readAgreed() { const s = readKey(syncKey()); return s && typeof s.rev === "number" && s.basis ? s : null; }
+function setAgreed(rev, local, data) {
+  agreed = { rev, local, basis: LyfeLedger.basis(data) };
+  // without this record the next sync simply merges and deletes nothing
+  try { localStorage.setItem(syncKey(), JSON.stringify(agreed)); }
+  catch (e) { try { localStorage.removeItem(syncKey()); } catch (err) { /* storage is unavailable */ } }
+  return agreed;
+}
+function hasUnsynced() { return !agreed || agreed.local !== state.data.rev; }
+
+function syncText() {
+  if (syncState === "signed-out") return ["warn", "Signed out. Saved on this device"];
+  if (syncState === "offline") return ["warn", hasUnsynced() ? "Offline. Saved here, will sync" : "Offline"];
+  if (syncState === "error") return ["warn", "Saved here. Sync will retry"];
+  if (syncState === "busy" || hasUnsynced()) return ["busy", "Saving to your account"];
+  return ["ok", "Saved to your account"];
+}
+
+/* Swap in a new working copy without disturbing someone who is typing. */
+function swapIn(data, write) {
+  state.data = data;
+  if (write) {
+    try { const next = JSON.stringify(data); localStorage.setItem(ACTIVE_KEY, next); lastRaw = next; saveProblem = false; }
+    catch (e) { saveProblem = true; }
+  }
+  if (!booted) return;
+  if (state.noteId && !data.notes.some(n => n.id === state.noteId)) state.noteId = null;
+  if (state.docId && !data.docs.some(n => n.id === state.docId)) state.docId = null;
+  applyTheme();
+  const field = document.activeElement;
+  const typing = field && (field.id === "pad-title" || field.id === "pad-body") ? currentPad(field.dataset.kind) : null;
+  if (typing) {
+    const now = field.id === "pad-title" ? typing.title : typing.body;
+    if (field.value !== now) { const at = field.selectionStart; field.value = now; field.setSelectionRange(at, at); }
+  } else render();
+  showSaveState();
+}
+
+/* Take the account's copy, or merge it if this device has changes of its own. */
+function takeRemote(cloud) {
+  const rev = Number(cloud.rev) || 0;
+  if (agreed && agreed.rev === rev) return;
+  flushPad();
+  const theirs = normalize(cloud.data), mine = state.data;
+  const clean = agreed ? agreed.local === mine.rev
+    : !workCount(mine) || !(mine.rev > rev || mine.savedAt > theirs.savedAt);
+  if (clean) {
+    theirs.rev = Math.max(rev, mine.rev || 0) + 1;
+    swapIn(theirs, true);
+    setAgreed(rev, theirs.rev, theirs);
+  } else {
+    const merged = LyfeLedger.merge(mine, theirs, agreed && agreed.basis);
+    merged.rev = Math.max(merged.rev, rev) + 1;
+    merged.savedAt = Date.now();
+    swapIn(merged, true);
+    setAgreed(rev, -1, theirs);
+  }
+}
+
+async function syncOnce(pull) {
+  agreed = readAgreed();
+  if (pull || !agreed) {
+    const cloud = await LyfeCloud.pull();
+    lastPull = Date.now();
+    if (cloud && cloud.data) takeRemote(cloud);
+    else agreed = null;
+  }
+  for (let turn = 0; turn < 6; turn++) {
+    if (agreed && agreed.local === state.data.rev) return;
+    const local = state.data.rev || 0, expected = agreed ? agreed.rev : null;
+    const sent = JSON.parse(JSON.stringify(state.data));
+    sent.rev = Math.max(local, (expected || 0) + 1);
+    if (await LyfeCloud.swap(sent, sent.rev, expected)) { setAgreed(sent.rev, local, sent); continue; }
+    const cloud = await LyfeCloud.pull();
+    if (cloud && cloud.data) { if (agreed && agreed.rev === Number(cloud.rev)) throw new Error("The account refused the change"); takeRemote(cloud); }
+    else agreed = null;
+  }
+}
+
+function queueSync(wait) {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => syncNow(false), wait);
+}
+
+function syncNow(pull) {
+  if (!CLOUD_MODE || !(window.LyfeCloud && LyfeCloud.user && LyfeCloud.user.id === syncUser)) { showSaveState(); return Promise.resolve(false); }
+  if (syncRunning) { syncAgain = pull || syncAgain === "pull" ? "pull" : "push"; return syncRunning; }
+  clearTimeout(syncTimer);
+  syncState = "busy";
+  showSaveState();
+  syncRunning = syncOnce(pull).then(() => true, () => false).then(ok => {
+    syncRunning = null;
+    syncState = ok ? "idle" : navigator.onLine === false ? "offline" : "error";
+    const again = syncAgain;
+    syncAgain = "";
+    showSaveState();
+    if (!ok) { queueSync(30000); return false; }
+    return again ? syncNow(again === "pull") : true;
+  });
+  return syncRunning;
+}
+
+/* a live change from another device */
+function onCloudRemote(payload) {
+  if (syncRunning) { syncAgain = "pull"; return; }
+  if (payload && agreed && Number(payload.rev) <= agreed.rev) return;
+  syncNow(true);
+}
+
+/* Connect in the background. Lyfe is already open by now. */
+async function connectAccount() {
+  let status = "unconfigured";
+  try { status = await LyfeCloud.init(); } catch (e) { /* handled as offline */ }
+  if (status === "cloud" && LyfeCloud.user.id !== syncUser) { location.reload(); return; }
+  if (status !== "cloud") {
+    syncState = status === "gate" ? "signed-out" : navigator.onLine === false ? "offline" : "error";
+    if (syncState === "error") setTimeout(connectAccount, 60000);
+    showSaveState();
+    return;
+  }
+  LyfeCloud.subscribe(onCloudRemote);
+  await syncNow(true);
+  if (!state.data.settings.name && LyfeCloud.user.name) { state.data.settings.name = LyfeCloud.user.name; save(); render(); }
+  if (state.view === "today") loadGmailInbox(false);
+  offerGuestWork();
+}
+
+window.addEventListener("online", () => {
+  if (!CLOUD_MODE) return;
+  if (LyfeCloud.user) syncNow(true); else connectAccount();
+});
+window.addEventListener("offline", () => { if (CLOUD_MODE && syncState !== "signed-out") { syncState = "offline"; showSaveState(); } });
+
+/* ---- bringing guest work into an account ---- */
+function workCount(d) { return LEDGER_LISTS.reduce((n, k) => k === "chat" ? n : n + (d[k] || []).length, 0); }
+function workSummary(d, people) {
+  const names = [["tasks", "task"], ["notes", "note"], ["docs", "doc"], ["projects", "project"], ["goals", "goal"], ["worklog", "work entry", "work entries"], ["education", "learning entry", "learning entries"], ["saved", "saved item"]];
+  const parts = names.map(([k, one, many]) => { const n = (d[k] || []).length; return n ? n + " " + (n === 1 ? one : many || one + "s") : ""; }).filter(Boolean);
+  if (people) parts.push(people + (people === 1 ? " contact" : " contacts"));
+  return parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0] || "nothing yet";
+}
+function guestWork() {
+  const raw = readKey(STORAGE_KEY), book = readKey("lyfe.people.1." + STORAGE_KEY);
+  const data = raw ? normalize(raw) : defaultData(), people = book && Array.isArray(book.people) ? book.people : [];
+  return workCount(data) || people.length ? { data, people } : null;
+}
+const guestKey = () => "lyfe.guest." + syncUser;
+function offerGuestWork() {
+  let answered = null;
+  try { answered = localStorage.getItem(guestKey()); } catch (e) { return; }
+  const guest = answered ? null : guestWork();
+  if (!guest || document.querySelector("#modal-root .overlay")) return;
+  openModal(`<div class="modal-head"><h3>Bring your guest work with you?</h3></div>
+    <p class="confirm-msg">Before you signed in, this browser saved ${esc(workSummary(guest.data, guest.people.length))}. Lyfe can copy it into your account. The guest copy stays here too.</p>
+    <div class="modal-actions"><button type="button" class="btn" data-action="guest-skip">Not now</button><button type="button" class="btn btn-primary" data-action="guest-bring">Copy into my account</button></div>`);
+}
+function answerGuestWork(bring) {
+  const guest = bring && guestWork();
+  try { localStorage.setItem(guestKey(), "1"); } catch (e) { /* asked again next time */ }
+  closeModal();
+  if (!guest) return;
+  const mine = state.data;
+  state.data = LyfeLedger.merge(mine, Object.assign({}, guest.data, { settings: {}, aero: mine.aero, rev: 0, savedAt: 0 }), null);
+  if (guest.people.length) changePeople(list => { const have = new Set(list.map(p => p.id)); list.push(...guest.people.filter(p => !have.has(p.id))); });
+  save(false, true);
+  render();
+  toast("Your guest work is now in your account");
+}
 
 let gmailMessages = [];
 let gmailLoading = false;
@@ -605,7 +651,7 @@ function gmailRailHtml() {
   const token = !!(window.LyfeCloud && LyfeCloud.gmailToken);
   let body = "";
   if (!token) {
-    body = `<div class="gmail-empty"><span class="gmail-g">G</span><div><strong>Bring your inbox into Today</strong><small>Read-only. Nothing is saved to Lyfe unless you choose Save.</small></div><button class="btn btn-primary" type="button" data-action="gmail-connect">Connect Gmail</button></div>`;
+    body = `<div class="gmail-empty"><span class="gmail-g">G</span><div><strong>Bring your inbox into Today</strong><small>Read only. Nothing is saved to Lyfe unless you choose Save.</small></div><button class="btn btn-primary" type="button" data-action="gmail-connect">Connect Gmail</button></div>`;
   } else if (gmailLoading) {
     body = `<div class="gmail-empty"><span class="gmail-g">G</span><div><strong>Opening your inbox...</strong><small>Fetching the latest messages.</small></div></div>`;
   } else if (gmailError) {
@@ -615,10 +661,10 @@ function gmailRailHtml() {
   } else {
     body = `<div class="gmail-track" id="gmail-track">${gmailMessages.slice(0, 6).map(message => {
       const alreadySaved = state.data.saved.some(item => item.source === "Gmail" && item.sourceId === message.id);
-      return `<article class="gmail-card"><header><span>${esc(message.sender)}</span><time>${esc(message.date)}</time></header><h3>${esc(message.subject || "(no subject)")}</h3><p>${esc(message.snippet)}</p><div class="gmail-card-actions"><button type="button" data-action="gmail-save" data-id="${esc(message.id)}" ${alreadySaved ? "disabled" : ""}>${alreadySaved ? "Saved" : "Save to Library"}</button><button type="button" data-action="aero-from-source" data-source="gmail" data-id="${esc(message.id)}">Ask Aero</button></div></article>`;
+      return `<article class="gmail-card"><header><span>${esc(message.sender)}</span><time>${esc(message.date)}</time></header><h3>${esc(message.subject || "(no subject)")}</h3><p>${esc(message.snippet)}</p><div class="gmail-card-actions"><button type="button" data-action="gmail-save" data-id="${esc(message.id)}" ${alreadySaved ? "disabled" : ""}>${alreadySaved ? "Saved" : "Save"}</button></div></article>`;
     }).join("")}</div>`;
   }
-  return `<section class="home-gmail panel" id="gmail-home"><header><div><span class="eyebrow">INBOX SIGNALS / READ-ONLY</span><h2>Gmail</h2></div><div class="gmail-controls"><button type="button" data-action="aero-from-source" data-source="gmail" data-prompt="scan my recent inbox and tell me only what needs action">Ask Aero</button>${token ? `<button type="button" data-action="gmail-refresh" aria-label="Refresh Gmail">Refresh</button>` : ""}<button type="button" data-action="gmail-scroll" data-dir="-1" aria-label="Scroll inbox left">←</button><button type="button" data-action="gmail-scroll" data-dir="1" aria-label="Scroll inbox right">→</button></div></header>${body}</section>`;
+  return `<section class="home-gmail panel" id="gmail-home"><header><div><h2>Gmail</h2></div><div class="gmail-controls">${token ? `<button type="button" data-action="gmail-refresh" aria-label="Refresh Gmail">Refresh</button>` : ""}<button type="button" data-action="gmail-scroll" data-dir="-1" aria-label="Scroll inbox left">←</button><button type="button" data-action="gmail-scroll" data-dir="1" aria-label="Scroll inbox right">→</button></div></header>${body}</section>`;
 }
 
 function refreshGmailRail() {
@@ -673,22 +719,22 @@ function autoThemeMode() {
   return (h >= 7 && h < 18) ? "light" : "dark";
 }
 function resolvedTheme() {
-  const set = state.data.settings.theme || "auto";
+  const set = state.data.settings.theme || "system";
+  if (set === "light" || set === "day") return "light";
+  if (set === "dark" || set === "night") return "dark";
   if (set === "auto") return autoThemeMode();
-  if (set === "day" || set === "light") return "light";
-  return "dark"; // night / dark
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 function applyTheme() {
   const mode = resolvedTheme();
   document.documentElement.setAttribute("data-theme", mode);
-  // keep the browser chrome (address bar / PWA titlebar) in step with the theme
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", mode === "light" ? "#e9f1fb" : "#050505");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mode === "light" ? "#f5f5f2" : "#0b0c0d");
 }
 
 /* ---------------- generic ui ---------------- */
 
 let modalReturnFocus = null;
+let modalReturnMark = null;
 
 function activateDialog(root) {
   const dialog = root && root.querySelector('[role="dialog"]');
@@ -699,440 +745,265 @@ function activateDialog(root) {
     dialog.setAttribute("aria-labelledby", heading.id);
   }
   const app = document.getElementById("app");
-  if (app) {
-    app.inert = true;
-    app.setAttribute("inert", "");
-    app.setAttribute("aria-hidden", "true");
-  }
+  if (app) app.inert = true;
   document.body.classList.add("modal-open");
   setTimeout(() => {
     const el = dialog.querySelector('input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
-    if (el) el.focus();
+    const first = dialog.querySelector('input:not([type=hidden]):not([type=checkbox]):not([disabled]), textarea') || el;
+    if (first && !(first.closest(".settings-form"))) first.focus();
+    else if (el) el.focus();
     else { dialog.setAttribute("tabindex", "-1"); dialog.focus(); }
   }, 0);
 }
 
+/* one dialog can open another; go back to where the first one was opened */
+function rememberFocus(root) {
+  if (root.querySelector(".overlay")) return;
+  modalReturnFocus = document.activeElement;
+  modalReturnMark = focusMark(document.getElementById("main"));
+}
+
 function openModal(inner, dialogClass) {
   const root = document.getElementById("modal-root");
-  modalReturnFocus = document.activeElement;
+  rememberFocus(root);
+  document.getElementById("toast-root").innerHTML = "";     // it would cover the dialog's buttons
   root.innerHTML =
     `<div class="overlay" data-action="overlay-close"><div class="modal${dialogClass ? " " + esc(dialogClass) : ""}" role="dialog" aria-modal="true">${inner}</div></div>`;
   activateDialog(root);
 }
 
 function closeModal() {
-  const returnTo = modalReturnFocus;
-  modalReturnFocus = null;
+  const returnTo = modalReturnFocus, mark = modalReturnMark;
+  modalReturnFocus = modalReturnMark = null;
   document.getElementById("modal-root").innerHTML = "";
   const app = document.getElementById("app");
-  if (app) {
-    app.inert = false;
-    app.removeAttribute("inert");
-    app.removeAttribute("aria-hidden");
-  }
+  if (app) app.inert = false;
   document.body.classList.remove("modal-open");
   confirmCb = null;
-  setTimeout(() => { if (returnTo && returnTo.isConnected) returnTo.focus(); }, 0);
+  setTimeout(() => {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    if (returnTo && returnTo.isConnected) returnTo.focus({ preventScroll: true }); else focusBack(document.getElementById("main"), mark);
+  }, 0);
 }
 
 let confirmCb = null;
-function confirmDialog(message, cb, yesLabel) {
-  confirmCb = cb;
+function confirmDialog(message, cb, yesLabel, title) {
   openModal(
-    `<div class="modal-head"><h3>Are you sure?</h3></div>
+    `<div class="modal-head"><h3>${esc(title || "Are you sure?")}</h3></div>
      <p class="confirm-msg">${esc(message)}</p>
      <div class="modal-actions">
        <button type="button" class="btn" data-action="modal-close">Cancel</button>
-       <button type="button" class="btn btn-danger" data-action="confirm-yes">${esc(yesLabel || "Delete")}</button>
+       <button type="button" class="btn btn-primary" data-action="confirm-yes">${esc(yesLabel || "Delete")}</button>
      </div>`
   );
+  confirmCb = cb;
+}
+
+/* ---------------- undo ----------------
+   Anything that removes or moves something can be taken back, from the message
+   that appears or with Ctrl+Z. Only the items that changed are put back. */
+
+const undoStack = [];
+function pushUndo(run) { undoStack.push(run); if (undoStack.length > 30) undoStack.shift(); }
+
+function act(message, lists, change, link) {
+  const before = lists.map(k => [k, state.data[k].map(x => [x, Object.assign({}, x)])]);
+  change();
+  const back = [], added = [];
+  for (const [k, old] of before) {
+    const now = new Map(state.data[k].map(x => [x.id, x])), had = new Set(old.map(x => x[1].id));
+    old.forEach(([, was], at) => {
+      const is = now.get(was.id), keys = is ? new Set([...Object.keys(was), ...Object.keys(is)]) : null;
+      if (!is || [...keys].some(key => was[key] !== is[key])) back.push([k, was, at]);
+    });
+    state.data[k].forEach(x => { if (!had.has(x.id)) added.push([k, x.id]); });
+  }
+  if (back.length || added.length) pushUndo(() => {
+    for (const [k, id] of added) state.data[k] = state.data[k].filter(x => x.id !== id);
+    for (const [k, was, at] of back) {
+      const item = Object.assign({}, was, { updatedAt: Date.now() }), i = state.data[k].findIndex(x => x.id === was.id);
+      if (i < 0) state.data[k].splice(Math.min(at, state.data[k].length), 0, item); else state.data[k][i] = item;
+    }
+    save();
+  });
+  const saved = save();
+  render();
+  if (message) toast(saved ? message : "This change is not saved yet", { undo: true, link });
+}
+
+function undo() {
+  const run = undoStack.pop();
+  if (!run) { toast("Nothing to undo"); return; }
+  run();
+  render();
+  toast("Undone");
 }
 
 let toastTimer = null;
-function toast(msg) {
-  const root = document.getElementById("toast-root");
-  root.innerHTML = `<div class="toast">${esc(msg)}</div>`;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { root.innerHTML = ""; }, 2200);
+function toast(msg, options) {
+  const o = options || {}, root = document.getElementById("toast-root");
+  root.innerHTML = `<div class="toast"><span>${esc(msg)}</span>${o.link ? `<button type="button" data-action="${esc(o.link.action)}" data-id="${esc(o.link.id)}">${esc(o.link.label)}</button>` : ""}${o.undo ? `<button type="button" data-action="undo">Undo</button>` : ""}</div>`;
+  const leave = () => { clearTimeout(toastTimer); toastTimer = setTimeout(() => { root.innerHTML = ""; }, o.undo || o.link ? 9000 : 3200); };
+  root.onpointerenter = root.onfocusin = () => clearTimeout(toastTimer);
+  root.onpointerleave = root.onfocusout = leave;
+  leave();
 }
 
-/* ---------------- Sound FX module (Web Audio API, zero files) ---------------- */
-const SFX = (() => {
-  let _ctx = null;
-  function ctx() {
-    if (!_ctx || _ctx.state === "closed") {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      _ctx = new AC();
-    }
-    if (_ctx.state === "suspended") _ctx.resume();
-    return _ctx;
-  }
-  function ok() { return state.data.settings.sound !== false && !!ctx(); }
-
-  function play(fn) {
-    if (!ok()) return;
-    try { fn(ctx()); } catch (e) { /* audio is a bonus, never a blocker */ }
-  }
-
-  /* ascending triad - the satisfying task complete chime */
-  function finish() {
-    play(c => {
-      const g = c.createGain(); g.connect(c.destination);
-      g.gain.setValueAtTime(0.0001, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.12, c.currentTime + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.55);
-      [392, 587, 784].forEach((f, i) => {
-        const o = c.createOscillator();
-        o.type = i === 2 ? "sine" : "triangle"; o.frequency.value = f;
-        o.connect(g); o.start(c.currentTime + i * 0.06); o.stop(c.currentTime + 0.56);
-      });
-    });
-  }
-
-  /* soft pop/tick for check/toggle */
-  function tick() {
-    play(c => {
-      const g = c.createGain(); g.connect(c.destination);
-      g.gain.setValueAtTime(0.08, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.08);
-      const o = c.createOscillator(); o.type = "sine"; o.frequency.value = 1200;
-      o.connect(g); o.start(c.currentTime); o.stop(c.currentTime + 0.08);
-    });
-  }
-
-  /* subtle mechanical click for buttons */
-  function click() {
-    play(c => {
-      const g = c.createGain(); g.connect(c.destination);
-      g.gain.setValueAtTime(0.06, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.06);
-      const o = c.createOscillator(); o.type = "square"; o.frequency.value = 800;
-      o.connect(g); o.start(c.currentTime); o.stop(c.currentTime + 0.04);
-    });
-  }
-
-  /* soft whoosh for navigation */
-  function nav() {
-    play(c => {
-      const g = c.createGain(); g.connect(c.destination);
-      g.gain.setValueAtTime(0.0001, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.05, c.currentTime + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.18);
-      const bufSize = c.sampleRate * 0.2;
-      const buf = c.createBuffer(1, bufSize, c.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-      const noise = c.createBufferSource(); noise.buffer = buf;
-      const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2000;
-      const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 6000;
-      noise.connect(hp); hp.connect(lp); lp.connect(g);
-      noise.start(c.currentTime); noise.stop(c.currentTime + 0.18);
-    });
-  }
-
-  /* bright ding for adding a new item */
-  function ding() {
-    play(c => {
-      const g = c.createGain(); g.connect(c.destination);
-      g.gain.setValueAtTime(0.0001, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.10, c.currentTime + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.4);
-      const o = c.createOscillator(); o.type = "sine"; o.frequency.value = 880;
-      o.connect(g); o.start(c.currentTime); o.stop(c.currentTime + 0.4);
-      const o2 = c.createOscillator(); o2.type = "sine"; o2.frequency.value = 1318.5;
-      o2.connect(g); o2.start(c.currentTime + 0.05); o2.stop(c.currentTime + 0.35);
-    });
-  }
-
-  /* low descending tone for delete */
-  function del() {
-    play(c => {
-      const g = c.createGain(); g.connect(c.destination);
-      g.gain.setValueAtTime(0.08, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.3);
-      const o = c.createOscillator(); o.type = "triangle";
-      o.frequency.setValueAtTime(440, c.currentTime);
-      o.frequency.exponentialRampToValueAtTime(180, c.currentTime + 0.3);
-      o.connect(g); o.start(c.currentTime); o.stop(c.currentTime + 0.3);
-    });
-  }
-
-  /* soft rising chime for modal open */
-  function modalOpen() {
-    play(c => {
-      const g = c.createGain(); g.connect(c.destination);
-      g.gain.setValueAtTime(0.0001, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.06, c.currentTime + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.25);
-      const o = c.createOscillator(); o.type = "sine";
-      o.frequency.setValueAtTime(520, c.currentTime);
-      o.frequency.exponentialRampToValueAtTime(780, c.currentTime + 0.12);
-      o.connect(g); o.start(c.currentTime); o.stop(c.currentTime + 0.25);
-    });
-  }
-
-  /* soft falling note for modal close */
-  function modalClose() {
-    play(c => {
-      const g = c.createGain(); g.connect(c.destination);
-      g.gain.setValueAtTime(0.05, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.2);
-      const o = c.createOscillator(); o.type = "sine";
-      o.frequency.setValueAtTime(680, c.currentTime);
-      o.frequency.exponentialRampToValueAtTime(400, c.currentTime + 0.18);
-      o.connect(g); o.start(c.currentTime); o.stop(c.currentTime + 0.2);
-    });
-  }
-
-  /* quick swoosh for sending a message */
-  function send() {
-    play(c => {
-      const g = c.createGain(); g.connect(c.destination);
-      g.gain.setValueAtTime(0.0001, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.07, c.currentTime + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.15);
-      const o = c.createOscillator(); o.type = "sine";
-      o.frequency.setValueAtTime(600, c.currentTime);
-      o.frequency.exponentialRampToValueAtTime(1400, c.currentTime + 0.12);
-      o.connect(g); o.start(c.currentTime); o.stop(c.currentTime + 0.15);
-    });
-  }
-
-  /* alarmy-style aggressive alarm - alternating tones, looping until stopped */
-  let _alarmOscs = [];
-  let _alarmGain = null;
-  let _alarmTimer = null;
-  function alarmStart() {
-    alarmStop();
-    if (!ok()) return;
-    const c = ctx();
-    _alarmGain = c.createGain();
-    _alarmGain.connect(c.destination);
-    _alarmGain.gain.setValueAtTime(0.22, c.currentTime);
-    function burst() {
-      if (!_alarmGain) return;
-      const now = c.currentTime;
-      for (let i = 0; i < 8; i++) {
-        const o1 = c.createOscillator(); o1.type = "square";
-        o1.frequency.value = i % 2 === 0 ? 880 : 1100;
-        o1.connect(_alarmGain);
-        o1.start(now + i * 0.12);
-        o1.stop(now + i * 0.12 + 0.1);
-        _alarmOscs.push(o1);
-      }
-      _alarmTimer = setTimeout(burst, 1200);
-    }
-    burst();
-  }
-  function alarmStop() {
-    clearTimeout(_alarmTimer); _alarmTimer = null;
-    _alarmOscs.forEach(o => { try { o.stop(); } catch(e) {} });
-    _alarmOscs = [];
-    _alarmGain = null;
-  }
-
-  return { finish, tick, click, nav, ding, del, modalOpen, modalClose, send, alarmStart, alarmStop };
-})();
-
-function playFinishTone() { SFX.finish(); }
-
-function launchCompletion(title) {
-  const old = document.getElementById("completion-fx");
-  if (old) old.remove();
-  const fx = document.createElement("div");
-  fx.id = "completion-fx";
-  fx.setAttribute("aria-live", "polite");
-  fx.innerHTML = `<div class="complete-reticle">
-      <i></i><i></i><i></i>
-      <div class="complete-check">✓</div>
-    </div>
-    <div class="complete-copy"><b>LOCKED IN</b><span>${esc(title || "Task complete")}</span></div>
-    <div class="complete-particles">${Array.from({ length: 18 }, (_, i) =>
-      `<i style="--i:${i};--x:${Math.round(Math.cos(i * 1.9) * (80 + (i % 5) * 18))}px;--y:${Math.round(Math.sin(i * 1.9) * (70 + (i % 4) * 20))}px"></i>`
-    ).join("")}</div>`;
-  document.body.appendChild(fx);
-  playFinishTone();
-  setTimeout(() => fx.remove(), 1650);
-}
-
-/* ---------------- click sounds: tiny satisfying ticks per action ---------------- */
+/* ---------------- sounds: off unless switched on ---------------- */
 
 let sfxCtx = null;
 function ensureSfxCtx() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   sfxCtx = sfxCtx || new AC();
-  if (sfxCtx.state === "suspended") { try { sfxCtx.resume(); } catch (e) { /* needs gesture */ } }
+  if (sfxCtx.state === "suspended") { try { sfxCtx.resume(); } catch (e) { /* needs a gesture first */ } }
   return sfxCtx;
 }
-
-function sfxClick(kind) {
-  if (state.data.settings.sound === false) return;
+function tone(notes, volume, length) {
   try {
     const ctx = ensureSfxCtx();
     if (!ctx) return;
-    const cfg = {
-      tap:   [1150, 0.035, "triangle", 0.040, 1.15],
-      nav:   [660,  0.055, "sine",     0.050, 1.25],
-      check: [880,  0.070, "triangle", 0.055, 1.30],
-      open:  [520,  0.060, "sine",     0.045, 1.22],
-      close: [430,  0.050, "sine",     0.038, 0.78],
-      chip:  [980,  0.040, "square",   0.028, 1.18],
-    }[kind] || [900, 0.04, "triangle", 0.04, 1.15];
-    const t = ctx.currentTime;
-    const g = ctx.createGain();
-    g.connect(ctx.destination);
-    g.gain.setValueAtTime(cfg[3], t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + cfg[1] + 0.02);
-    const o = ctx.createOscillator();
-    o.type = cfg[2];
-    o.frequency.setValueAtTime(cfg[0], t);
-    o.frequency.exponentialRampToValueAtTime(cfg[0] * cfg[4], t + cfg[1]);
-    o.connect(g);
-    o.start(t);
-    o.stop(t + cfg[1] + 0.03);
-  } catch (e) { /* sound is a bonus, never a blocker */ }
+    notes.forEach(([freq, at]) => {
+      const t = ctx.currentTime + at, g = ctx.createGain(), o = ctx.createOscillator();
+      g.connect(ctx.destination);
+      g.gain.setValueAtTime(volume, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      o.type = "sine"; o.frequency.value = freq;
+      o.connect(g); o.start(t); o.stop(t + length + .02);
+    });
+  } catch (e) { /* sound is never needed to use Lyfe */ }
+}
+function sfxClick(kind) {
+  if (state.data.settings.sound !== true) return;
+  if (kind === "check") tone([[587, 0], [784, .07]], .07, .3); else tone([[660, 0]], .035, .07);
 }
 
-/* ---------------- IMPORTANT tasks: alarm that won't quit until you answer ---------------- */
+/* ---------------- reminders: ring while Lyfe is open ---------------- */
 
 let alarmTask = null;
 let alarmTimer = null;
+let alarmReturn = null;
 
 function taskDueMs(t) {
   if (!t.due) return null;
-  const p = String(t.due).split("-").map(Number);
-  let hh = 0, mm = 0;
-  if (t.dueTime && /^\d{1,2}:\d{2}$/.test(t.dueTime)) {
-    const q = t.dueTime.split(":").map(Number);
-    hh = q[0]; mm = q[1];
-  }
-  return new Date(p[0], (p[1] || 1) - 1, p[2] || 1, hh, mm, 0, 0).getTime();
-}
-
-function alarmBurst() {
-  if (state.data.settings.sound === false) return;
-  try {
-    const ctx = ensureSfxCtx();
-    if (!ctx) return;
-    const t = ctx.currentTime;
-    const g = ctx.createGain();
-    g.connect(ctx.destination);
-    g.gain.setValueAtTime(0.15, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
-    [880, 660, 880, 660].forEach((f, i) => {
-      const o = ctx.createOscillator();
-      o.type = "square";
-      o.frequency.value = f;
-      o.connect(g);
-      o.start(t + i * 0.17);
-      o.stop(t + i * 0.17 + 0.15);
-    });
-  } catch (e) { /* still shows the overlay */ }
+  const p = String(t.due).split("-").map(Number), q = realTime(t.dueTime) ? t.dueTime.split(":").map(Number) : [9, 0];
+  return new Date(p[0], (p[1] || 1) - 1, p[2] || 1, q[0], q[1], 0, 0).getTime();
 }
 
 function startAlarm(task) {
-  if (alarmTask) return; // one siren at a time; the next fires after ack
+  if (alarmTask) return;       // one at a time; the next one follows the answer
   alarmTask = task;
-  const old = document.getElementById("alarm-fx");
-  if (old) old.remove();
+  alarmReturn = document.activeElement;
   const fx = document.createElement("div");
   fx.id = "alarm-fx";
   fx.setAttribute("role", "alertdialog");
+  fx.setAttribute("aria-modal", "true");
+  fx.setAttribute("aria-labelledby", "alarm-title");
   fx.innerHTML = `
     <div class="alarm-box">
-      <div class="alarm-flag">⚑ IMPORTANT · NOW</div>
-      <h2>${esc(task.title)}</h2>
-      <p>${esc(fmtShort(task.due))}${task.dueTime ? " · " + esc(task.dueTime) : ""} - this won't stop until you answer</p>
+      <p class="alarm-flag">${deskIcon("bell")}Reminder${task.due === todayStr() && task.dueTime ? ", " + esc(LyfeWhen.timeLabel(task.dueTime)) : ", " + esc([LyfeWhen.dateLabel(task.due, todayStr()), LyfeWhen.timeLabel(task.dueTime)].filter(Boolean).join(", "))}</p>
+      <h2 id="alarm-title">${esc(task.title)}</h2>
       <div class="alarm-actions">
-        <button class="btn btn-primary" data-action="alarm-ack" data-id="${esc(task.id)}">I'M ON IT ✓</button>
-        <button class="btn" data-action="alarm-done" data-id="${esc(task.id)}">ALREADY DONE</button>
+        <button type="button" class="btn btn-primary" data-action="alarm-done" data-id="${esc(task.id)}">Done</button>
+        <button type="button" class="btn" data-action="alarm-later" data-id="${esc(task.id)}">In 10 minutes</button>
+        <button type="button" class="btn" data-action="alarm-ack" data-id="${esc(task.id)}">Stop</button>
       </div>
     </div>`;
   document.body.appendChild(fx);
-  alarmBurst();
-  alarmTimer = setInterval(alarmBurst, 1500);
+  fx.querySelector("button").focus();
+  if (state.data.settings.alarmSound === false) return;
+  let rings = 0;
+  const ring = () => { tone([[880, 0], [660, .22], [880, .44]], .14, .2); if (++rings >= 20) clearInterval(alarmTimer); };
+  ring();
+  alarmTimer = setInterval(ring, 1600);
 }
 
 function stopAlarm() {
   clearInterval(alarmTimer);
   alarmTimer = null;
   alarmTask = null;
-  const fx = document.getElementById("alarm-fx");
-  if (fx) fx.remove();
+  document.getElementById("alarm-fx")?.remove();
+  if (alarmReturn && alarmReturn.isConnected) alarmReturn.focus();
 }
 
 function checkAlarms() {
   if (alarmTask) return;
   const now = Date.now();
-  const t = state.data.tasks.find(x =>
-    x.important && x.status !== "done" && !x.alarmAck &&
-    taskDueMs(x) !== null && taskDueMs(x) <= now);
+  const t = state.data.tasks.find(x => x.important && x.status !== "done" && !x.alarmAck
+    && taskDueMs(x) !== null && Math.max(taskDueMs(x), x.ringAt || 0) <= now);
   if (t) startAlarm(t);
+}
+
+/* ---------------- finishing and repeating ---------------- */
+
+const seriesNext = (t, due) => (t.series || t.id) + "@" + due;
+function finishTask(t) {
+  t.status = "done";
+  t.completedAt = t.updatedAt = Date.now();
+  t.alarmAck = true;
+  if (!t.repeat || !t.due) return null;
+  const today = todayStr(), due = LyfeWhen.nextDate(t.repeat, t.repeatFrom || t.due, t.due < today ? today : t.due);
+  if (!due || state.data.tasks.some(x => x.id === seriesNext(t, due))) return null;
+  const next = Object.assign({}, t, { id: seriesNext(t, due), series: t.series || t.id, due, status: "open", completedAt: null, alarmAck: false, createdAt: Date.now() });
+  for (const k of ["repeatFrom", "ringAt", "rank", "rankIn"]) delete next[k];
+  state.data.tasks.push(next);
+  return next;
+}
+function reopenTask(t) {
+  t.status = "open";
+  t.completedAt = null;
+  t.updatedAt = Date.now();
+  if (!t.repeat || !t.due) return;
+  // the follow-on was only made because this one was finished
+  const today = todayStr(), due = LyfeWhen.nextDate(t.repeat, t.repeatFrom || t.due, t.due < today ? today : t.due);
+  state.data.tasks = state.data.tasks.filter(x => !(due && x.id === seriesNext(t, due) && x.status !== "done" && x.createdAt === x.updatedAt));
+}
+function finish(t) {
+  let next = null;
+  act("", ["tasks"], () => { next = finishTask(t); if (next) next.updatedAt = next.createdAt; });
+  toast(next ? "Done. Next one " + LyfeWhen.dateLabel(next.due, todayStr()).replace(/^To/, "to") : "Done", { undo: true });
 }
 
 /* ---------------- shared fragments ---------------- */
 
-function pageHead(h1, actionsHtml, kicker) {
+function pageHead(h1, actionsHtml, note) {
   return `<header class="page-head">
-    <div>
-      ${kicker ? `<div class="kicker">${esc(kicker)}</div>` : ""}
-      <h1>${h1}</h1>
-    </div>
+    <div><h1>${h1}</h1>${note ? `<p>${esc(note)}</p>` : ""}</div>
     ${actionsHtml ? `<div class="page-actions">${actionsHtml}</div>` : ""}
   </header>`;
 }
 
-function emptyState(msg, ic) {
-  return `<div class="empty">${ic ? icon(ic, "empty-ic") : ""}<em>${esc(msg)}</em></div>`;
-}
-
-function dueLabel(due) {
-  if (!due) return "";
-  const t = todayStr();
-  let cls = "", txt = fmtShort(due);
-  if (due < t) { cls = "overdue"; txt = "overdue · " + txt; }
-  else if (due === t) { cls = "today"; txt = "today"; }
-  else if (due === addDaysISO(t, 1)) { txt = "tomorrow"; }
-  return `<span class="due ${cls}">${esc(txt)}</span>`;
+function emptyState(title, note) {
+  return `<div class="empty"><h2>${esc(title)}</h2>${note ? `<p>${esc(note)}</p>` : ""}</div>`;
 }
 
 function bar(pct, fillClass) {
   const p = Math.max(0, Math.min(100, Math.round(pct)));
-  return `<div class="bar-row">
-    <div class="bar"><i class="${fillClass || ""}" style="width:${p}%"></i></div>
-    <span class="bar-pct">${p}%</span>
-  </div>`;
+  return `<div class="bar-row"><div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress"><i class="${fillClass || ""}" style="width:${p}%"></i></div><span class="bar-pct">${p}%</span></div>`;
 }
 
 function taskRow(t, opts) {
-  const o = opts || {};
-  const done = t.status === "done";
-  const timeTag = (!done && t.dueTime) ? `<span class="due-time">${esc(t.dueTime)}</span>` : "";
-  const side = done
-    ? (t.completedAt ? `<span class="due">${esc(fmtShortFromDate(new Date(t.completedAt)))}</span>` : "<span></span>")
-    : (o.hideDue ? `<span>${timeTag}</span>` : `<span>${dueLabel(t.due) || ""}${timeTag}</span>`);
-  return `<li class="task ${done ? "done" : ""} ${!done && t.important ? "important" : ""}">
-    <button class="check" data-action="toggle-task" data-id="${esc(t.id)}"
-      title="${done ? "Mark as not done" : "Mark as done"}" aria-label="${done ? "Mark task as open" : "Mark task as done"}: ${esc(t.title)}">${done ? "✓" : ""}</button>
-    <div class="task-title">${!done && t.important ? `<span class="imp-flag" title="Important - will alarm">⚑</span>` : ""}${esc(t.title)}${!done && t.priority === "High" ? `<span class="prio-flag" title="High priority">!</span>` : ""}</div>
-    ${side}
+  const o = opts || {}, done = t.status === "done", event = t.kind === "event", today = todayStr();
+  const project = t.projectId && state.data.projects.find(p => p.id === t.projectId);
+  const time = LyfeWhen.timeLabel(t.dueTime), late = !done && t.due && t.due < today;
+  const when = done ? "" : [t.due && (!o.hideDue || late) ? LyfeWhen.dateLabel(t.due, today) : "", time ? time + (t.endTime ? " to " + LyfeWhen.timeLabel(t.endTime) : "") : ""].filter(Boolean).join(", ");
+  const meta = [
+    when ? `<b class="${late ? "late" : ""}">${esc(when)}</b>` : "",
+    !done && t.repeat ? `<span>${deskIcon("repeat")}${esc(LyfeWhen.repeatLabel(t.repeat))}</span>` : "",
+    !done && t.important ? `<span>${deskIcon("bell")}Reminder</span>` : "",
+    project ? `<span>${deskIcon("memory")}${esc(project.name)}</span>` : "",
+    !done && t.priority === "High" ? `<span class="high">High priority</span>` : "",
+    t.notes ? `<span class="task-note">${esc(snippet(t.notes))}</span>` : "",
+  ].join("");
+  return `<li class="task${done ? " done" : ""}${event ? " event" : ""}" data-id="${esc(t.id)}">
+    ${o.grip ? `<button type="button" class="grip" aria-label="Reorder ${esc(t.title)}. Press the up or down arrow" title="Drag to reorder">${deskIcon("grip")}</button>` : ""}
+    ${event && !done ? `<span class="check-space">${deskIcon("calendar")}</span>` : `<button type="button" class="check" data-action="toggle-task" data-id="${esc(t.id)}" aria-pressed="${done}" aria-label="${done ? "Mark as not done" : "Mark as done"}: ${esc(t.title)}"></button>`}
+    <button type="button" class="task-main" data-action="edit-task" data-id="${esc(t.id)}"><span class="task-title">${esc(t.title)}</span>${meta ? `<span class="task-meta">${meta}</span>` : ""}</button>
     <span class="row-actions">
-      ${!done && t.due && t.due < todayStr() ? `<button class="icon-btn" data-action="snooze-task" data-id="${esc(t.id)}" title="Push to tomorrow" aria-label="Push ${esc(t.title)} to tomorrow">↷</button>` : ""}
-      <button class="icon-btn" data-action="edit-task" data-id="${esc(t.id)}" title="Edit" aria-label="Edit task: ${esc(t.title)}">✎</button>
-      <button class="icon-btn" data-action="delete-task" data-id="${esc(t.id)}" title="Delete" aria-label="Delete task: ${esc(t.title)}">✕</button>
+      ${done ? "" : `<button type="button" class="icon-btn" data-action="snooze-task" data-id="${esc(t.id)}" aria-haspopup="menu" aria-label="Move ${esc(t.title)} to another day" title="Move to another day">${deskIcon("snooze")}</button>`}
+      <button type="button" class="icon-btn" data-action="delete-task" data-id="${esc(t.id)}" aria-label="Delete ${esc(t.title)}" title="Delete">${deskIcon("close")}</button>
     </span>
   </li>`;
-}
-
-function taskCmp(a, b) {
-  const ad = a.due || "9999-12-31", bd = b.due || "9999-12-31";
-  if (ad !== bd) return ad < bd ? -1 : 1;
-  const ap = PRIO_W[a.priority] != null ? PRIO_W[a.priority] : 1;
-  const bp = PRIO_W[b.priority] != null ? PRIO_W[b.priority] : 1;
-  if (ap !== bp) return ap - bp;
-  return (a.createdAt || 0) - (b.createdAt || 0);
 }
 
 function weekRange() {
@@ -1152,230 +1023,7 @@ function weekHours() {
 
 /* ---------------- view: today ---------------- */
 
-function viewToday() {
-  const d = state.data;
-  const today = todayStr();
-  const hour = new Date().getHours();
-  const part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-  const name = (d.settings.name || "").trim() || "";
-
-  const open = d.tasks.filter(task => task.status !== "done");
-  const overdue = open.filter(task => task.due && task.due < today).sort(taskCmp);
-  const dueToday = open.filter(task => task.due === today).sort(taskCmp);
-  const remaining = open.filter(task => !overdue.includes(task) && !dueToday.includes(task)).sort((a, b) => {
-    const importantA = a.important || a.priority === "High" ? 0 : 1;
-    const importantB = b.important || b.priority === "High" ? 0 : 1;
-    return importantA - importantB || taskCmp(a, b);
-  });
-  const attentionTasks = overdue.concat(dueToday, remaining).slice(0, 5);
-  const attentionCount = overdue.length + dueToday.length;
-  const doneToday = d.tasks.filter(task =>
-    task.status === "done" && task.completedAt && isoOf(new Date(task.completedAt)) === today
-  ).length;
-
-  const allActiveProjects = d.projects.filter(project => project.status === "active");
-  const activeProjects = allActiveProjects.slice()
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 4);
-  const recentNotes = d.notes.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 4);
-  const connectActivity = connectSummary();
-  const context = aeroContextPack("today");
-  const metrics = window.AeroCore ? AeroCore.metrics(d.aero) : {
-    activeMemories: 0, compressionSamples: 0, compression: null, firstPassRate: null,
-  };
-  const signalCount = connectActivity.unread;
-  const sourceLabels = context.sources.map(source => aeroSourceLabel(source.id));
-
-  const briefTitle = overdue.length
-    ? overdue.length + ' overdue ' + (overdue.length === 1 ? 'task' : 'tasks')
-    : dueToday.length ? dueToday.length + ' due today' : 'Nothing due today';
-  const briefDetail = open.length + ' open ' + (open.length === 1 ? 'task' : 'tasks') + ' · ' + doneToday + ' completed today';
-
-  const attentionList = attentionTasks.length
-    ? `<ul class="task-list today-task-list">${attentionTasks.map(task => taskRow(task)).join("")}</ul>`
-    : emptyState("No open tasks.");
-
-  const projectList = activeProjects.length
-    ? activeProjects.map(project => `
-        <button class="today-project-row" type="button" data-action="nav" data-view="projects">
-          <span><strong>${esc(project.name)}</strong><small>${esc(project.description || "Active workspace")}</small></span>
-          ${bar(project.progress || 0)}
-        </button>`).join("")
-    : `<div class="today-module-empty"><strong>No projects yet.</strong><span>Group related tasks in one place.</span><button class="btn btn-sm" data-action="new-project">Create project</button></div>`;
-
-  const noteList = recentNotes.length
-    ? recentNotes.map(note => `
-        <button class="today-context-row" type="button" data-action="open-note" data-id="${esc(note.id)}">
-          <span>${note.pinned ? "PINNED NOTE" : "NOTE"}</span>
-          <strong>${esc((note.title || "").trim() || "Untitled")}</strong>
-          <small>${esc(snippet(note.body))}</small>
-        </button>`).join("")
-    : `<div class="today-module-empty"><strong>No notes yet.</strong><span>Create a note to see it here.</span><button class="btn btn-sm" data-action="new-note">Add note</button></div>`;
-
-  const learningLine = metrics.compressionSamples > 0 && metrics.compression != null && metrics.compression > 0
-    ? `${Math.max(0, Math.round(metrics.compression * 100))}% less restating across repeated successful workflows.`
-    : "";
-
-  return `<div class="today-system">
-    <section class="today-hero" aria-labelledby="today-title">
-      <div class="today-topline">
-        <span>LYFE / ${esc(fmtLongISO(today))}</span>
-
-      </div>
-
-      <div class="today-hero-grid">
-        <div class="today-hero-copy">
-
-          <h1 id="today-title">Good ${esc(part)}${name ? ", " + esc(name) : ""}.</h1>
-          <h2>${esc(briefTitle)}</h2>
-          <p>${esc(briefDetail)}</p>
-          <div class="today-hero-actions">
-            <button class="btn btn-primary" type="button" data-action="aero-from-source" data-source="today" data-prompt="what actually matters right now, and why?">Ask Aero</button>
-            <button class="btn" type="button" data-action="new-task">Add task</button>
-          </div>
-        </div>
-
-        <aside class="today-aero-presence" aria-label="Aero context status">
-          <div class="today-aero-lockup">
-            <span class="today-logo"><img src="../assets/lyfe-aero.svg" alt="Aero"></span>
-            <span><b>Aero</b><small>Workspace access</small></span>
-          </div>
-          <p>${sourceLabels.length} ${sourceLabels.length === 1 ? "source" : "sources"} available</p>
-          <div class="today-source-chips">${sourceLabels.map(label => `<span>${esc(label)}</span>`).join("")}</div>
-          <small class="today-learning-line">${esc(learningLine)}</small>
-          <button class="linklike" type="button" data-action="nav" data-view="sol">Open Aero workspace →</button>
-        </aside>
-      </div>
-
-      <div class="today-metrics" aria-label="Today at a glance">
-        <button type="button" data-action="nav" data-view="tasks"><b>${attentionCount}</b><span>need attention</span></button>
-        <button type="button" data-action="nav" data-view="projects"><b>${allActiveProjects.length}</b><span>active projects</span></button>
-        <a href="connect.html#notifications"><b>${signalCount}</b><span>follow-ups</span></a>
-        <button type="button" data-action="nav" data-view="sol"><b>${metrics.activeMemories || 0}</b><span>memories</span></button>
-      </div>
-    </section>
-
-    <section class="today-main-grid">
-      <section class="panel today-attention-card">
-        <header>
-          <div><span class="eyebrow">01 / TODAY</span><h2>Upcoming tasks</h2></div>
-          <button class="linklike" type="button" data-action="nav" data-view="tasks">View all ${open.length} →</button>
-        </header>
-        <form class="quick-add command-add" data-form="quick-task-today">
-          <span>+</span>
-          <input type="text" id="qa-title" name="title" maxlength="200" placeholder="Add a task for today" autocomplete="off">
-          <button class="btn btn-primary btn-sm" type="submit">Add</button>
-        </form>
-        ${attentionList}
-      </section>
-
-      <section class="panel today-aero-actions">
-        <span class="eyebrow">02 / AERO</span>
-        <h2>Ask Aero</h2>
-        <p>Use your tasks and notes to plan what to do next.</p>
-        <div class="today-prompt-list">
-          <button type="button" data-action="aero-from-source" data-source="today" data-prompt="plan my next focused block">Plan my next block <span>→</span></button>
-          <button type="button" data-action="aero-from-source" data-source="today" data-prompt="catch me up on what changed">Catch me up <span>→</span></button>
-          <button type="button" data-action="aero-from-source" data-source="today" data-prompt="where am i blocked?">Find the blocker <span>→</span></button>
-          <button type="button" data-action="aero-from-source" data-source="connect" data-prompt="who needs a follow-up, and what should i say?">Prepare follow-ups <span>→</span></button>
-        </div>
-      </section>
-    </section>
-
-    ${gmailRailHtml()}
-
-    <section class="today-section-head">
-      <div><span class="eyebrow">03 / WORKSPACE</span><h2>Projects and notes</h2></div>
-      <p>Aero can use the sources you enable in Settings.</p>
-    </section>
-    <section class="today-workspace-grid">
-      <section class="panel today-module">
-        <header><div><span class="eyebrow">TRACKING</span><h2>Active projects</h2></div><button class="linklike" type="button" data-action="nav" data-view="projects">Open →</button></header>
-        <div>${projectList}</div>
-      </section>
-      <section class="panel today-module">
-        <header><div><span class="eyebrow">LIBRARY</span><h2>Recent notes</h2></div><button class="linklike" type="button" data-action="nav" data-view="notes">Open →</button></header>
-        <div>${noteList}</div>
-      </section>
-      <a class="panel today-connect-module" href="connect.html">
-        <div class="today-connect-head"><img src="../assets/lyfe_connect_logo.svg" alt=""><span class="eyebrow">LYFE CONNECT</span></div>
-        <h2>People and follow-ups</h2>
-        <p>${connectActivity.unread ? esc(connectActivity.latest) : "Add someone, record a conversation or schedule a follow-up."}</p>
-        <div class="today-connect-stats"><span><b>${connectActivity.unread}</b> due</span><span><b>${connectActivity.threads}</b> notes</span><span><b>${connectActivity.saved}</b> saved</span></div>
-        <span class="today-connect-open">Open Connect →</span>
-      </a>
-    </section>
-  </div>`;
-}
-
-/* ---------------- view: wander ---------------- */
-
-function viewWander() {
-  const place = PLACES[state.wanderIndex % PLACES.length];
-  const fact = FACTS[state.factIndex % FACTS.length];
-  const [name, country, blurb, wikiTitle] = place;
-  const crystal = resolvedTheme() === "light";
-  return `<div class="wander-page">
-    ${pageHead("Wander",
-      `<button class="btn" data-action="save-wander">keep this</button>
-       <button class="btn btn-primary" data-action="new-wander">somewhere else ↗</button>`,
-      "a five minute window")}
-    <section class="wander-hero tilt" data-wiki="${esc(wikiTitle)}">
-      <div class="wander-loading" aria-hidden="true">
-        <i></i>
-        <span class="wl-tuning">${crystal ? "TUNING SIGNAL.." : "ACQUIRING TRANSMISSION…"}</span>
-        <span class="wl-lost">${crystal ? "NO SIGNAL - IMAGINE IT.." : "SIGNAL LOST - IMAGINE IT"}</span>
-      </div>
-      <img id="wander-photo" alt="${esc(name)}, ${esc(country)}">
-      <div class="wander-scan" aria-hidden="true"></div>
-      <div class="wander-meta"><span>${crystal ? "DISC" : "PLACE"} ${String(state.wanderIndex + 1).padStart(3, "0")} / ${PLACES.length}</span><span>${crystal ? "COLOR COLLECTION • MD 80" : "RANDOM TRANSMISSION"}</span></div>
-      <div class="wander-copy">
-        <span>${esc(country)}</span>
-        <h1>${esc(name)}</h1>
-        <p>${esc(blurb)}</p>
-      </div>
-      <div class="wander-coords">LOOK UP • BREATHE OUT</div>
-    </section>
-    <section class="fact-panel">
-      <span class="eyebrow">STRANGE BUT TRUE / ${String(state.factIndex + 1).padStart(2, "0")}</span>
-      <p>${esc(fact)}</p>
-      <button class="linklike" data-action="new-fact">another fact ↻</button>
-    </section>
-    <div class="wander-footer">100+ places. zero itinerary. just enough world to wake your attention back up. <span class="wander-tip">tip: ← → for another place</span></div>
-  </div>`;
-}
-
-/* the photo arrives behind a clean tuning screen and fades in -
-   no placeholder art, no flash of the previous place */
-async function loadWanderPhoto() {
-  const img = document.getElementById("wander-photo");
-  const hero = document.querySelector(".wander-hero");
-  if (!img || !hero) return;
-  try {
-    const title = hero.dataset.wiki;
-    const res = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title));
-    if (!res.ok) throw new Error("no summary");
-    const data = await res.json();
-    const src = data.originalimage && data.originalimage.source || data.thumbnail && data.thumbnail.source;
-    if (!src) throw new Error("no image");
-    img.onload = () => { if (hero.isConnected) hero.classList.add("img-ready"); };
-    img.onerror = () => { if (hero.isConnected) hero.classList.add("img-fallback"); };
-    if (img.isConnected) img.src = src;
-  } catch (e) {
-    if (hero.isConnected) hero.classList.add("img-fallback");
-  }
-}
-
-function sectionTabs(group, current) {
-  const sets = {
-    tracking: [["tasks", "Tasks"], ["projects", "Projects"], ["goals", "Goals"], ["work", "Work log"]],
-    library: [["notes", "Notes"], ["docs", "Docs"], ["saved", "Saved"]],
-    profile: [["profile", "Profile"], ["education", "Learning"]],
-  };
-  const tabs = sets[group] || [];
-  return `<nav class="section-tabs" aria-label="${esc(group)} sections">${tabs.map(([id, label]) =>
-    `<button type="button" class="section-tab ${current === id ? "active" : ""}" data-action="nav" data-view="${id}" aria-pressed="${current === id}">${esc(label)}</button>`
-  ).join("")}</nav>`;
-}
+function viewToday() { return deskToday(); }
 
 function contactKey() {
   return "lyfe.people.1." + ACTIVE_KEY;
@@ -1396,26 +1044,6 @@ function readConnectState() {
         .map(p => ({id:p.id, text:"Follow up with " + p.name, kind:"Follow-up"})),
     };
   } catch { return null; }
-}
-
-function readConnectSuiteState() {
-  try { return JSON.parse(localStorage.getItem("lyfe.connect.suite.v1")) || {}; }
-  catch { return {}; }
-}
-
-function connectSummary() {
-  const connect = readConnectState() || {};
-  const notifications = Array.isArray(connect.notifications) ? connect.notifications : [];
-  const unread = notifications.filter(item => !item.read).length;
-  const latest = notifications[0] && notifications[0].text
-    ? String(notifications[0].text)
-    : "Add a contact in Connect to track your follow-ups.";
-  return {
-    unread,
-    latest,
-    saved: Array.isArray(connect.saved) ? connect.saved.length : 0,
-    threads: Array.isArray(connect.conversations) ? connect.conversations.length : 0,
-  };
 }
 
 function aeroActiveObject() {
@@ -1449,11 +1077,6 @@ function aeroContextPack(surfaceOverride, query) {
   return pack;
 }
 
-function aeroSourceLabel(id) {
-  const labels = { today: "Today", tracking: "Tracking", library: "Library", connect: "Connect", gmail: "Gmail", profile: "Profile", knowledge: "Knowledge vault" };
-  return labels[id] || String(id || "Lyfe");
-}
-
 function syncProfileToConnect() {
   if (!state.data.settings.connectSync) {
     try {
@@ -1480,386 +1103,185 @@ function syncProfileToConnect() {
     const book = JSON.parse(localStorage.getItem(contactKey())) || {};
     book.profile = connect.profile;
     localStorage.setItem(contactKey(), JSON.stringify(book));
-    connectUiDigest = connectDigest();
   } catch (e) {
     toast("Profile saved in Lyfe, but Connect could not be updated on this device");
   }
 }
 
+/* ---------------- sections inside Tasks and Notes ----------------
+   Tasks, Projects, Goals and Notes always show. The others appear once they
+   hold something, or when switched on in Settings. */
+
+const OPTIONAL_SECTIONS = [["work", "Work log", "worklog", "Hours and what you did each day"], ["education", "Learning", "education", "Courses, books and skills"], ["docs", "Docs", "docs", "Longer writing, kept apart from notes"], ["saved", "Saved", "saved", "Emails you saved from Gmail"]];
+
+function sectionTabs(group, current) {
+  const sets = {
+    tracking: [["tasks", "Tasks"], ["projects", "Projects"], ["goals", "Goals"], ["work", "Work log"], ["education", "Learning"]],
+    library: [["notes", "Notes"], ["docs", "Docs"], ["saved", "Saved"]],
+  };
+  const shown = id => {
+    const extra = OPTIONAL_SECTIONS.find(s => s[0] === id);
+    return !extra || id === current || state.data[extra[2]].length > 0 || state.data.settings.sections[id] === true;
+  };
+  const tabs = (sets[group] || []).filter(t => shown(t[0]));
+  if (tabs.length < 2) return "";
+  return `<nav class="section-tabs" aria-label="${group === "library" ? "Notes" : "Tasks"} sections">${tabs.map(([id, label]) =>
+    `<button type="button" class="section-tab" data-action="nav" data-view="${id}" ${current === id ? `aria-current="page"` : ""}>${esc(label)}</button>`
+  ).join("")}</nav>`;
+}
+
+/* ---------------- view: about you ---------------- */
+
 function viewProfile() {
   const s = state.data.settings;
-  const name = (s.name || "Your name").trim();
-  const initials = name === "Your name" ? "LY" : name.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase();
   const interests = Array.isArray(s.profileInterests) ? s.profileInterests : [];
-  const connect = connectSummary();
-  const stats = [
-    [state.data.projects.filter(p => p.status === "active").length, "active projects"],
-    [state.data.tasks.filter(t => t.status !== "done").length, "pending"],
-    [state.data.education.filter(e => e.status === "in-progress").length, "learning"],
-    [(state.data.game && state.data.game.streak) || 0, "day streak"],
-  ];
-
-  return pageHead("Profile", `<a class="btn" href="connect.html#profile">Open in Connect ↗</a>`, "you, across Lyfe") + `
-    <section class="profile-hero panel">
-      <div class="profile-avatar" aria-hidden="true"><span>${esc(initials)}</span></div>
-      <div class="profile-identity">
-        <span class="eyebrow">LYFE PROFILE</span>
-        <h2>${esc(name)}</h2>
-        <p>${esc(s.headline || "Add a short line about what you are working toward.")}</p>
-        <div class="profile-tags">${interests.length ? interests.map(tag => `<span>${esc(tag)}</span>`).join("") : `<span>add your interests below</span>`}</div>
-      </div>
-      <div class="profile-stats">${stats.map(([value, label]) => `<div><b>${value}</b><span>${esc(label)}</span></div>`).join("")}</div>
-    </section>
-
-    <div class="profile-layout">
-      <form class="panel profile-editor" data-form="profile">
-        <div class="profile-form-head"><span class="eyebrow">YOUR DETAILS</span><h2>Show people what matters.</h2><p>Connect uses only the fields you approve.</p></div>
-        <div class="profile-fields">
-          <label><span>Name</span><input name="name" maxlength="60" value="${esc(s.name)}" autocomplete="name" placeholder="Your name"></label>
-          <label><span>Username</span><input name="username" maxlength="32" value="${esc(s.username)}" placeholder="yourname" autocomplete="username"></label>
-          <label class="profile-field-wide"><span>Headline</span><input name="headline" maxlength="100" value="${esc(s.headline)}" placeholder="What are you building, learning, or helping with?"></label>
-          <label><span>City or time zone</span><input name="city" maxlength="70" value="${esc(s.city)}" placeholder="Bengaluru · UTC+5:30"></label>
-          <label><span>Country</span><input name="country" maxlength="70" value="${esc(s.country)}" autocomplete="country-name" placeholder="India"></label>
-          <label class="profile-field-wide"><span>Website</span><input name="website" maxlength="200" value="${esc(s.website)}" inputmode="url" placeholder="https://example.com"></label>
-          <label class="profile-field-wide"><span>About you</span><textarea name="bio" rows="5" maxlength="500" placeholder="Write like a person. Share what you care about, what you are working on, and where someone could help.">${esc(s.bio)}</textarea></label>
-          <label class="profile-field-wide"><span>Interests, separated by commas</span><input name="interests" maxlength="240" value="${esc(interests.join(", "))}" placeholder="Design, research, open source"></label>
-        </div>
-        <label class="profile-sync"><input type="checkbox" name="connectSync" value="yes" ${s.connectSync ? "checked" : ""}><span><b>Use in Lyfe Connect</b><small>Private Lyfe data stays separate.</small></span></label>
-        <div class="profile-form-actions"><span>Private by default.</span><button class="btn btn-primary" type="submit">Save profile</button></div>
-      </form>
-
-      <aside class="panel profile-connect-card">
-        <img src="../assets/lyfe_connect_logo.svg" alt="">
-        <span class="eyebrow">LYFE CONNECT</span>
-        <h2>One profile. Clear boundaries.</h2>
-        <p>Review the profile details available in Connect.</p>
-        <div class="profile-connect-stats"><span><b>${connect.saved}</b> contacts</span><span><b>${connect.threads}</b> notes</span></div>
-        <a class="btn" href="connect.html#profile">Review in Connect ↗</a>
-      </aside>
-    </div>`;
+  return `<div class="page narrow">${pageHead("About you", "", "All of this is optional. Aero uses it when the Profile source is on, and it shows on your own People page. It is never public.")}
+    <form class="plain-form" data-form="profile">
+      <div class="fld-row">${fld("Name", `<input name="name" maxlength="60" value="${esc(s.name)}" autocomplete="name">`)}${fld("Username", `<input name="username" maxlength="32" value="${esc(s.username)}" autocomplete="username">`)}</div>
+      ${fld("What you are working on", `<input name="headline" maxlength="100" value="${esc(s.headline)}">`)}
+      <div class="fld-row">${fld("City or time zone", `<input name="city" maxlength="70" value="${esc(s.city)}">`)}${fld("Country", `<input name="country" maxlength="70" value="${esc(s.country)}" autocomplete="country-name">`)}</div>
+      ${fld("Website", `<input name="website" maxlength="200" value="${esc(s.website)}" inputmode="url">`)}
+      ${fld("About you", `<textarea name="bio" rows="4" maxlength="500">${esc(s.bio)}</textarea>`)}
+      ${fld("Interests, separated by commas", `<input name="interests" maxlength="240" value="${esc(interests.join(", "))}">`)}
+      <label class="settings-check"><input type="checkbox" name="connectSync" value="yes" ${s.connectSync ? "checked" : ""}><span><b>Show these on my People page</b><small>Only you can see that page.</small></span></label>
+      <div class="desk-actions"><button class="btn btn-primary" type="submit">Save</button></div>
+    </form></div>`;
 }
 
 /* ---------------- view: tasks ---------------- */
 
 function viewTasks() {
-  const t = todayStr();
-  const areaOk = x => state.taskAreaFilter === "all" || x.area === state.taskAreaFilter;
-  const all = state.data.tasks.filter(areaOk);
-  const open = all.filter(x => x.status !== "done");
-  const done = all.filter(x => x.status === "done")
-    .sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
-
+  const today = todayStr(), week = addDaysISO(today, 7), s = state;
+  const areas = [...new Set(s.data.tasks.map(x => x.area).filter(Boolean))].sort();
+  const projects = s.data.projects.filter(p => s.data.tasks.some(x => x.projectId === p.id));
+  const known = s.taskAreaFilter === "all" || areas.includes(s.taskAreaFilter) || projects.some(p => "project:" + p.id === s.taskAreaFilter);
+  if (!known) s.taskAreaFilter = "all";
+  const fits = x => s.taskAreaFilter === "all" || (s.taskAreaFilter.startsWith("project:") ? x.projectId === s.taskAreaFilter.slice(8) : x.area === s.taskAreaFilter);
+  const all = s.data.tasks.filter(fits), open = all.filter(x => x.status !== "done" && !(x.kind === "event" && x.due && x.due < today));
+  const done = all.filter(x => x.status === "done").sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
   const groups = [
-    ["Overdue",  open.filter(x => x.due && x.due < t).sort(taskCmp), "g-overdue"],
-    ["Today",    open.filter(x => x.due === t).sort(taskCmp), ""],
-    ["Upcoming", open.filter(x => x.due && x.due > t).sort(taskCmp), ""],
-    ["Someday",  open.filter(x => !x.due).sort(taskCmp), ""],
-  ];
-
-  const filterBar = `<div class="filter-bar">
-    ${[["open", "Open"], ["done", "Done"], ["all", "All"]].map(([v, l]) =>
-      `<button class="filter-chip ${state.taskStatusFilter === v ? "active" : ""}" data-action="task-status" data-v="${v}" aria-pressed="${state.taskStatusFilter === v}">${l}</button>`
-    ).join("")}
-    <select id="task-area-filter" aria-label="Filter by area">
-      <option value="all" ${state.taskAreaFilter === "all" ? "selected" : ""}>All areas</option>
-      ${AREAS.map(a => `<option ${state.taskAreaFilter === a ? "selected" : ""}>${a}</option>`).join("")}
-    </select>
-  </div>`;
-
-  const quickAdd = `<form class="quick-add" data-form="quick-task">
-    <input type="text" id="qa-title" name="title" maxlength="200" placeholder="Add a task…" autocomplete="off">
-    <input type="date" name="due" title="Due date (optional)">
-    <button class="btn btn-primary btn-sm" type="submit">Add</button>
-  </form>`;
-
-  let body = "";
-  if (state.taskStatusFilter === "done") {
-    body = done.length
-      ? `<ul class="task-list">${done.slice(0, 100).map(x => taskRow(x)).join("")}</ul>`
-      : emptyState("Nothing finished yet. Soon.");
-  } else {
-    const anyOpen = groups.some(g => g[1].length);
-    body = anyOpen
-      ? groups.map(([label, list, cls]) => list.length
-          ? `<div class="group-h ${cls}"><span>${label}</span><span class="g-count">${list.length}</span></div>
-             <ul class="task-list">${list.map(x => taskRow(x, { hideDue: label === "Today" })).join("")}</ul>`
-          : "").join("")
-      : emptyState("All clear. Enjoy it.");
-    if (done.length) {
-      body += `<details class="done-details" id="done-details" ${state.doneOpen ? "open" : ""}>
-        <summary>Done / ${done.length}</summary>
-        <ul class="task-list">${done.slice(0, 50).map(x => taskRow(x)).join("")}</ul>
-      </details>`;
-    }
-  }
-
-  return pageHead("Tasks", `<button class="btn btn-primary" data-action="new-task">New task</button>`)
-    + quickAdd + filterBar + body;
+    ["Overdue", "overdue", open.filter(x => x.due && x.due < today)],
+    ["Today", today, open.filter(x => x.due === today)],
+    ["Next 7 days", "next", open.filter(x => x.due > today && x.due <= week)],
+    ["Later", "later", open.filter(x => x.due > week)],
+    ["No date", "someday", open.filter(x => !x.due)],
+  ].map(([label, key, list]) => [label, key, list.sort(byPlan(key))]).filter(g => g[2].length);
+  const option = (v, l) => `<option value="${esc(v)}" ${s.taskAreaFilter === v ? "selected" : ""}>${esc(l)}</option>`;
+  const showDone = s.taskStatusFilter === "done";
+  const filters = !s.data.tasks.length ? "" : `<div class="filter-bar"><div class="seg" role="group" aria-label="Show">
+      ${[["open", `To do${open.length ? " " + open.length : ""}`], ["done", `Done${done.length ? " " + done.length : ""}`]].map(([v, l]) => `<button type="button" data-action="task-status" data-v="${v}" aria-pressed="${showDone === (v === "done")}">${l}</button>`).join("")}</div>
+      ${areas.length > 1 || projects.length ? `<select id="task-area-filter" aria-label="Filter tasks">${option("all", "Everything")}${projects.length ? `<optgroup label="Project">${projects.map(p => option("project:" + p.id, p.name)).join("")}</optgroup>` : ""}${areas.length > 1 ? `<optgroup label="Area">${areas.map(a => option(a, a)).join("")}</optgroup>` : ""}</select>` : ""}</div>`;
+  const body = showDone
+    ? done.length ? `<ul class="task-list" aria-label="Done">${done.slice(0, 200).map(x => taskRow(x)).join("")}</ul>${done.length > 200 ? `<p class="desk-hint">Showing the latest 200 of ${done.length}. Search finds the rest.</p>` : ""}` : emptyState("Nothing finished yet")
+    : groups.length ? groups.map(([label, key, list]) => `<section class="plan-section"><div class="plan-head"><h2>${label}</h2><span class="g-count">${list.length}</span></div>
+        <ul class="task-list" data-group="${key}" aria-label="${label}">${list.map(x => taskRow(x, { hideDue: label === "Today", grip: list.length > 1 && ["Today", "Overdue", "No date"].includes(label) })).join("")}</ul></section>`).join("")
+    : s.data.tasks.length ? emptyState("Nothing left to do here") : emptyState("No tasks yet", "Type one in the box above. Add a day or a time and Lyfe will sort it for you.");
+  return `<div class="page">${pageHead("Tasks")}${filters}${body}</div>`;
 }
 
 /* ---------------- view: projects ---------------- */
 
+function editDelete(kind, id, name) {
+  return `<span class="row-actions"><button type="button" class="icon-btn" data-action="edit-${kind}" data-id="${esc(id)}" aria-label="Edit ${esc(name)}" title="Edit">${deskIcon("edit")}</button><button type="button" class="icon-btn" data-action="delete-${kind}" data-id="${esc(id)}" aria-label="Delete ${esc(name)}" title="Delete">${deskIcon("close")}</button></span>`;
+}
+
 function viewProjects() {
-  const list = state.data.projects.slice().sort((a, b) => {
-    const s = (PROJ_ORDER[a.status] || 0) - (PROJ_ORDER[b.status] || 0);
-    if (s) return s;
-    return (b.createdAt || 0) - (a.createdAt || 0);
-  });
-
+  const list = state.data.projects.slice().sort((a, b) => (PROJ_ORDER[a.status] || 0) - (PROJ_ORDER[b.status] || 0) || (b.createdAt || 0) - (a.createdAt || 0));
   const cards = list.map(p => {
-    const linked = state.data.tasks.filter(x => x.projectId === p.id);
-    const linkedDone = linked.filter(x => x.status === "done").length;
-    const footL = linked.length ? `${linkedDone}/${linked.length} tasks done` : "";
-    const footR = p.targetDate ? "aim · " + esc(fmtShort(p.targetDate)) : "";
-    return `<div class="card tilt">
-      <div class="card-top">
-        <h3>${esc(p.name)}</h3>
-        <span class="row-actions">
-          <button class="icon-btn" data-action="edit-project" data-id="${esc(p.id)}" title="Edit" aria-label="Edit project: ${esc(p.name)}">✎</button>
-          <button class="icon-btn" data-action="delete-project" data-id="${esc(p.id)}" title="Delete" aria-label="Delete project: ${esc(p.name)}">✕</button>
-        </span>
-      </div>
-      ${p.status !== "active" ? `<span class="st st-${esc(p.status)}">${esc(labelOf(PROJECT_STATUSES, p.status))}</span>` : ""}
-      ${p.description ? `<div class="card-desc">${esc(p.description)}</div>` : ""}
-      ${bar(p.progress || 0, p.status === "completed" ? "fill-green" : "")}
-      ${(footL || footR) ? `<div class="card-foot"><span>${footL}</span><span>${footR}</span></div>` : ""}
-    </div>`;
+    const linked = state.data.tasks.filter(x => x.projectId === p.id), done = linked.filter(x => x.status === "done").length;
+    const left = linked.length - done;
+    return `<article class="card"><div class="card-top"><h2>${esc(p.name)}</h2>${editDelete("project", p.id, p.name)}</div>
+      ${p.status !== "active" ? `<span class="tag">${esc(labelOf(PROJECT_STATUSES, p.status))}</span>` : ""}
+      ${p.description ? `<p class="card-desc">${esc(p.description)}</p>` : ""}
+      ${bar(linked.length && !p.progress ? done / linked.length * 100 : p.progress || 0, p.status === "completed" ? "full" : "")}
+      <div class="card-foot">${linked.length ? `<button type="button" class="quiet-btn" data-action="project-tasks" data-id="${esc(p.id)}">${left ? left + (left === 1 ? " task left" : " tasks left") : "All tasks done"}</button>` : "<span>No tasks yet</span>"}${p.targetDate ? `<span>Target ${esc(fmtShort(p.targetDate))}</span>` : ""}</div>
+    </article>`;
   }).join("");
-
-  return pageHead("Projects", `<button class="btn btn-primary" data-action="new-project">New project</button>`)
-    + (list.length ? `<div class="cards">${cards}</div>` : emptyState("Nothing in the works. Start something."));
+  return `<div class="page">${pageHead("Projects", `<button type="button" class="btn btn-primary" data-action="new-project">New project</button>`)}
+    ${list.length ? `<div class="cards">${cards}</div>` : emptyState("No projects yet", "A project groups tasks that belong together. Pick the project when you edit a task.")}</div>`;
 }
 
 /* ---------------- view: goals ---------------- */
 
 function viewGoals() {
-  const list = state.data.goals.slice().sort((a, b) => {
-    const s = (a.status === "achieved" ? 1 : 0) - (b.status === "achieved" ? 1 : 0);
-    if (s) return s;
-    return (a.horizon || "9999") < (b.horizon || "9999") ? -1 : 1;
-  });
-
+  const list = state.data.goals.slice().sort((a, b) => (a.status === "achieved") - (b.status === "achieved") || (a.horizon || "9999").localeCompare(b.horizon || "9999"));
   const cards = list.map(g => {
-    const ms = g.milestones || [];
-    const doneCt = ms.filter(m => m.done).length;
-    const pct = g.status === "achieved" ? 100 : (ms.length ? (doneCt / ms.length) * 100 : 0);
-    return `<div class="card goal-card tilt">
-      <div class="card-top">
-        <h3>${esc(g.title)}</h3>
-        <span class="row-actions">
-          <button class="icon-btn" data-action="edit-goal" data-id="${esc(g.id)}" title="Edit" aria-label="Edit goal: ${esc(g.title)}">✎</button>
-          <button class="icon-btn" data-action="delete-goal" data-id="${esc(g.id)}" title="Delete" aria-label="Delete goal: ${esc(g.title)}">✕</button>
-        </span>
-      </div>
-      ${g.why ? `<div class="goal-why">“${esc(g.why)}”</div>` : ""}
-      ${(g.status === "achieved" || g.horizon) ? `<div class="card-meta">
-        ${g.status === "achieved" ? `<span class="st st-achieved">Achieved</span>` : ""}
-        ${g.horizon ? `<span class="due">by ${esc(fmtShort(g.horizon))}</span>` : ""}
-      </div>` : ""}
-      ${ms.length ? bar(pct) : ""}
-      ${ms.length ? `<ul class="ms-list">${ms.map(m => `
-        <li class="${m.done ? "done" : ""}">
-          <button class="check check-sm" data-action="toggle-milestone" data-goal="${esc(g.id)}" data-mid="${esc(m.id)}"
-            aria-label="${m.done ? "Mark milestone as open" : "Mark milestone as done"}: ${esc(m.text)}">${m.done ? "✓" : ""}</button>
-          <span>${esc(m.text)}</span>
-        </li>`).join("")}</ul>` : ""}
-    </div>`;
+    const ms = g.milestones || [], doneCt = ms.filter(m => m.done).length, reached = g.status === "achieved";
+    return `<article class="card"><div class="card-top"><h2>${esc(g.title)}</h2>${editDelete("goal", g.id, g.title)}</div>
+      ${g.why ? `<p class="card-desc">${esc(g.why)}</p>` : ""}
+      ${reached || g.horizon ? `<div class="card-foot">${reached ? `<span class="tag">Achieved</span>` : ""}${g.horizon ? `<span>By ${esc(fmtShort(g.horizon))}</span>` : ""}</div>` : ""}
+      ${ms.length ? bar(reached ? 100 : doneCt / ms.length * 100) + `<ul class="ms-list">${ms.map(m => `<li class="${m.done ? "done" : ""}"><button type="button" class="check" data-action="toggle-milestone" data-goal="${esc(g.id)}" data-mid="${esc(m.id)}" aria-pressed="${!!m.done}" aria-label="${m.done ? "Mark as not done" : "Mark as done"}: ${esc(m.text)}"></button><span>${esc(m.text)}</span></li>`).join("")}</ul>` : ""}
+    </article>`;
   }).join("");
-
-  return pageHead("Goals", `<button class="btn btn-primary" data-action="new-goal">New goal</button>`)
-    + (list.length ? `<div class="stack">${cards}</div>` : emptyState("No goals written down yet."));
+  return `<div class="page">${pageHead("Goals", `<button type="button" class="btn btn-primary" data-action="new-goal">New goal</button>`)}
+    ${list.length ? `<div class="cards">${cards}</div>` : emptyState("No goals yet", "Write down something bigger, why it matters, and the steps on the way.")}</div>`;
 }
 
-/* ---------------- view: education ---------------- */
+/* ---------------- view: learning ---------------- */
 
 function viewEducation() {
-  const filterOk = e => state.eduFilter === "all" || e.status === state.eduFilter;
-  const list = state.data.education.filter(filterOk).sort((a, b) => {
-    const s = (EDU_ORDER[a.status] != null ? EDU_ORDER[a.status] : 9) - (EDU_ORDER[b.status] != null ? EDU_ORDER[b.status] : 9);
-    if (s) return s;
-    return String(a.title).localeCompare(String(b.title));
-  });
-
-  const filterBar = `<div class="filter-bar">
-    <button class="filter-chip ${state.eduFilter === "all" ? "active" : ""}" data-action="edu-filter" data-v="all" aria-pressed="${state.eduFilter === "all"}">All</button>
-    ${EDU_STATUSES.map(([v, l]) =>
-      `<button class="filter-chip ${state.eduFilter === v ? "active" : ""}" data-action="edu-filter" data-v="${v}" aria-pressed="${state.eduFilter === v}">${l}</button>`
-    ).join("")}
-  </div>`;
-
-  const rows = list.map(e => `
-    <div class="edu-row">
-      <div>
-        <div class="edu-title">${esc(e.title)}</div>
-        <div class="edu-sub">${esc([e.provider, e.kind].filter(Boolean).join(" · "))}</div>
-      </div>
-      <span class="st st-${e.status === "in-progress" ? "inprogress" : esc(e.status)}">${esc(labelOf(EDU_STATUSES, e.status))}</span>
-      <div>
-        ${bar(e.status === "completed" ? 100 : (e.progress || 0), e.status === "completed" ? "fill-green" : "")}
-        ${(e.startDate || e.targetDate) ? `<div class="edu-dates">${[e.startDate ? "since " + fmtShort(e.startDate) : "", e.targetDate ? "aim " + fmtShort(e.targetDate) : ""].filter(Boolean).join(" · ")}</div>` : ""}
-      </div>
-      <span class="row-actions">
-        <button class="icon-btn" data-action="edit-edu" data-id="${esc(e.id)}" title="Edit" aria-label="Edit learning entry: ${esc(e.title)}">✎</button>
-        <button class="icon-btn" data-action="delete-edu" data-id="${esc(e.id)}" title="Delete" aria-label="Delete learning entry: ${esc(e.title)}">✕</button>
-      </span>
-    </div>`).join("");
-
-  return pageHead("Learning", `<button class="btn btn-primary" data-action="new-edu">New entry</button>`, "courses, books, skills, and formal study")
-    + filterBar
-    + (list.length ? `<section class="panel">${rows}</section>` : emptyState("Nothing under study right now."));
-}
-
-/* 30-day heatmap: brighter = more tasks finished that day; dot = you opened the app */
-function heat30() {
-  const doneBy = {};
-  state.data.tasks.forEach(t => {
-    if (t.status === "done" && t.completedAt) {
-      const k = isoOf(new Date(t.completedAt));
-      doneBy[k] = (doneBy[k] || 0) + 1;
-    }
-  });
-  const logins = new Set((state.data.game && state.data.game.logins) || []);
-  let cells = "";
-  for (let i = 29; i >= 0; i--) {
-    const day = addDaysISO(todayStr(), -i);
-    const n = doneBy[day] || 0;
-    const lv = n >= 5 ? 4 : n >= 3 ? 3 : n === 2 ? 2 : n === 1 ? 1 : 0;
-    cells += `<i class="hm lv${lv}${logins.has(day) ? " opened" : ""}${day === todayStr() ? " today" : ""}"
-      title="${esc(fmtShort(day))} · ${n} done${logins.has(day) ? " · opened" : ""}"></i>`;
-  }
-  return `<div class="heatmap" role="img" aria-label="Tasks finished per day, last 30 days">${cells}</div>`;
+  const list = state.data.education.filter(e => state.eduFilter === "all" || e.status === state.eduFilter)
+    .sort((a, b) => (EDU_ORDER[a.status] ?? 9) - (EDU_ORDER[b.status] ?? 9) || String(a.title).localeCompare(String(b.title)));
+  const filterBar = !state.data.education.length ? "" : `<div class="filter-bar"><div class="seg" role="group" aria-label="Show">${[["all", "All"], ...EDU_STATUSES].map(([v, l]) =>
+    `<button type="button" data-action="edu-filter" data-v="${v}" aria-pressed="${state.eduFilter === v}">${l}</button>`).join("")}</div></div>`;
+  const cards = list.map(e => `<article class="card"><div class="card-top"><h2>${esc(e.title)}</h2>${editDelete("edu", e.id, e.title)}</div>
+      <p class="card-desc">${esc([e.provider, e.kind].filter(Boolean).join(", "))}</p>
+      ${bar(e.status === "completed" ? 100 : e.progress || 0, e.status === "completed" ? "full" : "")}
+      <div class="card-foot"><span>${esc(labelOf(EDU_STATUSES, e.status))}</span><span>${esc([e.startDate ? "Started " + fmtShort(e.startDate) : "", e.targetDate ? "Target " + fmtShort(e.targetDate) : ""].filter(Boolean).join(", "))}</span></div></article>`).join("");
+  return `<div class="page">${pageHead("Learning", `<button type="button" class="btn btn-primary" data-action="new-edu">New entry</button>`)}${filterBar}
+    ${list.length ? `<div class="cards">${cards}</div>` : state.data.education.length ? emptyState("Nothing here") : emptyState("Nothing yet", "Keep track of a course, a book or a skill.")}</div>`;
 }
 
 /* ---------------- view: work log ---------------- */
 
-function weekChart() {
-  const [mon] = weekRange();
-  const days = [];
-  for (let i = 0; i < 7; i++) days.push(addDaysISO(mon, i));
-  const per = days.map(dt => state.data.worklog
-    .filter(e => e.date === dt)
-    .reduce((s, e) => s + (typeof e.hours === "number" ? e.hours : 0), 0));
-  const max = Math.max(1, ...per);
-  const L = ["M", "T", "W", "T", "F", "S", "S"];
-  const today = todayStr();
-  return `<div class="wk-chart" title="hours per day, this week">${days.map((dt, i) => `
-    <div class="wk-col ${dt === today ? "now" : ""}">
-      <i class="${per[i] ? "" : "zero"}" style="height:${Math.max(3, Math.round(per[i] / max * 26))}px"></i>
-      <span>${L[i]}</span>
-    </div>`).join("")}</div>`;
-}
-
 function viewWork() {
-  const entries = state.data.worklog.slice();
   const byDate = {};
-  for (const e of entries) {
-    if (!byDate[e.date]) byDate[e.date] = [];
-    byDate[e.date].push(e);
-  }
-  const dates = Object.keys(byDate).sort().reverse();
-
-  const wk = weekLog();
-  const wkHours = weekHours();
-  const weekLine = `This week - ${wk.length} ${wk.length === 1 ? "entry" : "entries"}${wkHours ? " · " + fmtHours(wkHours) + "h" : ""}`;
-
-  const form = `<section class="panel log-form tilt">
-    <div class="panel-head"><h2>What moved forward?</h2>
-      <div class="wk-side">${weekChart()}<span class="week-line">${esc(weekLine)}</span></div></div>
-    <div class="panel-body">
-      <form data-form="log">
-        <textarea name="text" placeholder="What changed?" required></textarea>
-        <div class="log-form-row">
-          <input type="date" name="date" value="${todayStr()}" required title="Date">
-          <input type="number" name="hours" min="0" max="24" step="0.5" placeholder="hours" title="Hours (optional)">
-          <button class="btn btn-primary btn-sm" type="submit">Log it</button>
-        </div>
-      </form>
-    </div>
-  </section>`;
-
-  const days = dates.map(date => {
-    const list = byDate[date];
-    const dh = list.reduce((s, e) => s + (typeof e.hours === "number" ? e.hours : 0), 0);
-    return `<div class="log-day">
-      <div class="log-day-h"><span>${esc(fmtLongISO(date))}</span><span class="g-count">${dh ? fmtHours(dh) + "h" : ""}</span></div>
-      ${list.map(e => `
-        <div class="log-entry">
-          <div class="log-text">${esc(e.text)}</div>
-          ${typeof e.hours === "number" ? `<span class="hours-chip">${fmtHours(e.hours)}h</span>` : ""}
-          <span class="row-actions">
-            <button class="icon-btn" data-action="delete-log" data-id="${esc(e.id)}" title="Delete" aria-label="Delete work log entry">✕</button>
-          </span>
-        </div>`).join("")}
-    </div>`;
+  for (const e of state.data.worklog) (byDate[e.date] = byDate[e.date] || []).push(e);
+  const dates = Object.keys(byDate).sort().reverse(), wk = weekLog(), hours = weekHours();
+  const days = dates.slice(0, 120).map(date => {
+    const total = byDate[date].reduce((s, e) => s + (typeof e.hours === "number" ? e.hours : 0), 0);
+    return `<section class="plan-section"><div class="plan-head"><h2>${esc(fmtLongISO(date))}</h2>${total ? `<span class="g-count">${fmtHours(total)} h</span>` : ""}</div><ul class="task-list">${byDate[date].map(e => `<li class="task log-entry"><span class="task-main"><span class="task-title">${esc(e.text)}</span>${typeof e.hours === "number" ? `<span class="task-meta"><b>${fmtHours(e.hours)} h</b></span>` : ""}</span>
+      <span class="row-actions"><button type="button" class="icon-btn" data-action="delete-log" data-id="${esc(e.id)}" aria-label="Delete ${esc(e.text.slice(0, 60))}" title="Delete">${deskIcon("close")}</button></span></li>`).join("")}</ul></section>`;
   }).join("");
-
-  return pageHead("Work Log")
-    + form
-    + (dates.length ? days : emptyState("No work logged yet. Tell Aero what you did."));
+  return `<div class="page">${pageHead("Work log", "", wk.length ? `This week: ${wk.length} ${wk.length === 1 ? "entry" : "entries"}${hours ? ", " + fmtHours(hours) + " hours" : ""}` : "")}
+    <form data-form="log" class="plain-form log-form">
+      ${fld("What did you do?", `<textarea name="text" rows="2" required maxlength="4000"></textarea>`)}
+      <div class="fld-row">${fld("Date", `<input type="date" name="date" value="${todayStr()}" required>`)}${fld("Hours (optional)", `<input type="number" name="hours" min="0" max="24" step="0.25">`)}<button class="btn btn-primary" type="submit">Add</button></div>
+    </form>${days || emptyState("No entries yet")}</div>`;
 }
 
 /* ---------------- views: notes & docs (pads) ---------------- */
 
 function sortedPad(kind) {
-  const cfg = PADS[kind];
-  const q = state[cfg.query].trim().toLowerCase();
+  const cfg = PADS[kind], q = state[cfg.query].trim().toLowerCase();
   return state.data[cfg.key]
     .filter(n => !q || (n.title || "").toLowerCase().includes(q) || (n.body || "").toLowerCase().includes(q))
-    .sort((a, b) => {
-      if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
-      return (b.updatedAt || 0) - (a.updatedAt || 0);
-    });
+    .sort((a, b) => !!a.pinned !== !!b.pinned ? (a.pinned ? -1 : 1) : (b.updatedAt || 0) - (a.updatedAt || 0));
 }
 
 function padListHtml(kind) {
-  const cfg = PADS[kind];
-  const items = sortedPad(kind);
-  if (!items.length) {
-    return `<div class="empty" style="padding:26px 14px;">${icon(cfg.key, "empty-ic")}<em>${state[cfg.query] ? "Nothing found." : cfg.emptyList}</em></div>`;
-  }
-  return items.map(n => `
-    <li class="pad-row ${n.id === state[cfg.sel] ? "active" : ""}" role="button" tabindex="0" aria-pressed="${n.id === state[cfg.sel]}" aria-label="Open ${cfg.noun}: ${esc((n.title || "").trim() || "Untitled")}" data-action="select-pad" data-kind="${kind}" data-id="${esc(n.id)}" data-pad-row="${esc(n.id)}">
-      <div class="pad-row-line">
-        <span class="pad-row-title">${esc((n.title || "").trim() || "Untitled")}</span>
-        ${n.pinned ? `<span class="pin-mark">${icon("pin")}</span>` : ""}
-      </div>
-      <div class="pad-row-snip">${esc(snippet(n.body))}</div>
-      <div class="pad-row-date">${esc(timeAgo(n.updatedAt))}${(n.images || []).length ? `<span class="pad-cam">${icon("photo")}${n.images.length}</span>` : ""}</div>
-    </li>`).join("");
+  const cfg = PADS[kind], items = sortedPad(kind);
+  if (!items.length) return `<li class="desk-hint">${state[cfg.query] ? "Nothing found." : cfg.emptyList}</li>`;
+  return items.slice(0, 400).map(n => `<li><button type="button" class="pad-row" ${n.id === state[cfg.sel] ? `aria-current="true"` : ""} data-action="select-pad" data-kind="${kind}" data-id="${esc(n.id)}" data-pad-row="${esc(n.id)}">
+      <strong class="pad-row-title">${esc((n.title || "").trim() || "Untitled")}</strong><span class="pad-row-snip">${esc(snippet(n.body))}</span>
+      <small>${n.pinned ? "Pinned, " : ""}${esc(timeAgo(n.updatedAt))}${(n.images || []).length ? ", " + n.images.length + (n.images.length === 1 ? " photo" : " photos") : ""}</small></button></li>`).join("");
 }
 
 function viewPad(kind) {
-  const cfg = PADS[kind];
-  const n = state.data[cfg.key].find(x => x.id === state[cfg.sel]) || null;
-
-  const words = n ? String(n.body || "").trim().split(/\s+/).filter(Boolean).length : 0;
-  const editor = n
-    ? `<input type="text" id="pad-title" data-kind="${kind}" value="${esc(n.title)}" placeholder="Untitled" maxlength="200" autocomplete="off">
-       <div class="pad-editor-meta">
-         <span>edited ${esc(timeAgo(n.updatedAt))}</span>
-         ${kind === "docs" ? `<span>·</span><span id="pad-words">${words} words</span>` : ""}
-         <span>·</span><button class="linklike" data-action="toggle-pin" data-kind="${kind}" data-id="${esc(n.id)}">${n.pinned ? "Unpin" : "Pin"}</button>
-         <span>·</span><button class="linklike danger" data-action="delete-pad" data-kind="${kind}" data-id="${esc(n.id)}">Delete</button>
-       </div>
-       <div class="pad-thumbs">
-         ${(n.images || []).map(im => `<button class="pad-thumb" data-action="open-img" data-kind="${kind}" data-id="${esc(n.id)}" data-img="${esc(im.id)}"><img src="${im.data}" alt=""></button>`).join("")}
-         <button class="pad-thumb add" data-action="pad-add-img" data-kind="${kind}" title="Add photos" aria-label="Add photos">${icon("photo")}</button>
-       </div>
+  const cfg = PADS[kind], items = state.data[cfg.key], n = items.find(x => x.id === state[cfg.sel]) || null;
+  const newBtn = `<button type="button" class="btn btn-primary" data-action="new-pad" data-kind="${kind}">New ${cfg.noun}</button>`;
+  if (!items.length) return `<div class="page">${pageHead(kind === "notes" ? "Notes" : "Docs", newBtn)}${emptyState(cfg.emptyList, kind === "notes" ? "Start one here, or type “note:” and your words in the box above." : "")}</div>`;
+  const editor = n ? `<button type="button" class="quiet-btn pad-back" data-action="close-pad" data-kind="${kind}">‹ All ${cfg.key}</button>
+       <input type="text" id="pad-title" data-kind="${kind}" value="${esc(n.title)}" placeholder="Title" aria-label="Title" maxlength="200" autocomplete="off">
+       <textarea id="pad-body" data-kind="${kind}" aria-label="Text" placeholder="Write here. It saves as you type.">${esc(n.body)}</textarea>
+       ${(n.images || []).length ? `<div class="pad-thumbs">${n.images.map((im, i) => `<button type="button" class="pad-thumb" data-action="open-img" data-kind="${kind}" data-id="${esc(n.id)}" data-img="${esc(im.id)}" aria-label="Open photo ${i + 1}"><img src="${im.data}" alt=""></button>`).join("")}</div>` : ""}
        <input type="file" id="pad-img-input" data-kind="${kind}" accept="image/*" multiple hidden>
-       <textarea id="pad-body" data-kind="${kind}" placeholder="${esc(cfg.bodyPh)}">${esc(n.body)}</textarea>`
-    : `<div class="empty" style="margin:auto;">${icon(cfg.key, "empty-ic")}<em>${esc(cfg.emptyEditor)}</em></div>`;
-
-  return pageHead(kind === "notes" ? "Notes" : "Docs")
-    + `<div class="pad-wrap">
-        <aside class="pad-list-col">
-          <div class="pad-tools">
-            <input type="text" id="pad-search" data-kind="${kind}" placeholder="${esc(cfg.searchPh)}" value="${esc(state[cfg.query])}" autocomplete="off">
-            <button class="btn btn-primary btn-sm" data-action="new-pad" data-kind="${kind}">New</button>
-          </div>
-          <ul class="pad-list" id="pad-list">${padListHtml(kind)}</ul>
-        </aside>
-        <section class="pad-editor">${editor}</section>
-      </div>`;
+       <div class="pad-foot"><span id="pad-state">Edited ${esc(timeAgo(n.updatedAt))}</span><button type="button" class="quiet-btn" data-action="pad-add-img" data-kind="${kind}">Add photo</button><button type="button" class="quiet-btn" data-action="toggle-pin" data-kind="${kind}" data-id="${esc(n.id)}" aria-pressed="${!!n.pinned}">${n.pinned ? "Unpin" : "Pin"}</button><button type="button" class="quiet-btn" data-action="delete-pad" data-kind="${kind}" data-id="${esc(n.id)}">Delete</button></div>`
+    : `<p class="desk-hint">Choose a ${cfg.noun} to read or edit it.</p>`;
+  return `<div class="page">${pageHead(kind === "notes" ? "Notes" : "Docs", newBtn)}<div class="pad-wrap${n ? " open" : ""}"><div class="pad-list-col">
+      <input type="search" id="pad-search" data-kind="${kind}" placeholder="${esc(cfg.searchPh)}" aria-label="${esc(cfg.searchPh)}" value="${esc(state[cfg.query])}" autocomplete="off">
+      <ul class="pad-list" id="pad-list">${padListHtml(kind)}</ul></div>
+      <section class="pad-editor" aria-label="${cfg.noun === "note" ? "Note" : "Doc"}">${editor}</section></div></div>`;
 }
 
 function refreshPadList(kind) {
@@ -1868,19 +1290,16 @@ function refreshPadList(kind) {
 }
 
 let padSaveTimer = null;
-let padDirty = false;     // keystrokes land in state instantly but the save is
-let padDirtyKind = null;  // debounced - this marks the not-yet-persisted window
+let padDirty = false;     // typed but not yet written to storage
+function currentPad(kind) { const cfg = PADS[kind || (state.view === "docs" ? "docs" : "notes")]; return state.data[cfg.key].find(x => x.id === state[cfg.sel]) || null; }
 function onPadInput(kind) {
-  const cfg = PADS[kind];
-  const n = state.data[cfg.key].find(x => x.id === state[cfg.sel]);
+  const n = currentPad(kind);
   if (!n) return;
-  const t = document.getElementById("pad-title");
-  const b = document.getElementById("pad-body");
+  const t = document.getElementById("pad-title"), b = document.getElementById("pad-body");
   if (t) n.title = t.value;
   if (b) n.body = b.value;
   n.updatedAt = Date.now();
   padDirty = true;
-  padDirtyKind = kind;
   clearTimeout(padSaveTimer);
   padSaveTimer = setTimeout(save, 350);
   const row = document.querySelector(`[data-pad-row="${CSS.escape(n.id)}"]`);
@@ -1888,9 +1307,8 @@ function onPadInput(kind) {
     row.querySelector(".pad-row-title").textContent = (n.title || "").trim() || "Untitled";
     row.querySelector(".pad-row-snip").textContent = snippet(n.body);
   }
-  const w = document.getElementById("pad-words");
-  if (w) w.textContent = String(n.body || "").trim().split(/\s+/).filter(Boolean).length + " words";
 }
+function flushPad() { if (padDirty) { clearTimeout(padSaveTimer); save(); } }
 
 /* ---------------- photos (notes & docs) ---------------- */
 
@@ -1915,31 +1333,29 @@ function shrinkImage(file, maxDim = 1000, quality = 0.82) {
 
 async function addPhotosToPad(kind, fileList) {
   const cfg = PADS[kind];
-  const item = state.data[cfg.key].find(x => x.id === state[cfg.sel]);
-  if (!item) return;
+  const padId = state[cfg.sel], find = () => state.data[cfg.key].find(x => x.id === padId);
+  if (!find()) return;
+  flushPad();
   const files = Array.from(fileList || []).filter(f => /^image\//.test(f.type)).slice(0, 6);
   if (!files.length) return;
   let added = 0;
   for (const f of files) {
-    try {
-      const im = await shrinkImage(f);
-      if (!item.images) item.images = [];
-      item.images.push({ id: uid(), data: im.data, w: im.w, h: im.h });
-      if (!save()) {
-        item.images.pop();
-        save();
-        toast("Not enough room for that photo - export a backup and clear space");
-        break;
-      }
-      added++;
-    } catch (e) { /* unreadable file - skip */ }
-  }
-  if (added) {
+    let im = null;
+    try { im = await shrinkImage(f); } catch (e) { toast("That file could not be read as a photo"); continue; }
+    const item = find();
+    if (!item) return;
+    const photo = { id: uid(), data: im.data, w: im.w, h: im.h };
+    item.images = (item.images || []).concat(photo);
     item.updatedAt = Date.now();
-    save();
-    render();
-    toast(added === 1 ? "Photo added" : added + " photos added");
+    if (!save()) {
+      item.images = item.images.filter(x => x !== photo);
+      save();
+      toast("There is no room for that photo. Download a backup, then delete some older photos.");
+      break;
+    }
+    added++;
   }
+  if (added) { render(); toast(added === 1 ? "Photo added" : added + " photos added"); }
 }
 
 function openLightbox(kind, itemId, imgId) {
@@ -1947,91 +1363,31 @@ function openLightbox(kind, itemId, imgId) {
   const im = item && (item.images || []).find(i => i.id === imgId);
   if (!im) return;
   const root = document.getElementById("modal-root");
-  modalReturnFocus = document.activeElement;
+  rememberFocus(root);
   root.innerHTML =
     `<div class="overlay lightbox" data-action="overlay-close">
       <figure class="lightbox-body" role="dialog" aria-modal="true" aria-label="Attached photo">
         <img src="${im.data}" alt="attached photo">
         <figcaption>
           <button class="btn btn-sm" data-action="modal-close">Close</button>
-          <button class="btn btn-sm btn-danger" data-action="delete-img" data-kind="${kind}" data-id="${esc(itemId)}" data-img="${esc(imgId)}">Delete</button>
+          <button class="btn btn-sm" data-action="delete-img" data-kind="${kind}" data-id="${esc(itemId)}" data-img="${esc(imgId)}">Delete</button>
         </figcaption>
       </figure>
     </div>`;
   activateDialog(root);
 }
 
-/* ---------------- view: Aero (legacy route id remains sol for old links) ---------------- */
+/* ---------------- view: Aero ----------------
+   The conversation itself lives in /aero/ and replaces the next two functions
+   when it loads (see loadAero in desk.js). The view id is "sol" so that old
+   links and saved data keep working. */
 
-function bubbleHtml(m) {
-  const proposal = m.proposal && Array.isArray(m.proposal.actions) ? m.proposal : null;
-  const proposalHtml = proposal ? `<div class="aero-proposal ${esc(proposal.status || "pending")}">
-    <div><span class="aero-proposal-kicker">ACTION PREVIEW</span><b>${esc(AeroCore.actionSummary(proposal.actions))}</b></div>
-    <ul>${proposal.actions.slice(0, 5).map(action => `<li>${esc(aeroActionDetail(action))}</li>`).join("")}</ul>
-    ${proposal.status === "pending" ? `<div class="aero-proposal-actions"><button class="btn btn-primary btn-sm" type="button" data-action="aero-apply" data-id="${esc(m.id)}">Apply</button><button class="btn btn-sm" type="button" data-action="aero-cancel" data-id="${esc(m.id)}">Not now</button></div>` : `<span class="aero-proposal-state">${proposal.status === "applied" ? "Applied to Lyfe" : "No changes made"}</span>`}
-  </div>` : "";
-  const feedback = m.role === "sol" && m.episodeId ? (m.feedback
-    ? `<div class="aero-feedback is-rated"><span>${m.feedback === "helpful" ? "Marked helpful" : "Marked as a miss"}</span></div>`
-    : `<div class="aero-feedback" aria-label="Rate Aero's first response"><span>Did Aero get it?</span><button type="button" data-action="aero-feedback" data-id="${esc(m.episodeId)}" data-outcome="helpful">Yes</button><button type="button" data-action="aero-feedback" data-id="${esc(m.episodeId)}" data-outcome="missed">Not quite</button></div>`) : "";
-  const routeReceipt = m.role === "sol" && m.route && m.route.engine
-    ? `<div class="aero-route-receipt"><span>${esc(m.route.engine)}</span><b>${esc(m.route.reason || "local route")}</b>${m.route.steps > 1 ? `<small>${m.route.steps} steps</small>` : ""}</div>` : "";
-  return `<div class="msg ${m.role === "user" ? "user" : "sol"}">
-    ${m.role === "sol" ? SOL_AVATAR : ""}
-    <div class="bubble">${esc(m.text)}${routeReceipt}${proposalHtml}${feedback}</div>
-    <span class="msg-time">${esc(clock(m.ts))}</span>
-  </div>`;
+function bubbleHtml(m) { return `<div class="msg ${m.role === "user" ? "user" : "sol"}"><div class="bubble">${esc(m.text)}</div></div>`; }
+function handleUserMessage(text) {
+  loadAero().then(() => handleUserMessage(text), () => toast("Aero could not load. Check your connection and try again."));
 }
 
-const SOL_CHIPS = [
-  ["what actually matters?", true],
-  ["what changed?", true],
-  ["same as last time", true],
-  ["follow up with ", false],
-  ["remember that ", false],
-];
-
-function viewSol() {
-  const s = state.data.settings;
-  const provider = ["auto", "ollama", "groq", "offline"].includes(s.provider) ? s.provider : "auto";
-  const statusHtml =
-    provider === "auto" ? `<span class="on">◇</span> local first${s.aeroCloudEnabled ? " + Groq" : ""}`
-    : provider === "ollama" ? `<span class="on">◇</span> local ${esc(s.ollamaModel || "qwen3:8b")}`
-    : provider === "groq" ? `<span class="on">◇</span> Groq for cloud-safe prompts`
-    : `○ built-in tools`;
-  const log = state.data.chat.map(bubbleHtml).join("");
-  const context = aeroContextPack();
-  const metrics = AeroCore.metrics(state.data.aero);
-  const sourceCards = context.sources.map(source => `<article class="aero-source-card"><span>${esc(source.label)}</span><p>${esc(source.detail)}</p></article>`).join("");
-  const allMemories = AeroCore.normalize(state.data.aero).memories.slice().sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
-  const memories = allMemories.length ? allMemories.map(memory => `<li class="is-${esc(memory.status)}"><span>${esc(memory.type)} · ${esc(memory.status)}</span><p>${esc(memory.claim)}</p><small>${memory.sourceMode === "explicit" ? "Taught by you" : Math.round(memory.confidence * 100) + "% confidence · " + (memory.successCount || 0) + " successful signal" + ((memory.successCount || 0) === 1 ? "" : "s")}</small><button type="button" data-action="aero-forget" data-id="${esc(memory.id)}" aria-label="Forget this memory">Forget</button></li>`).join("") : `<li class="aero-memory-empty"><p>No saved memories.</p></li>`;
-  const firstPass = metrics.firstPassRate == null ? "&mdash;" : Math.round(metrics.firstPassRate * 100) + "%";
-  const compression = metrics.compressionSamples ? (metrics.compression > 0 ? "+" : "") + Math.round(metrics.compression * 100) + "%" : "&mdash;";
-  const memoryCount = metrics.activeMemories + " kept" + (metrics.candidateMemories ? " · " + metrics.candidateMemories + " candidate" + (metrics.candidateMemories === 1 ? "" : "s") : "");
-  const proofLabel = metrics.proofReady ? "working" : "learning your baseline";
-  return `<header class="aero-head">
-      <div class="aero-title-lockup"><img src="../assets/lyfe-aero.svg" alt=""><div><span class="eyebrow">PERSONAL AI</span><h1>Aero</h1><p>Your assistant in Lyfe</p></div></div>
-      <div class="aero-head-actions"><span class="sol-status">${statusHtml}</span><button class="linklike" data-action="settings">Controls</button><button class="linklike" data-action="sol-clear">Clear chat</button></div>
-    </header>
-    <div class="aero-workspace">
-      <section class="aero-conversation panel">
-        <div class="aero-conversation-context"><span>Working from</span><b>${esc(aeroSourceLabel(context.surface))}</b><button class="linklike" type="button" data-action="aero-context">Available context</button></div>
-        <div id="chat-log">${log || `<div class="aero-empty"><img src="../assets/lyfe-aero.svg" alt=""><h2>Ask Aero</h2><p>Find a note, plan your day or add a task.</p></div>`}</div>
-        <div class="sol-chips">${SOL_CHIPS.map(([c, send]) =>
-          `<button class="chip" data-action="sol-chip" data-send="${send ? 1 : 0}" data-t="${esc(c)}">${esc(c.trim())}</button>`).join("")}
-        </div>
-        <form class="composer" data-form="sol">
-          <input type="text" id="sol-input" maxlength="2000" placeholder="Message Aero" autocomplete="off" aria-label="Message Aero">
-          <button class="btn btn-primary" type="submit">Send</button>
-        </form>
-        <p class="aero-composer-note">Workspace changes stay in preview until you approve them.</p>
-      </section>
-      <aside class="aero-rail">
-        <section class="aero-rail-card"><header><span class="eyebrow">AVAILABLE CONTEXT</span><b>${context.sources.length} available</b></header><div class="aero-source-grid">${sourceCards || `<p>No sources are enabled.</p>`}</div><button class="linklike" type="button" data-action="settings">Choose sources →</button></section>
-        <section class="aero-rail-card"><header><span class="eyebrow">WHAT AERO KNOWS</span><b>${memoryCount}</b></header><ul class="aero-memory-list">${memories}</ul><button class="linklike" type="button" data-action="aero-teach">Teach Aero →</button></section>
-        ${metrics.scored ? `<section class="aero-rail-card aero-proof"><header><span class="eyebrow">FEEDBACK</span><b>${proofLabel}</b></header><div class="aero-proof-grid"><div><strong>${metrics.scored}</strong><span>rated results</span></div><div><strong>${firstPass}</strong><span>right first time</span></div><div><strong>${metrics.averageWords ? metrics.averageWords.toFixed(1) : "&mdash;"}</strong><span>words needed</span></div><div><strong>${compression}</strong><span>less explaining</span></div></div><p>${metrics.compressionSamples} successful repeat${metrics.compressionSamples === 1 ? "" : "s"} compared so far.</p></section>` : ''}
-      </aside>
-    </div>`;
-}
+function viewSol() { return deskChat(); }
 
 function scrollChat() {
   const log = document.getElementById("chat-log");
@@ -2046,6 +1402,7 @@ function pushChat(role, text, meta) {
   if (state.view === "sol") {
     const log = document.getElementById("chat-log");
     if (log) {
+      log.closest(".desk-chat")?.classList.add("has-chat");
       const emptyEl = log.querySelector(".empty");
       if (emptyEl) emptyEl.remove();
       log.insertAdjacentHTML("beforeend", bubbleHtml(m));
@@ -2058,761 +1415,10 @@ function pushChat(role, text, meta) {
   return m;
 }
 
-function showTyping() {
-  if (state.view !== "sol") return;
-  const log = document.getElementById("chat-log");
-  if (!log || document.getElementById("sol-typing")) return;
-  log.insertAdjacentHTML("beforeend",
-    `<div class="typing" id="sol-typing">${SOL_AVATAR}<span class="dots"><i></i><i></i><i></i></span></div>`);
-  scrollChat();
-}
-function hideTyping() {
-  const el = document.getElementById("sol-typing");
-  if (el) el.remove();
-}
-
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-async function solSay(bubbles, meta) {
-  for (let index = 0; index < bubbles.length; index++) {
-    const raw = bubbles[index];
-    // sol never uses em dashes, whatever brain produced the text
-    const text = String(raw).replace(/\s*[\u2014\u2013]\s*/g, ", ");
-    showTyping();
-    await sleep(Math.min(420 + text.length * 14, 1500));
-    hideTyping();
-    const bubbleMeta = Object.assign({}, meta || {});
-    if (index !== bubbles.length - 1) {
-      delete bubbleMeta.proposal;
-      delete bubbleMeta.episodeId;
-    }
-    pushChat("sol", text, bubbleMeta);
-  }
-}
-
-function aeroActionDetail(action) {
-  const clean = window.AeroCore ? AeroCore.validateAction(action) : action;
-  if (!clean) return "Unsupported change";
-  const subject = clean.title || clean.name || clean.claim || clean.query || clean.text || clean.body || "item";
-  const labels = {
-    add_task: "Create task", complete_task: "Complete task", add_note: "Save note", add_doc: "Create doc",
-    log_work: "Log work", add_goal: "Create goal", add_education: "Add learning", add_project: "Create project",
-    memory_upsert: "Remember", memory_forget: "Forget",
-  };
-  return (labels[clean.type] || "Change") + ": " + String(subject).slice(0, 180);
-}
-
-/* ----- Aero: applying approved actions to the Lyfe ledger ----- */
-
-function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? s : null; }
-
-function applyActions(actions) {
-  const d = state.data;
-  let n = 0;
-  for (const candidate of (actions || [])) {
-    const a = window.AeroCore ? AeroCore.validateAction(candidate) : candidate;
-    if (!a || typeof a !== "object") continue;
-    try {
-      switch (a.type) {
-        case "add_task": {
-          const title = String(a.title || "").trim().slice(0, 200);
-          if (!title) break;
-          d.tasks.push({
-            id: uid(), title,
-            area: AREAS.includes(a.area) ? a.area : "Personal",
-            priority: PRIORITIES.includes(a.priority) ? a.priority : "Medium",
-            due: validDate(a.due), projectId: null, notes: "",
-            status: "open", createdAt: Date.now(), completedAt: null,
-          });
-          n++; break;
-        }
-        case "complete_task": {
-          const q = String(a.title || "").trim().toLowerCase();
-          const matches = d.tasks.filter(x => x.status !== "done" &&
-            (x.title.toLowerCase().includes(q) || q.includes(x.title.toLowerCase())));
-          if (matches.length === 1) { matches[0].status = "done"; matches[0].completedAt = Date.now(); n++; }
-          break;
-        }
-        case "add_note": case "add_doc": {
-          const body = String(a.body || "").trim();
-          const title = String(a.title || "").trim().slice(0, 120) || body.slice(0, 48) || "Untitled";
-          if (!body && !a.title) break;
-          const now = Date.now();
-          d[a.type === "add_doc" ? "docs" : "notes"].unshift({
-            id: uid(), title, body, pinned: false, createdAt: now, updatedAt: now,
-          });
-          n++; break;
-        }
-        case "log_work": {
-          const text = String(a.text || "").trim();
-          if (!text) break;
-          const hours = typeof a.hours === "number" ? Math.max(0, Math.min(24, a.hours)) : null;
-          d.worklog.push({ id: uid(), date: validDate(a.date) || todayStr(), text, hours, createdAt: Date.now() });
-          n++; break;
-        }
-        case "add_goal": {
-          const title = String(a.title || "").trim().slice(0, 200);
-          if (!title) break;
-          d.goals.push({
-            id: uid(), title, why: String(a.why || "").trim(),
-            horizon: validDate(a.horizon), status: "active", milestones: [], createdAt: Date.now(),
-          });
-          n++; break;
-        }
-        case "add_education": {
-          const title = String(a.title || "").trim().slice(0, 200);
-          if (!title) break;
-          d.education.push({
-            id: uid(), title,
-            provider: String(a.provider || "").trim(),
-            kind: EDU_KINDS.includes(a.kind) ? a.kind : "Course",
-            status: "in-progress", progress: 0,
-            startDate: null, targetDate: null, notes: "", createdAt: Date.now(),
-          });
-          n++; break;
-        }
-        case "add_project": {
-          const name = String(a.name || a.title || "").trim().slice(0, 160);
-          if (!name) break;
-          d.projects.push({
-            id: uid(), name,
-            area: AREAS.includes(a.area) ? a.area : "Work",
-            status: "active", progress: 0, targetDate: null,
-            description: String(a.description || "").trim(), createdAt: Date.now(),
-          });
-          n++; break;
-        }
-        case "memory_upsert": {
-          d.aero = AeroCore.upsertMemory(d.aero, {
-            type: a.memoryType || "semantic",
-            scope: a.scope || "global",
-            claim: a.claim,
-            sourceMode: "explicit",
-            status: "active",
-            confidence: 1,
-            evidence: ["Taught directly in Aero"],
-          });
-          n++; break;
-        }
-        case "memory_forget": {
-          const before = d.aero.memories.length;
-          d.aero = AeroCore.forgetMemory(d.aero, a.query || a.claim);
-          if (d.aero.memories.length < before) n++;
-          break;
-        }
-      }
-    } catch (e) { /* skip malformed action */ }
-  }
-  if (n) { save(); renderNav(); }
-  return n;
-}
-
-/* ----- Aero: local deterministic brain ----- */
-
-function contextBits() {
-  const d = state.data;
-  const t = todayStr();
-  const open = d.tasks.filter(x => x.status !== "done");
-  return {
-    open,
-    overdue: open.filter(x => x.due && x.due < t),
-    dueToday: open.filter(x => x.due === t),
-    hours: weekHours(),
-    projects: d.projects.filter(p => p.status === "active"),
-  };
-}
-
-function statusBubbles() {
-  const c = contextBits();
-  const b = [];
-  if (!c.open.length) b.push("Your task list is clear.");
-  else {
-    let line = `you've got ${c.open.length} open ${c.open.length === 1 ? "task" : "tasks"}`;
-    if (c.dueToday.length) line += `, ${c.dueToday.length} due today`;
-    if (c.overdue.length) line += `, with ${c.overdue.length} overdue`;
-    b.push(line + ".");
-  }
-  if (c.hours) b.push(`${fmtHours(c.hours)}h logged this week.`);
-  else b.push("No work logged this week yet.");
-  return b;
-}
-
-function dueBubbles() {
-  const c = contextBits();
-  const items = c.overdue.concat(c.dueToday);
-  if (!items.length) return ["Nothing is due today."];
-  const list = items.slice(0, 5).map(x => "• " + x.title).join("\n");
-  return [`Due now:\n${list}`, items.length > 5 ? `${items.length - 5} more are in Tasks.` : ""].filter(Boolean);
-}
-
-const WEEKDAY_IDX = {
-  sunday: 0, sun: 0, monday: 1, mon: 1, tuesday: 2, tues: 2, tue: 2,
-  wednesday: 3, wed: 3, thursday: 4, thurs: 4, thur: 4, thu: 4,
-  friday: 5, fri: 5, saturday: 6, sat: 6,
-};
-
-function nextWeekdayISO(idx) {
-  let delta = (idx - new Date().getDay() + 7) % 7;
-  if (delta === 0) delta = 7;
-  return addDaysISO(todayStr(), delta);
-}
-
-function stripDateWords(s) {
-  let title = s.trim().replace(/[.!]+$/, "");
-  let due = null;
-  let m;
-  if ((m = title.match(/\s+(?:by\s+|on\s+)?(today|tonight|tomorrow|tmrw|tmr)$/i))) {
-    due = /today|tonight/i.test(m[1]) ? todayStr() : addDaysISO(todayStr(), 1);
-    title = title.slice(0, m.index).trim();
-  } else if ((m = title.match(/\s+(?:by|on|this|next)\s+(sunday|sun|monday|mon|tuesday|tues|tue|wednesday|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat)$/i))) {
-    due = nextWeekdayISO(WEEKDAY_IDX[m[1].toLowerCase()]);
-    title = title.slice(0, m.index).trim();
-  } else if ((m = title.match(/\s+next week$/i))) {
-    due = addDaysISO(todayStr(), 7);
-    title = title.slice(0, m.index).trim();
-  } else if ((m = title.match(/\s+in (\d{1,2}) days?$/i))) {
-    due = addDaysISO(todayStr(), parseInt(m[1], 10));
-    title = title.slice(0, m.index).trim();
-  }
-  return { title, due };
-}
-
-/* peel "hey sol", "please", "can you…" off the front so commands still match */
-function stripCourtesy(s) {
-  const re = /^(?:(?:hey|hi|hello|yo|ok|okay)[\s,!]+)?(?:(?:aero|eos|sol)[\s,!]+)?(?:(?:please|pls|plz)\s+)?(?:(?:can|could|will|would)\s+(?:you|u)\s+(?:please\s+)?)?(?:(?:please|pls)\s+)?/i;
-  const m = s.match(re);
-  if (m && m[0].trim()) {
-    const rest = s.slice(m[0].length).trim();
-    if (rest) return rest;
-  }
-  return s;
-}
-
-const JOKES = [
-  "A neuron walks into a bar. It doesn’t fire. Tough crowd.",
-  "I only know sundial jokes. They take all day.",
-  "My sleep schedule is perfect. I rise at dawn; it’s the job.",
-  "I’d tell you a localStorage joke, but you might forget to persist it.",
-];
-
-const EMPATHY_1 = ["That sounds like a lot.", "That sounds rough.", "I hear you."];
-const EMPATHY_2 = [
-  "Want to untangle it, reduce today's list, or just leave it here?",
-  "We can choose one small next step, or pause the list.",
-  "I can help reduce the load without pretending it fixes everything.",
-];
-
-function dueWord(due) {
-  if (!due) return "";
-  if (due === todayStr()) return " for today";
-  if (due === addDaysISO(todayStr(), 1)) return " for tomorrow";
-  return " for " + fmtShort(due);
-}
-
-function solLocal(raw) {
-  const orig = raw.trim();
-  const lowOrig = orig.toLowerCase();
-  let m;
-
-  /* -- social openers, checked on the untouched message -- */
-
-  if (/^(hi+|hii+|hello+|hey+|heyy+|yo+|sup|hola|good (morning|afternoon|evening)|wass?up)(\s+(?:aero|eos|sol))?\b[!.\s]*$/i.test(lowOrig)) {
-    const name = (state.data.settings.name || "").trim();
-    const c = contextBits();
-    const hello = pick([`Hey${name ? " " + name.split(/\s+/)[0] : ""}.`, "Hey.", "Hello."]);
-    const follow = c.dueToday.length || c.overdue.length
-      ? `${c.dueToday.length + c.overdue.length} item${c.dueToday.length + c.overdue.length === 1 ? "" : "s"} need attention today.`
-      : "Nothing is pressing. Ask Aero";
-    return { bubbles: [hello, follow], actions: [] };
-  }
-
-  if (/thank|thanks|thx|\bty\b/.test(lowOrig)) {
-    return { bubbles: [pick(["Anytime.", "Of course.", "Done."])], actions: [] };
-  }
-
-  if (/^(bye|gn|good ?night|see ya|later)\b/.test(lowOrig)) {
-    return { bubbles: [pick(["See you later.", "Rest well.", "I'll keep your place."])], actions: [] };
-  }
-
-  /* -- commands, on the courtesy-stripped message -- */
-
-  const t = stripCourtesy(orig);
-  const low = t.toLowerCase();
-
-  if (/what can you do|^help$|how do (you|i) work/.test(low)) {
-    return {
-      bubbles: [
-        "I work across the Lyfe context you allow: Today, Tracking, Library, Connect, Gmail, and your knowledge vault.",
-        "Ask what matters, compare something, plan a follow-up, or tell me what to remember. I preview workspace changes first.",
-        "The goal is simple: you should need fewer words over time without losing accuracy.",
-      ],
-      actions: [],
-    };
-  }
-
-  if ((m = t.match(/^(?:remember|learn|teach aero)(?: that)?\s*:?[\s]+(.+)/i))) {
-    const claim = m[1].trim();
-    const memoryType = /\b(?:when|workflow|steps?|process|usually do)\b/i.test(claim) ? "procedural"
-      : /\b(?:project|for this|on this)\b/i.test(claim) ? "project" : "semantic";
-    return {
-      bubbles: ["I can keep that as a " + memoryType + " memory. You can review or forget it anytime."],
-      actions: [{ type: "memory_upsert", claim, memoryType, scope: memoryType === "project" ? "current-project" : "global" }],
-    };
-  }
-
-  if ((m = t.match(/^(?:forget|remove memory)(?: that| about)?\s*:?[\s]+(.+)/i))) {
-    return { bubbles: ["I found the memory change. Review it before anything is removed."], actions: [{ type: "memory_forget", query: m[1].trim() }] };
-  }
-
-  if (/what (?:have you|did you) learn|what do you remember|show (?:your )?memory/.test(low)) {
-    const memories = AeroCore.normalize(state.data.aero).memories.filter(item => item.status === "active" || item.status === "provisional").slice(-6);
-    if (!memories.length) return { bubbles: ["I’m not carrying any persistent memory yet."], actions: [] };
-    return { bubbles: ["Here’s what I’m carrying:\n" + memories.map(item => "• " + item.claim + " [" + item.type + "]").join("\n")], actions: [] };
-  }
-
-  if (/same as last time|use my usual|do it my way/.test(low)) {
-    const memory = AeroCore.normalize(state.data.aero).memories.filter(item => item.type === "procedural" && item.status === "active").sort((a, b) => b.updatedAt - a.updatedAt)[0];
-    if (!memory) return { bubbles: ["I don’t have a confirmed procedure for that yet. Show me once, then tell me what should persist."], actions: [] };
-    return { bubbles: ["Your latest confirmed procedure is: \"" + memory.claim + "\". Tell me the outcome and I’ll use it."], actions: [] };
-  }
-
-  if (/what changed|catch me up|bring me up to speed/.test(low)) {
-    const pack = aeroContextPack();
-    const lines = pack.sources.filter(source => source.items.length).slice(0, 4).map(source => "• " + source.label + ": " + source.detail);
-    return { bubbles: [lines.length ? "Here’s what changed:\n" + lines.join("\n") : "There isn’t enough enabled context yet. Open Controls to choose what I can use."], actions: [] };
-  }
-
-  if (/\b(?:gmail|inbox|email)\b/.test(low) && /\b(?:summary|summarize|what|latest|important|changed)\b/.test(low)) {
-    const source = aeroContextPack().sources.find(item => item.id === "gmail");
-    if (!source) return { bubbles: [window.LyfeCloud && LyfeCloud.gmailToken ? "Gmail is connected, but recent metadata is not loaded. Open Today, then try again." : "Connect Gmail in Settings, then choose whether Aero may use its metadata and snippets."], actions: [] };
-    return { bubbles: [source.items.length ? "From recent inbox metadata:\n" + source.items.slice(0, 5).map(item => "• " + item.title + ", " + item.detail).join("\n") : "There’s nothing recent to flag."], actions: [] };
-  }
-
-  if (/\b(?:connect|messages?|people|opportunit)\b/.test(low) && /\b(?:summary|what|latest|changed|follow up)\b/.test(low)) {
-    const source = aeroContextPack("connect").sources.find(item => item.id === "connect");
-    if (!source || !source.items.length) return { bubbles: ["Connect is enabled, but there isn’t enough recent context to identify a person or thread. Name who you mean."], actions: [] };
-    return { bubbles: ["From Connect:\n" + source.items.slice(0, 5).map(item => "• " + item.title + (item.detail ? ", " + item.detail : "")).join("\n")], actions: [] };
-  }
-
-  if (/\b(?:library|notes?|docs?|saved)\b/.test(low) && /\b(?:what|summary|summarize|latest|find)\b/.test(low)) {
-    const source = aeroContextPack("library").sources.find(item => item.id === "library");
-    return { bubbles: [source && source.items.length ? "From your Library:\n" + source.items.slice(0, 6).map(item => "• " + item.title).join("\n") : "Your Library is empty, or its Aero source is off."], actions: [] };
-  }
-
-  if (window.AeroKnowledge && AeroKnowledge.stats().records && /\b(?:what|where|when|why|how|find|recall|discuss|said|chatgpt|gemini|history|vault)\b/.test(low)) {
-    const hits = AeroKnowledge.context(t, 4);
-    if (hits.length) {
-      return {
-        bubbles: ["I found this in your on-device vault:\n" + hits.map(item => `• ${item.sourceLabel} · ${item.title}\n  ${item.detail}`).join("\n")],
-        actions: [],
-      };
-    }
-  }
-
-  if ((m = t.match(/^(?:add (?:a )?task(?: to)?|new task|create (?:a )?task(?: to)?|task|todo|remind me to|i need to|i have to|i gotta|gotta|remember to)\s*:?\s+(.+)/i))) {
-    const { title, due } = stripDateWords(m[1]);
-    if (!title) return { bubbles: ["What should I remind you to do?"], actions: [] };
-    return {
-      bubbles: [`Prepared “${title}”${dueWord(due)}.`],
-      actions: [{ type: "add_task", title, due }],
-    };
-  }
-
-  if ((m = t.match(/^(?:i )?(?:just )?(?:done|did|finished|completed?)(?: with)?\s*:?\s+(.+)/i)) ||
-      (m = t.match(/^(?:mark|tick|check)(?: off)?\s+(.+?)(?:\s+(?:as|off))?\s*(?:done)?$/i))) {
-    const q = m[1].trim().replace(/[.!]+$/, "").toLowerCase();
-    const task = state.data.tasks.find(x => x.status !== "done" &&
-      (x.title.toLowerCase().includes(q) || q.includes(x.title.toLowerCase())));
-    if (task) {
-      return {
-        bubbles: [`Prepared completion for “${task.title}”.`],
-        actions: [{ type: "complete_task", title: task.title }],
-      };
-    }
-    return { bubbles: [`I don’t see an open task like “${m[1].trim()}”. What is it called exactly?`], actions: [] };
-  }
-
-  if ((m = t.match(/^(?:note(?: down| that)?|remember|jot(?: down)?)\s*:?\s+(.+)/i))) {
-    const body = m[1].trim();
-    return {
-      bubbles: ["Prepared a new note."],
-      actions: [{ type: "add_note", body }],
-    };
-  }
-
-  if ((m = t.match(/^(?:doc|new doc|start (?:a )?doc(?: called| on| about)?)\s*:?\s+(.+)/i))) {
-    return { bubbles: [`Prepared a document called “${m[1].trim()}”.`], actions: [{ type: "add_doc", title: m[1].trim(), body: "" }] };
-  }
-
-  if ((m = t.match(/^(?:goal|new goal|my goal is(?: to)?)\s*:?\s+(.+)/i))) {
-    return { bubbles: ["Prepared a new goal."], actions: [{ type: "add_goal", title: m[1].trim() }] };
-  }
-
-  if ((m = t.match(/^(?:log|logged|worked(?: on)?|i worked(?: on)?|i?\s*spent)\s*:?\s+(.+)/i))) {
-    let text = m[1].trim().replace(/[.!]+$/, "");
-    let hours = 0;
-    const hm = text.match(/(\d+(?:\.\d+)?)\s*h(?:ours?|rs?)?(?=\b|\d)/i);
-    if (hm) {
-      hours += parseFloat(hm[1]);
-      text = text.slice(0, hm.index) + text.slice(hm.index + hm[0].length);
-    }
-    const mm = text.match(/(\d+)\s*m(?:in(?:ute)?s?)?\b/i);
-    if (mm) {
-      hours += parseInt(mm[1], 10) / 60;
-      text = text.slice(0, mm.index) + text.slice(mm.index + mm[0].length);
-    }
-    hours = hours ? Math.round(hours * 100) / 100 : null;
-    text = text.replace(/\s{2,}/g, " ")
-      .replace(/^\s*(?:on|for|of|doing)\s+/i, "")
-      .replace(/\s+(?:on|for|of)\s*$/i, "").trim();
-    if (!text) text = "work session";
-    return {
-      bubbles: [hours ? `Prepared a ${fmtHours(hours)}h work log for “${text}”.` : `Prepared a work log for “${text}”.`],
-      actions: [{ type: "log_work", text, hours }],
-    };
-  }
-
-  if ((m = t.match(/^(?:i'?m )?(?:learning|studying|course)\s*:?\s+(.+)/i))) {
-    return { bubbles: [`Prepared “${m[1].trim()}” for Learning.`], actions: [{ type: "add_education", title: m[1].trim() }] };
-  }
-
-  /* -- questions about the ledger (contains-matching, so after commands) -- */
-
-  if (/(how am i doing|status|summary|where am i|how'?s my week)/.test(low)) {
-    return { bubbles: statusBubbles(), actions: [] };
-  }
-
-  if (/(what'?s due|due today|what do i have|today'?s tasks|what'?s on today|what should i do|what'?s next|what'?s the plan)/.test(low)) {
-    return { bubbles: dueBubbles(), actions: [] };
-  }
-
-  /* -- feelings & small talk -- */
-
-  if (/(i'?m|\bim\b|i am|feeling|been)\s+(so\s+|really\s+|very\s+|pretty\s+)?(tired|exhausted|sad|down|low|stressed|overwhelmed|lonely|alone|anxious|burnt?[ -]?out)|rough day|bad day|long day|can'?t focus|not (feeling|doing) (great|good|well)/.test(low)) {
-    return { bubbles: [pick(EMPATHY_1), pick(EMPATHY_2)], actions: [] };
-  }
-
-  if (/\bjokes?\b|make me laugh/.test(low)) {
-    return { bubbles: [pick(JOKES)], actions: [] };
-  }
-
-  if (/^(how are you|how('?s| is) it going|what'?s up|wyd)\b/.test(low)) {
-    return { bubbles: [pick(["Ready.", "Here and ready.", "Good. What are we working on?"])], actions: [] };
-  }
-
-  return {
-    bubbles: [
-      "I didn't catch the intended outcome.",
-      "Try “remind me to…”, “log 2h on…”, “note:…”, or tell me what should change.",
-    ],
-    actions: [],
-  };
-}
-
-const SOL_SYSTEM = `You are Aero, the personal operating layer inside Lyfe. Turn the user's intended outcome into a clear answer, an inspectable plan, or a reviewable Lyfe change. Use only the permitted context and cite the source by name when imported ChatGPT, Gemini, Gmail, Connect, or Library context materially shaped the answer. Never claim to have opened, remembered, connected, or changed something when the supplied context does not prove it.
-
-Voice: calm, sharp, and human. Lead with the answer. Use plain language, natural capitalization, and the fewest words that preserve meaning. No corporate assistant phrases, therapy clichés, guilt, forced cheerfulness, fake intimacy, emojis as decoration, or research terminology in ordinary conversation. Do not say “protect that feeling”, “connect a brain”, “you've got this”, or “memory that earns persistence”. Ask one precise clarification only when it changes the result.
-
-Answer general questions when the active engine has enough knowledge. Say plainly when live information or a source is unavailable. Do not invent current facts, account connections, memory, citations, or completed work.
-
-You can propose reversible changes inside Lyfe. When the conversation calls for it, end your reply with a fenced json block containing an array of actions. The user will see a preview and must approve it:
-
-\`\`\`json
-[{"type":"add_task","title":"email prof","due":"2026-07-04","priority":"Medium","area":"Work"}]
-\`\`\`
-
-Action types:
-- add_task {title, due? "YYYY-MM-DD", priority? "High"|"Medium"|"Low", area? "Work"|"Research"|"Education"|"Personal"|"Health"|"Other"}
-- complete_task {title}  (matches an open task by name)
-- add_note {title?, body}
-- add_doc {title, body?}
-- log_work {text, hours?, date? "YYYY-MM-DD"}
-- add_goal {title, why?, horizon? "YYYY-MM-DD"}
-- add_education {title, kind? "Course"|"Degree"|"Certification"|"Language"|"Book"|"Paper"|"Skill", provider?}
-- add_project {name, area?, description?}
-- memory_upsert {claim, memoryType? "episodic"|"semantic"|"project"|"procedural", scope?}
-- memory_forget {query}
-
-Rules: only include the block when there is genuinely something to change. Say that you are proposing the change, never that it is already saved, sent, completed, or applied. Never propose sending a message, spending money, deleting external data, or another irreversible external action. Inferred preferences are not persistent facts. Only use memory_upsert when the user explicitly asks you to remember or teach something. If the user is just chatting or venting, just be present; no actions needed.
-
-Example of a perfect reply:
-User: "remind me to call the bank tomorrow, also im so tired lately"
-Aero:
-I’ve prepared the bank call for tomorrow. Review it before it changes Lyfe.
-
-You also mentioned feeling tired lately. Want me to make today’s plan lighter?
-
-\`\`\`json
-[{"type":"add_task","title":"call the bank","due":"TOMORROW_DATE"}]
-\`\`\`
-(with TOMORROW_DATE as the real date from the snapshot)`;
-
-function contextSnapshot(packOverride) {
-  const pack = packOverride || aeroContextPack();
-  return `Today is ${fmtLongISO(todayStr())} (${todayStr()}).\n${AeroCore.summarizeForPrompt(pack)}`;
-}
-
-function solLocalRouted(raw, route) {
-  const steps = route && Array.isArray(route.steps) ? route.steps : [];
-  if (steps.length < 2) return solLocal(raw);
-  const replies = steps.map(step => solLocal(step.instruction));
-  return {
-    bubbles: replies.flatMap(reply => reply.bubbles || []).slice(0, 6),
-    actions: replies.flatMap(reply => reply.actions || []).slice(0, 8),
-  };
-}
-
-function parseSolOutput(text) {
-  const actions = [];
-  // strip every fenced block from what the user sees; harvest actions from parseable ones
-  text = String(text || "").replace(/```(?:json)?\s*([\s\S]*?)```/gi, (full, body) => {
-    try {
-      const a = JSON.parse(body);
-      if (Array.isArray(a)) actions.push(...a);
-      else if (a && typeof a === "object") actions.push(a);
-    } catch (e) { /* unparseable block - still hide it */ }
-    return "";
-  }).trim();
-  const bubbles = text.split(/\n{2,}/).map(s => s.trim()).filter(Boolean).slice(0, 4);
-  return { bubbles: bubbles.length ? bubbles : ["done ✓"], actions };
-}
-
-/* ----- Aero: local open-model adapter (Ollama) ----- */
-
-async function askOllama(turnContext) {
-  const s = state.data.settings;
-  const history = state.data.chat.slice(-20)
-    .map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }));
-  while (history.length && history[0].role !== "user") history.shift();
-  if (!history.length) throw new Error("no user message");
-
-  const base = (s.ollamaUrl || "http://localhost:11434").replace(/\/+$/, "");
-  const model = s.ollamaModel || "qwen3:8b";
-  const sys = SOL_SYSTEM + "\n\n--- current context ---\n" + contextSnapshot(turnContext)
-    + "\n\nReturn only a JSON object matching the provided schema with bubbles and actions. Do not use markdown fences. /no_think";
-  const res = await fetch(base + "/api/chat", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      model,
-      stream: false,
-      format: AeroCore.responseSchema,
-      messages: [{ role: "system", content: sys }].concat(history),
-      options: { temperature: 0.35 },
-    }),
-  });
-  if (!res.ok) throw new Error("ollama " + res.status);
-  const data = await res.json();
-  let text = (data.message && data.message.content) || "";
-  text = text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
-  try {
-    const parsed = JSON.parse(text);
-    return {
-      bubbles: Array.isArray(parsed.bubbles) ? parsed.bubbles.map(String).filter(Boolean).slice(0, 4) : ["i need one more detail."],
-      actions: Array.isArray(parsed.actions) ? parsed.actions.map(AeroCore.validateAction).filter(Boolean) : [],
-      assumption: String(parsed.assumption || ""),
-    };
-  } catch (error) {
-    return parseSolOutput(text);
-  }
-}
-
-async function askGroq(raw) {
-  if (!(window.LyfeCloud && LyfeCloud.user && LyfeCloud.aeroGatewayEnabled)) {
-    throw new Error("Sign in before using the protected Groq route.");
-  }
-  const response = await LyfeCloud.invokeAero({
-    prompt: String(raw || "").slice(0, 4000),
-    date: todayStr(),
-    kind: AeroCore.classifyIntent(raw),
-  });
-  const parsed = response && response.result ? response.result : {};
-  return {
-    bubbles: Array.isArray(parsed.bubbles) ? parsed.bubbles.map(String).filter(Boolean).slice(0, 4) : ["I need one more detail."],
-    actions: Array.isArray(parsed.actions) ? parsed.actions.map(AeroCore.validateAction).filter(Boolean) : [],
-    assumption: String(parsed.assumption || ""),
-    model: String(response && response.model || "openai/gpt-oss-120b"),
-  };
-}
-
-/* ----- Aero: conversation flow ----- */
-
-let solChain = Promise.resolve();
-let brainWarned = false;
-let ollamaDown = false;   // session flag: stop hammering a dead endpoint
-let groqWarned = false;
-let groqDownUntil = 0;
-
-function handleUserMessage(text) {
-  const context = aeroContextPack(null, text);
-  const epistemic = AeroCore.epistemicDecision({ signal: text, context });
-  const settings = state.data.settings;
-  const providerChoice = ["auto", "ollama", "groq", "offline"].includes(settings.provider) ? settings.provider : "auto";
-  const cloudReady = settings.aeroCloudEnabled === true
-    && providerChoice !== "offline" && providerChoice !== "ollama"
-    && !!(window.LyfeCloud && LyfeCloud.user && LyfeCloud.aeroGatewayEnabled)
-    && Date.now() >= groqDownUntil;
-  const route = AeroCore.routePlan({
-    signal: text,
-    context,
-    engines: {
-      ollama: (providerChoice === "auto" || providerChoice === "ollama") && !ollamaDown,
-      groq: cloudReady,
-    },
-    cloudAllowed: cloudReady,
-  });
-  const started = state.data.settings.aeroLocalLearning !== false
-    ? AeroCore.beginEpisode(state.data.aero, text, context.surface, context.id)
-    : { aero: state.data.aero, episode: { id: null } };
-  state.data.aero = started.aero;
-  pushChat("user", text, { episodeId: started.episode.id, contextId: context.id });
-  solChain = solChain.then(async () => {
-    const s = state.data.settings;
-    const provider = ["auto", "ollama", "groq", "offline"].includes(s.provider) ? s.provider : "auto";
-    let usedEngine = "built-in";
-    let usedReason = route.privacy === "private" ? "private request kept local" : "local deterministic route";
-    let reply = null;
-    if (epistemic.mode === "clarify") {
-      reply = { bubbles: [epistemic.question], actions: [] };
-    } else {
-      const mayUseOllama = (provider === "ollama" || provider === "auto") && !ollamaDown;
-      const mayUseGroq = (provider === "groq" || provider === "auto")
-        && s.aeroCloudEnabled === true && route.privacy === "standard"
-        && !!(window.LyfeCloud && LyfeCloud.user && LyfeCloud.aeroGatewayEnabled)
-        && Date.now() >= groqDownUntil;
-      if (mayUseOllama) {
-        try {
-          showTyping();
-          reply = await askOllama(context);
-          usedEngine = "ollama";
-          usedReason = "local model available";
-        } catch (err) {
-          ollamaDown = true;   // do not retry a dead endpoint again this session
-          if (!brainWarned) {
-            brainWarned = true;
-            toast(mayUseGroq ? "Aero: Ollama is offline, trying Groq" : "Aero: Ollama is offline, using local tools");
-          }
-        } finally {
-          hideTyping();
-        }
-      }
-      if (!reply && mayUseGroq) {
-        try {
-          showTyping();
-          reply = await askGroq(text);
-          usedEngine = "groq";
-          usedReason = "current cloud-safe prompt only";
-        } catch (error) {
-          const status = Number(error && error.status || 0);
-          groqDownUntil = Date.now() + (status === 429 ? 60_000 : 30_000);
-          if (!groqWarned) {
-            groqWarned = true;
-            toast(error && error.message ? error.message : "Groq is unavailable; using local tools");
-          }
-        } finally {
-          hideTyping();
-        }
-      }
-      if (!reply) {
-        reply = solLocalRouted(text, route);
-        usedReason = route.privacy === "private" ? "private request kept local" : "local fallback";
-      }
-    }
-    const actions = (reply.actions || []).map(AeroCore.validateAction).filter(Boolean);
-    let bubbles = Array.isArray(reply.bubbles) && reply.bubbles.length ? reply.bubbles : ["i need one more detail."];
-    if (epistemic.boundary && !bubbles.some(item => /cannot send|can't send|draft-only/i.test(item))) bubbles.unshift(epistemic.note);
-    if (reply.assumption) bubbles.unshift("i'm assuming " + String(reply.assumption).trim() + ". correct me if that's wrong.");
-    if (actions.length) {
-      const summary = AeroCore.actionSummary(actions);
-      bubbles = bubbles.map(item => String(item)
-        .replace(/\b(?:saved|added|logged|ticked off|crossed out|done and dusted)\s*✓?/gi, "prepared")
-        .replace(/\b(?:i've|i have)\s+(?:saved|added|logged)\b/gi, "i've prepared"));
-      if (!bubbles.some(item => /preview|approve|apply|prepared/i.test(item))) bubbles.push(summary + " is ready for your approval.");
-    }
-    await solSay(bubbles, {
-      episodeId: started.episode.id,
-      contextId: context.id,
-      route: {
-        engine: usedEngine,
-        reason: usedReason,
-        steps: route.steps.length,
-        privacy: route.privacy,
-      },
-      proposal: actions.length ? { actions, status: "pending" } : null,
-    });
-    connect.profileOwner = CLOUD_MODE && window.LyfeCloud && LyfeCloud.user ? LyfeCloud.user.id : "guest";
-    if (!actions.length) {
-      if (started.episode.id) state.data.aero = AeroCore.finishEpisode(state.data.aero, started.episode.id, "answered", { provider: usedEngine });
-      save();
-    }
-  }).catch(() => { hideTyping(); });
-}
-
-/* ----- Aero: proactive messages ----- */
-
-const NUDGES = [
-  () => {
-    const c = contextBits();
-    if (!c.overdue.length) return null;
-    return [`psst - "${c.overdue[0].title}" is still overdue`, "want to knock it out or push the date?"];
-  },
-  () => {
-    const c = contextBits();
-    if (!c.dueToday.length) return null;
-    return [`friendly poke: ${c.dueToday.length} thing${c.dueToday.length === 1 ? "" : "s"} due today`, `starting with "${c.dueToday[0].title}" maybe?`];
-  },
-  () => {
-    if (weekHours() > 0) return null;
-    return ["hey, nothing in the work log this week yet", "even \"log 1h on research\" keeps the streak honest"];
-  },
-  () => ["random check-in 👋 how's it going over there?"],
-  () => ["stretch break. water. eyes off the screen for a minute ☀️", "i'll be here"],
-  () => ["whatever you're doing right now - one small win before you switch tasks. that's the whole trick"],
-];
-
-let nudgeTimer = null;
-
-function scheduleNudge() {
-  clearTimeout(nudgeTimer);
-  const mins = 25 + Math.random() * 30;
-  nudgeTimer = setTimeout(fireNudge, mins * 60 * 1000);
-}
-
-async function fireNudge() {
-  const last = state.data.chat[state.data.chat.length - 1];
-  if (!last || Date.now() - last.ts > 10 * 60 * 1000) {
-    const options = NUDGES.map(f => f()).filter(Boolean);
-    if (options.length) await solSay(pick(options));
-  }
-  scheduleNudge();
-}
-
-async function maybeGreet() {
-  // say hello whenever you open the app after a real break -
-  // if the conversation moved in the last 45 min, don't re-greet
-  const last = state.data.chat[state.data.chat.length - 1];
-  if (last && Date.now() - last.ts < 45 * 60 * 1000) return;
-  await sleep(1200);
-  const hour = new Date().getHours();
-  const name = (state.data.settings.name || "").trim().toLowerCase();
-  const c = contextBits();
-  const hello =
-    hour < 5  ? `up late${name ? ", " + name : ""}? 🌙` :
-    hour < 12 ? pick([`morning${name ? " " + name : ""} 🌅`, `hey${name ? " " + name : ""}, morning`]) :
-    hour < 18 ? pick([`hey${name ? " " + name : ""} 👋`, `good afternoon${name ? " " + name : ""}`]) :
-    hour < 23 ? pick([`evening${name ? " " + name : ""} 🌙`, `hey${name ? " " + name : ""}, welcome back`]) :
-    `late one${name ? ", " + name : ""}?`;
-  const bubbles = [hello];
-  if (c.overdue.length) bubbles.push(`heads up - ${c.overdue.length} overdue task${c.overdue.length === 1 ? "" : "s"} waiting on you`);
-  else if (c.dueToday.length) bubbles.push(`${c.dueToday.length} thing${c.dueToday.length === 1 ? "" : "s"} on today's list. very doable`);
-  else bubbles.push(pick(["clean slate today. what shall we make of it?", "nothing scheduled - a rare gift. use it well", "all quiet. how are you doing?"]));
-  await solSay(bubbles);
-}
-
 /* ---------------- modals ---------------- */
 
-function fld(label, inner) {
-  return `<label class="fld"><span>${esc(label)}</span>${inner}</label>`;
+function fld(label, inner, note) {
+  return `<label class="fld"><span>${esc(label)}</span>${inner}${note ? `<small>${esc(note)}</small>` : ""}</label>`;
 }
 
 function selectHtml(name, options, selected) {
@@ -2823,34 +1429,55 @@ function selectHtml(name, options, selected) {
   }).join("")}</select>`;
 }
 
-function modalActions(saveLabel) {
+function modalHead(title) {
+  return `<div class="modal-head"><h3>${esc(title)}</h3><button type="button" class="icon-btn" data-action="modal-close" aria-label="Close">${deskIcon("close")}</button></div>`;
+}
+
+function modalActions(saveLabel, removeKind, id) {
   return `<div class="modal-actions">
+    ${removeKind ? `<button type="button" class="quiet-btn danger" data-action="delete-${removeKind}" data-id="${esc(id)}">Delete</button>` : ""}
     <button type="button" class="btn" data-action="modal-close">Cancel</button>
     <button type="submit" class="btn btn-primary">${esc(saveLabel)}</button>
   </div>`;
 }
 
-function taskModal(task) {
-  const t = task || { title: "", area: "Work", priority: "Medium", due: "", dueTime: "", important: false, notes: "", projectId: "" };
-  const projects = state.data.projects.filter(p => p.status !== "completed" || p.id === t.projectId);
+const REPEATS = [["", "Does not repeat"], ["day/1", "Every day"], ["weekday", "Every weekday"], ["week/1", "Every week"], ["week/2", "Every 2 weeks"], ["month/1", "Every month"], ["month/3", "Every 3 months"], ["year/1", "Every year"]];
+function repeatFromForm(value, due, old) {
+  if (!value || !due) return null;
+  if (value === "keep") return old || null;
+  if (value === "weekday") return { unit: "week", every: 1, days: [1, 2, 3, 4, 5] };
+  const [unit, every] = value.split("/");
+  return settleRepeat({ unit, every: Number(every) }, due);
+}
+
+function taskModal(task, preset) {
+  const t = task || Object.assign({ title: "", area: "Personal", priority: "Medium", due: state.view === "today" ? todayStr() : state.view === "calendar" ? calendarDay() : "", dueTime: "", important: false, notes: "", projectId: "" }, preset);
+  const projects = state.data.projects.filter(p => p.status !== "completed" || p.id === t.projectId), event = t.kind === "event";
+  const repeats = t.repeat ? [["keep", LyfeWhen.repeatLabel(t.repeat)], ...REPEATS] : REPEATS;
+  const extra = t.priority !== "Medium" || t.area !== "Personal" && !!task;
   openModal(
-    `<div class="modal-head"><h3>${task ? "Edit task" : "New task"}</h3></div>
+    `${modalHead((task ? "Edit " : "New ") + (event ? "event" : "task"))}
      <form data-form="task">
        <input type="hidden" name="id" value="${task ? esc(task.id) : ""}">
-       ${fld("Title", `<input type="text" name="title" required maxlength="200" value="${esc(t.title)}" placeholder="What needs doing?">`)}
+       ${fld("What", `<input type="text" name="title" required maxlength="200" value="${esc(t.title)}" autocomplete="off">`)}
        <div class="fld-row">
-         ${fld("Area", selectHtml("area", AREAS, t.area))}
-         ${fld("Priority", selectHtml("priority", PRIORITIES, t.priority))}
-       </div>
-       <div class="fld-row">
-         ${fld("Due date", `<input type="date" name="due" value="${esc(t.due || "")}">`)}
+         ${fld("Date", `<input type="date" name="due" value="${esc(t.due || "")}">`)}
          ${fld("Time", `<input type="time" name="dueTime" value="${esc(t.dueTime || "")}">`)}
-         ${fld("Importance", selectHtml("important", [["no", "Normal"], ["yes", "⚑ IMPORTANT - alarm me"]], t.important ? "yes" : "no"))}
+         ${fld("Ends", `<input type="time" name="endTime" value="${esc(t.endTime || "")}">`)}
        </div>
-       <p class="fld-note">Important tasks alert until you acknowledge them.</p>
-       ${fld("Project", selectHtml("projectId", [["", "- none -"]].concat(projects.map(p => [p.id, p.name])), t.projectId || ""))}
-       ${fld("Notes", `<textarea name="notes" rows="2" placeholder="Optional context">${esc(t.notes || "")}</textarea>`)}
-       ${modalActions(task ? "Save" : "Add task")}
+       <div class="fld-row">
+         ${fld("Repeat", selectHtml("repeat", repeats, t.repeat ? "keep" : ""))}
+         ${fld("Type", selectHtml("kind", [["", "Task, can be ticked off"], ["event", "Event, happens at a time"]], event ? "event" : ""))}
+       </div>
+       <label class="settings-check"><input type="checkbox" name="important" value="yes" ${t.important ? "checked" : ""}><span><b>Remind me at this time</b><small>Lyfe rings only while it is open in a browser. With no time set, it rings at 9 am.</small></span></label>
+       ${projects.length ? fld("Project", selectHtml("projectId", [["", "None"]].concat(projects.map(p => [p.id, p.name])), t.projectId || "")) : `<input type="hidden" name="projectId" value="">`}
+       ${fld("Notes", `<textarea name="notes" rows="3">${esc(t.notes || "")}</textarea>`)}
+       <details class="more-fields" ${extra ? "open" : ""}><summary>Priority and area</summary><div class="fld-row">
+         ${fld("Priority", selectHtml("priority", PRIORITIES, t.priority))}
+         ${fld("Area", selectHtml("area", AREAS, t.area))}
+       </div></details>
+       <p class="form-error" role="alert" hidden></p>
+       ${modalActions(task ? "Save" : "Add", task && "task", task && task.id)}
      </form>`
   );
 }
@@ -2858,46 +1485,46 @@ function taskModal(task) {
 function projectModal(p) {
   const v = p || { name: "", area: "Work", status: "active", progress: 0, targetDate: "", description: "" };
   openModal(
-    `<div class="modal-head"><h3>${p ? "Edit project" : "New project"}</h3></div>
+    `${modalHead(p ? "Edit project" : "New project")}
      <form data-form="project">
        <input type="hidden" name="id" value="${p ? esc(p.id) : ""}">
-       ${fld("Name", `<input type="text" name="name" required maxlength="160" value="${esc(v.name)}" placeholder="What are you building?">`)}
+       ${fld("Name", `<input type="text" name="name" required maxlength="160" value="${esc(v.name)}" autocomplete="off">`)}
+       ${fld("What does finished look like?", `<textarea name="description" rows="2">${esc(v.description || "")}</textarea>`)}
        <div class="fld-row">
-         ${fld("Area", selectHtml("area", AREAS, v.area))}
+         ${fld("Target date", `<input type="date" name="targetDate" value="${esc(v.targetDate || "")}">`)}
          ${fld("Status", selectHtml("status", PROJECT_STATUSES, v.status))}
-         ${fld("Aim date", `<input type="date" name="targetDate" value="${esc(v.targetDate || "")}">`)}
+         ${fld("Area", selectHtml("area", AREAS, v.area))}
        </div>
-       ${fld("Progress", `<input type="range" name="progress" min="0" max="100" step="5" value="${Number(v.progress) || 0}" data-out="proj-pct-out"><span class="range-out" id="proj-pct-out">${Number(v.progress) || 0}%</span>`)}
-       ${fld("Description", `<textarea name="description" rows="2" placeholder="What does done look like?">${esc(v.description || "")}</textarea>`)}
-       ${modalActions(p ? "Save" : "Add project")}
+       ${fld("Progress", `<span class="range-row"><input type="range" name="progress" min="0" max="100" step="5" value="${Number(v.progress) || 0}" data-out="proj-pct-out"><output id="proj-pct-out">${Number(v.progress) || 0}%</output></span>`, "Leave at 0% to count finished tasks instead.")}
+       ${modalActions(p ? "Save" : "Add project", p && "project", p && p.id)}
      </form>`
   );
 }
 
 function msRowHtml(m) {
   return `<div class="ms-row" data-mid="${esc(m.id || "")}">
-    <input type="text" maxlength="200" value="${esc(m.text || "")}" placeholder="A milestone along the way">
-    <button type="button" class="icon-btn" data-action="remove-ms-row" title="Remove" aria-label="Remove milestone">✕</button>
+    <input type="text" maxlength="200" value="${esc(m.text || "")}" aria-label="Step">
+    <button type="button" class="icon-btn" data-action="remove-ms-row" aria-label="Remove step">${deskIcon("close")}</button>
   </div>`;
 }
 
 function goalModal(g) {
   const v = g || { title: "", why: "", horizon: "", status: "active", milestones: [] };
   openModal(
-    `<div class="modal-head"><h3>${g ? "Edit goal" : "New goal"}</h3></div>
+    `${modalHead(g ? "Edit goal" : "New goal")}
      <form data-form="goal">
        <input type="hidden" name="id" value="${g ? esc(g.id) : ""}">
-       ${fld("Goal", `<input type="text" name="title" required maxlength="200" value="${esc(v.title)}" placeholder="The aim, plainly put">`)}
-       ${fld("Why it matters", `<textarea name="why" rows="2" placeholder="The reason you won't quit">${esc(v.why || "")}</textarea>`)}
+       ${fld("Goal", `<input type="text" name="title" required maxlength="200" value="${esc(v.title)}" autocomplete="off">`)}
+       ${fld("Why it matters", `<textarea name="why" rows="2">${esc(v.why || "")}</textarea>`)}
        <div class="fld-row">
-         ${fld("Horizon", `<input type="date" name="horizon" value="${esc(v.horizon || "")}">`)}
+         ${fld("By", `<input type="date" name="horizon" value="${esc(v.horizon || "")}">`)}
          ${fld("Status", selectHtml("status", GOAL_STATUSES, v.status))}
        </div>
-       <div class="fld"><span>Milestones</span>
+       <div class="fld"><span>Steps</span>
          <div id="milestones">${(v.milestones || []).map(msRowHtml).join("")}</div>
-         <button type="button" class="linklike" data-action="add-ms-row">+ add milestone</button>
+         <button type="button" class="quiet-btn" data-action="add-ms-row">Add a step</button>
        </div>
-       ${modalActions(g ? "Save" : "Add goal")}
+       ${modalActions(g ? "Save" : "Add goal", g && "goal", g && g.id)}
      </form>`
   );
 }
@@ -2905,711 +1532,361 @@ function goalModal(g) {
 function eduModal(e) {
   const v = e || { title: "", provider: "", kind: "Course", status: "in-progress", progress: 0, startDate: "", targetDate: "", notes: "" };
   openModal(
-    `<div class="modal-head"><h3>${e ? "Edit learning entry" : "New learning entry"}</h3></div>
+    `${modalHead(e ? "Edit entry" : "New learning entry")}
      <form data-form="edu">
        <input type="hidden" name="id" value="${e ? esc(e.id) : ""}">
-       ${fld("Title", `<input type="text" name="title" required maxlength="200" value="${esc(v.title)}" placeholder="Degree, course, language, book…">`)}
+       ${fld("What", `<input type="text" name="title" required maxlength="200" value="${esc(v.title)}" autocomplete="off">`)}
        <div class="fld-row">
-         ${fld("Provider", `<input type="text" name="provider" maxlength="120" value="${esc(v.provider || "")}" placeholder="University, platform, author…">`)}
+         ${fld("School, site or author", `<input type="text" name="provider" maxlength="120" value="${esc(v.provider || "")}">`)}
          ${fld("Kind", selectHtml("kind", EDU_KINDS, v.kind))}
        </div>
        <div class="fld-row">
          ${fld("Status", selectHtml("status", EDU_STATUSES, v.status))}
-         ${fld("Begun", `<input type="date" name="startDate" value="${esc(v.startDate || "")}">`)}
-         ${fld("Aim date", `<input type="date" name="targetDate" value="${esc(v.targetDate || "")}">`)}
+         ${fld("Started", `<input type="date" name="startDate" value="${esc(v.startDate || "")}">`)}
+         ${fld("Target date", `<input type="date" name="targetDate" value="${esc(v.targetDate || "")}">`)}
        </div>
-       ${fld("Progress", `<input type="range" name="progress" min="0" max="100" step="5" value="${Number(v.progress) || 0}" data-out="edu-pct-out"><span class="range-out" id="edu-pct-out">${Number(v.progress) || 0}%</span>`)}
-       ${modalActions(e ? "Save" : "Add entry")}
+       ${fld("Progress", `<span class="range-row"><input type="range" name="progress" min="0" max="100" step="5" value="${Number(v.progress) || 0}" data-out="edu-pct-out"><output id="edu-pct-out">${Number(v.progress) || 0}%</output></span>`)}
+       ${modalActions(e ? "Save" : "Add", e && "edu", e && e.id)}
      </form>`
-  );
-}
-
-function aeroContextModal() {
-  const pack = aeroContextPack();
-  const enabled = state.data.settings.aeroSources || {};
-  const ids = ["today", "tracking", "library", "connect", "gmail", "profile"];
-  openModal(
-    `<div class="modal-head"><div><span class="settings-kicker">AERO CONTEXT</span><h3>What Aero can use</h3></div></div>
-     <p class="aero-modal-lede">This is the bounded context pack for the current turn. Disabled sources are not added to model prompts.</p>
-     <div class="aero-context-list">${ids.map(id => {
-       const source = pack.sources.find(item => item.id === id);
-       return `<article class="${enabled[id] === false ? "is-off" : ""}"><span>${esc(aeroSourceLabel(id))}</span><b>${enabled[id] === false ? "Off" : source ? "Available" : "Enabled, no current data"}</b><p>${esc(source ? source.detail : id === "gmail" ? "Connect Gmail and load Today to make recent metadata available." : "No recent items in this source.")}</p></article>`;
-     }).join("")}</div>
-     <div class="modal-actions"><button type="button" class="btn" data-action="modal-close">Close</button><button type="button" class="btn btn-primary" data-action="settings">Manage permissions</button></div>`,
-    "aero-context-modal"
   );
 }
 
 function aeroTeachModal() {
   openModal(
-    `<div class="modal-head"><div><span class="settings-kicker">TEACH AERO</span><h3>Make one thing explicit</h3></div></div>
-     <p class="aero-modal-lede">Explicit memories start active because you chose them. Inferred patterns never get that privilege automatically.</p>
-     <form data-form="aero-teach" class="aero-teach-form">
-       ${fld("Memory", `<textarea name="claim" required maxlength="800" rows="4" placeholder="When I say ‘research this’, compare the contribution, evidence, failure modes and what changes my decision."></textarea>`)}
+    `${modalHead("Add a memory")}
+     <form data-form="aero-teach">
+       ${fld("What should Aero remember?", `<textarea name="claim" required maxlength="800" rows="4"></textarea>`)}
        <div class="fld-row">
-         ${fld("Type", selectHtml("memoryType", [["procedural", "Procedure: how I do something"], ["semantic", "Preference or stable fact"], ["project", "Specific to a project"], ["episodic", "A past decision or event"]], "procedural"))}
-         ${fld("Scope", `<input type="text" name="scope" maxlength="100" value="global" placeholder="global or project name">`)}
+         ${fld("It is", selectHtml("memoryType", [["semantic", "A fact or preference"], ["procedural", "How I do something"], ["project", "About one project"], ["episodic", "Something that happened"]], "semantic"))}
+         ${fld("Applies to", `<input type="text" name="scope" maxlength="100" value="global">`, "“global”, or a project name.")}
        </div>
-       ${modalActions("Teach Aero")}
-     </form>`,
-    "aero-context-modal"
+       ${modalActions("Remember")}
+     </form>`
   );
 }
 
-function exportAeroTrainingExamples() {
-  const s = state.data.settings;
-  if (!s.aeroTrainingConsent) {
-    toast("Enable consented training export in Settings first");
-    return;
-  }
-  const examples = AeroCore.trainingExamples(state.data.aero, state.data.chat);
-  if (!examples.length) {
-    toast("Rate some successful Aero outcomes first");
-    return;
-  }
-  const blob = new Blob([examples.map(item => JSON.stringify(item)).join("\n") + "\n"], { type: "application/jsonl" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = "aero-consented-training-" + todayStr() + ".jsonl";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 3000);
-  toast(examples.length + " consented example" + (examples.length === 1 ? "" : "s") + " exported");
-}
+/* ---------------- settings ---------------- */
 
 function accountRowHtml() {
-  if (CLOUD_MODE && window.LyfeCloud && LyfeCloud.user) {
-    const u = LyfeCloud.user;
-    return `<div class="acct-row">
-      <div class="acct-info"><span class="acct-dot on"></span>
-        <div><b>${esc(u.name || "Signed in")}</b><span>${esc(u.email || "synced to your account")}</span></div></div>
-      <button type="button" class="btn btn-sm" data-action="sign-out">Sign out</button>
-    </div>`;
+  if (CLOUD_MODE) {
+    const u = window.LyfeCloud && LyfeCloud.user || { name: "", email: "" };
+    return `<div class="set-row"><div><b>${esc(u.name || "Signed in")}</b><small>${esc(u.email ? u.email + ". " : "")}Your tasks and notes are saved in this browser and in your account.</small></div>
+      <button type="button" class="btn btn-sm" data-action="sign-out">Sign out</button></div>
+      ${syncState === "signed-out" ? `<div class="set-row"><div><b>Your sign-in has expired</b><small>Changes are saved here and will sync after you sign in.</small></div><button type="button" class="btn btn-sm btn-primary" data-action="sign-in">Sign in again</button></div>` : ""}
+      ${guestWork() ? `<div class="set-row"><div><b>Guest work in this browser</b><small>${esc(workSummary(guestWork().data, guestWork().people.length))}</small></div><button type="button" class="btn btn-sm" data-action="guest-bring">Copy into my account</button></div>` : ""}`;
   }
-  const canSignIn = !!(window.LyfeCloud && LyfeCloud.configured);
-  return `<div class="acct-row">
-    <div class="acct-info"><span class="acct-dot"></span>
-      <div><b>Guest on this device</b><span>Everything stays in this browser only</span></div></div>
-    ${canSignIn ? `<button type="button" class="btn btn-sm" data-action="sign-in">Sign in to sync</button>` : ""}
-  </div>`;
+  return `<div class="set-row"><div><b>You are using Lyfe as a guest</b><small>Everything is saved in this browser, on this device. It is not sent to us.</small></div>
+    ${window.LyfeCloud && LyfeCloud.configured ? `<button type="button" class="btn btn-sm" data-action="sign-in">Sign in to sync</button>` : ""}</div>`;
 }
 
-function settingsModal() {
-  const s = state.data.settings;
-  const sources = s.aeroSources || {};
-  const proof = AeroCore.metrics(state.data.aero);
+function storageUse() {
+  let used = 0;
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("lyfe.")) used += k.length + localStorage.getItem(k).length; } } catch (e) { return ""; }
+  // browsers count characters here, and allow about five million for a site
+  return "Lyfe is using " + (used < 1e4 ? "less than 1%" : "about " + Math.max(1, Math.round(used / 52428.8)) + "%") + " of the space this browser allows.";
+}
+
+function settingsModal(section) {
+  const s = state.data.settings, sources = s.aeroSources || {};
   const vault = window.AeroKnowledge ? AeroKnowledge.stats() : { records: 0, sources: {} };
-  const vaultSources = Object.keys(vault.sources || {}).map(key => `${key} ${vault.sources[key]}`).join(" · ") || "No imports yet";
-  const falsePromotion = proof.falsePromotionRate == null ? "&mdash;" : Math.round(proof.falsePromotionRate * 100) + "%";
-  const groqReady = !!(window.LyfeCloud && LyfeCloud.configured && LyfeCloud.aeroGatewayEnabled && LyfeCloud.user);
-  const sourceToggle = (id, title, detail) => `<label class="aero-source-toggle"><input type="checkbox" name="source_${id}" ${sources[id] === false ? "" : "checked"}><span><b>${esc(title)}</b><small>${esc(detail)}</small></span></label>`;
+  const cloud = window.LyfeCloud, canGroq = !!(cloud && cloud.configured && cloud.aeroGatewayEnabled && cloud.user);
+  const check = (name, on, title, detail) => `<label class="settings-check"><input type="checkbox" name="${name}" ${on ? "checked" : ""}><span><b>${esc(title)}</b>${detail ? `<small>${esc(detail)}</small>` : ""}</span></label>`;
+  const memories = AeroCore.normalize(state.data.aero).memories.length;
+  const damaged = readDamaged();
   openModal(
-    `<div class="settings-hero"><div><span class="settings-kicker">LYFE · AERO</span><h3>Settings</h3><p>Account, context, models, and privacy.</p></div><img src="../assets/lyfe-aero.svg" alt=""></div>
+    `${modalHead("Settings")}
      <form data-form="settings" class="settings-form">
-       <section class="settings-section settings-account">
-         <div class="settings-section-copy"><span>01</span><div><h4>Account</h4><p>Your Lyfe identity and sync.</p></div></div>
-         <div>${accountRowHtml()}<a class="settings-inline-link" href="connect.html#profile">Open Connect profile →</a></div>
+       <section id="set-account"><h4>Your data</h4>
+         ${accountRowHtml()}
+         <div class="set-row"><div><b>Backup</b><small>One file with everything Lyfe keeps: tasks, events, notes, projects, goals, people, Aero chats and your Aerodeck drawing.${s.lastBackup ? " Last downloaded " + esc(timeAgo(s.lastBackup)) + "." : ""} ${esc(storageUse())}</small></div>
+           <span class="desk-actions"><button type="button" class="btn btn-sm btn-primary" data-action="export">Download backup</button><button type="button" class="btn btn-sm" data-action="import">Restore a backup</button></span></div>
+         <div class="set-row"><div><b>Bring in a file</b><small>A text or Markdown note, a saved email, a Slack day file or an Aero export.</small></div><button type="button" class="btn btn-sm" data-desk="import">Choose file</button></div>
+         ${damaged ? `<div class="set-row"><div><b>Unreadable copy found</b><small>Lyfe could not read an earlier save, so it was kept aside.</small></div><button type="button" class="btn btn-sm" data-action="damaged-save">Download it</button></div>` : ""}
        </section>
-       <section class="settings-section">
-         <div class="settings-section-copy"><span>02</span><div><h4>Aero context</h4><p>Choose what Aero may use.</p></div></div>
-         <div class="aero-source-controls">
-           ${sourceToggle("today", "Today", "Due items and the immediate plan")}
-           ${sourceToggle("tracking", "Tracking", "Tasks, projects, goals and work logs")}
-           ${sourceToggle("library", "Library", "Notes, docs and saved items")}
-           ${sourceToggle("connect", "Connect", "Contact notes and follow-ups")}
-           ${sourceToggle("gmail", "Gmail", "Recent sender, subject and snippet metadata only")}
-           ${sourceToggle("profile", "Profile", "The identity and goals you chose to add")}
-           ${sourceToggle("knowledge", "Knowledge vault", "ChatGPT, Gemini, and other files imported on this device")}
-           <p class="fld-note">Turning a source off keeps it out of Aero. It does not delete the source.</p>
+       <section><h4>Lyfe</h4>
+         ${fld("Your name", `<input type="text" name="name" maxlength="60" value="${esc(s.name || "")}" autocomplete="given-name">`)}
+         <div class="fld-row">
+           ${fld("Colours", selectHtml("theme", [["system", "Same as my device"], ["light", "Light"], ["dark", "Dark"], ["auto", "Light by day, dark by night"]], ["system", "auto", "light", "dark"].includes(s.theme) ? s.theme : "system"))}
+           ${fld("3/4 means", selectHtml("dateOrder", [["", "Decide from my device (" + (dateOrder() === "mdy" ? "4 March" : "3 April") + ")"], ["dmy", "3 April"], ["mdy", "4 March"]], s.dateOrder || ""))}
          </div>
+         ${check("alarmSound", s.alarmSound !== false, "Reminders make a sound")}
+         ${check("sound", s.sound === true, "Small sounds when I press things")}
+         ${check("keys", s.keys !== false, "Keyboard shortcuts", "N adds something, / searches, ? lists them all.")}
+         <p class="fld-note">Extra sections. Each also shows by itself once it holds something.</p>
+         ${OPTIONAL_SECTIONS.slice(0, 3).map(([id, label, , detail]) => check("section_" + id, s.sections[id] === true, label, detail)).join("")}
+         <div class="desk-actions"><button type="button" class="quiet-btn" data-action="nav" data-view="profile">About you</button><button type="button" class="quiet-btn" data-action="shortcuts">All keyboard shortcuts</button></div>
        </section>
-       <section class="settings-section settings-knowledge">
-         <div class="settings-section-copy"><span>03</span><div><h4>Knowledge vault</h4><p>Bring your past AI work into Aero.</p></div></div>
-         <div class="settings-stack">
-           <div class="knowledge-status"><span><b>${vault.records}</b><small>local records</small></span><p>${esc(vaultSources)}</p></div>
-           <div class="settings-data-actions"><button type="button" class="btn btn-primary" data-action="aero-import-knowledge">Import files</button>${vault.records ? `<button type="button" class="btn btn-danger" data-action="aero-clear-knowledge">Clear vault</button>` : ""}</div>
-           <input id="aero-knowledge-input" type="file" accept=".json,.html,.htm,.txt,.md,application/json,text/html,text/plain" multiple hidden>
-           <p class="fld-note">Select extracted ChatGPT <b>conversations.json</b>, Gemini Takeout JSON/HTML, or text and Markdown files. Imports stay in this browser and are not synced.</p>
+       <section id="set-aero"><h4>Aero</h4>
+         <p class="fld-note">Aero is the assistant in Lyfe. It suggests changes and waits for you to accept them. Choose what it may read.</p>
+         <div class="check-grid">
+           ${check("source_today", sources.today !== false, "Today", "What is due")}
+           ${check("source_tracking", sources.tracking !== false, "Tasks", "Tasks, projects, goals and work log")}
+           ${check("source_library", sources.library !== false, "Notes", "Notes, docs and saved items")}
+           ${check("source_connect", sources.connect !== false, "People", "Contact notes and follow-ups")}
+           ${check("source_gmail", sources.gmail !== false, "Gmail", "Sender, subject and preview, only if connected")}
+           ${check("source_profile", sources.profile !== false, "Profile", "What you wrote in About you")}
+           ${check("source_knowledge", sources.knowledge !== false, "Imported chats", "Files you imported below")}
          </div>
-       </section>
-       <section class="settings-section">
-         <div class="settings-section-copy"><span>04</span><div><h4>Memory</h4><p>Aero keeps only useful, reviewable patterns.</p></div></div>
-         <div class="settings-stack">
-           <div class="aero-eval-strip"><div><b>${proof.scored}</b><span>results rated</span></div><div><b>${proof.compressionSamples}</b><span>successful repeats</span></div><div><b>${falsePromotion}</b><span>bad memory</span></div><div><b>${proof.proofReady ? "Working" : "Learning"}</b><span>proof status</span></div></div>
-           <label class="settings-check"><input type="checkbox" name="aeroLocalLearning" ${s.aeroLocalLearning !== false ? "checked" : ""}><span><b>Learn from successful outcomes</b><small>Track what worked and how much explaining it took.</small></span></label>
-           <label class="settings-check"><input type="checkbox" name="aeroTrainingConsent" ${s.aeroTrainingConsent ? "checked" : ""}><span><b>Allow manual example export</b><small>Only results you marked helpful. Never automatic.</small></span></label>
-           <div class="settings-data-actions"><button type="button" class="btn" data-action="aero-teach">Teach Aero</button><button type="button" class="btn" data-action="aero-training-export">Export consented examples</button><button type="button" class="btn btn-danger" data-action="aero-reset">Reset Aero memory</button></div>
-         </div>
-       </section>
-       <section class="settings-section settings-gmail">
-         <div class="settings-section-copy"><span>05</span><div><h4>Connections</h4><p>Connected is separate from allowed.</p></div></div>
-         <div class="settings-integration-row"><span class="gmail-g">G</span><div><b>${window.LyfeCloud && LyfeCloud.gmailToken ? "Gmail connected" : "Gmail not connected"}</b><small>Read-only metadata and snippets. Nothing is saved to Library unless you choose Save.</small></div><button type="button" class="btn" data-action="gmail-connect">${window.LyfeCloud && LyfeCloud.gmailToken ? "Reconnect" : "Connect Gmail"}</button></div>
-       </section>
-       <section class="settings-section">
-         <div class="settings-section-copy"><span>06</span><div><h4>Model routing</h4><p>Aero chooses an engine; Aero remains the system.</p></div></div>
-         <div class="settings-stack">
-           ${fld("Routing mode", selectHtml("provider", [["auto", "Automatic · local first"], ["ollama", "Ollama only"], ["groq", "Groq for cloud-safe prompts"], ["offline", "Built-in tools only"]], ["auto", "ollama", "groq", "offline"].includes(s.provider) ? s.provider : "auto"))}
-           <label class="settings-check"><input type="checkbox" name="aeroCloudEnabled" ${s.aeroCloudEnabled ? "checked" : ""}><span><b>Use free Groq for cloud-safe prompts</b><small>Sends only the current prompt. Lyfe context stays local. If free capacity runs out, Aero falls back locally instead of charging.</small></span></label>
+         <div class="set-row"><div><b>Memory</b><small>${memories ? memories + (memories === 1 ? " thing" : " things") + " Aero remembers." : "Nothing remembered yet."}</small></div><span class="desk-actions"><button type="button" class="btn btn-sm" data-desk="memory">Review</button>${memories ? `<button type="button" class="btn btn-sm" data-action="aero-reset">Forget all</button>` : ""}</span></div>
+         <div class="set-row"><div><b>Imported chats</b><small>${vault.records ? vault.records + (vault.records === 1 ? " record" : " records") + " on this device." : "ChatGPT conversations.json, Gemini Takeout, text or Markdown."} Imports stay on this device and are not in the backup.</small></div><span class="desk-actions"><button type="button" class="btn btn-sm" data-action="aero-import-knowledge">Import</button>${vault.records ? `<button type="button" class="btn btn-sm" data-action="aero-clear-knowledge">Clear</button>` : ""}</span></div>
+         <input id="aero-knowledge-input" type="file" accept=".json,.html,.htm,.txt,.md,application/json,text/html,text/plain" multiple hidden>
+         ${cloud && cloud.configured ? `<div class="set-row"><div><b>Gmail</b><small>${cloud.gmailToken ? "Connected for this session." : "Shows recent messages on Today. Read only."}</small></div><button type="button" class="btn btn-sm" data-action="gmail-connect">${cloud.gmailToken ? "Reconnect" : "Connect"}</button></div>` : ""}
+         <details class="more-fields" ${s.provider === "ollama" || s.aeroCloudEnabled ? "open" : ""}><summary>Connect a language model</summary>
+           <p class="fld-note">Aero plans, adds and looks things up without a model. A model lets it answer open questions.</p>
+           ${fld("Use", selectHtml("provider", [["auto", "Built-in planner"], ["ollama", "A model on this computer, through Ollama"], ...(canGroq || s.provider === "groq" ? [["groq", "Cloud model through Groq"]] : [])], s.provider === "offline" ? "auto" : s.provider))}
            <div class="fld-row">
-             ${fld("Ollama address", `<input type="text" name="ollamaUrl" value="${esc(s.ollamaUrl || "http://localhost:11434")}" placeholder="http://localhost:11434">`)}
-             ${fld("Ollama model", `<input type="text" name="ollamaModel" value="${esc(s.ollamaModel || "qwen3:8b")}" placeholder="qwen3:8b">`)}
+             ${fld("Ollama address", `<input type="text" name="ollamaUrl" value="${esc(s.ollamaUrl || "http://localhost:11434")}" inputmode="url">`)}
+             ${fld("Ollama model", `<input type="text" name="ollamaModel" value="${esc(s.ollamaModel || "qwen3:8b")}">`)}
            </div>
-           <div class="model-route-grid"><article><b>Aero local</b><span>Built-in · ready</span></article><article><b>Ollama</b><span>Private local model</span></article><article><b>Groq GPT-OSS</b><span>${groqReady ? "Free protected gateway available" : "Free route · sign in to enable"}</span></article><article><b>GPT / Codex</b><span>History import ready · live bridge not connected</span></article><article><b>Gemini</b><span>History import ready · live bridge not connected</span></article><article><b>Inkling</b><span>Evaluated · multimodal specialist candidate</span></article></div>
-           <div class="settings-data-actions"><button type="button" class="btn" data-action="ollama-test">Test local model</button><button type="button" class="btn" data-action="groq-test">Test Groq route</button></div>
-           <p class="fld-note">Private and workspace requests stay local even when Groq is enabled. Aero never treats a consumer AI subscription as API access.</p>
-         </div>
+           ${canGroq || s.aeroCloudEnabled ? check("aeroCloudEnabled", s.aeroCloudEnabled, "Allow the cloud model", "Sends only the message you type and the date. Your tasks, notes, contacts, memory and earlier messages are never sent.") : ""}
+           <div class="desk-actions"><button type="button" class="btn btn-sm" data-action="ollama-test">Test Ollama</button>${canGroq ? `<button type="button" class="btn btn-sm" data-action="groq-test">Test cloud model</button>` : ""}</div>
+         </details>
        </section>
-       <section class="settings-section">
-         <div class="settings-section-copy"><span>07</span><div><h4>Personal & display</h4><p>Profile basics and appearance.</p></div></div>
-         <div><div class="fld-row">${fld("Your name", `<input type="text" name="name" maxlength="60" value="${esc(s.name || "")}" placeholder="How Aero greets you">`)}${fld("Appearance", selectHtml("theme", [["auto", "Follow the time"], ["light", "Crystal light"], ["dark", "Orbit dark"]], s.theme === "day" ? "light" : s.theme === "night" ? "dark" : (["auto", "light", "dark"].includes(s.theme) ? s.theme : "auto")))}${fld("Interface sounds", selectHtml("sound", [["on", "On"], ["off", "Off"]], s.sound === false ? "off" : "on"))}</div><div class="fld-row">${fld("Age (optional)", `<input type="number" name="age" min="1" max="120" value="${esc(s.age || "")}" placeholder="Only if useful to you">`)}${fld("Country (optional)", `<input type="text" name="country" maxlength="56" value="${esc(s.country || "")}" placeholder="Used for your profile">`)}</div></div>
-       </section>
-       <section class="settings-section settings-data">
-         <div class="settings-section-copy"><span>08</span><div><h4>Backups</h4><p>Download or restore Lyfe data.</p></div></div>
-         <div><p class="settings-data-note">${CLOUD_MODE ? "Your account is synced and also cached on this device for offline use." : "You are using Lyfe on this device. A backup is the easiest way to move or protect it."}</p><div class="settings-data-actions"><button type="button" class="btn" data-action="export">Download backup</button><button type="button" class="btn" data-action="import">Restore backup</button></div></div>
-       </section>
-       ${modalActions("Save settings")}
+       <section><h4>More in Lyfe</h4><div class="desk-actions"><a class="quiet-btn" href="/lyfe/people.html">People</a><a class="quiet-btn" href="/lyfe/connect.html">Connect</a><a class="quiet-btn" href="/aerodeck/">Aerodeck</a><a class="quiet-btn" href="/lyfe/privacy.html">Privacy</a></div></section>
+       <div class="modal-actions"><small>Changes are saved as you make them.</small><button type="submit" class="btn btn-primary">Done</button></div>
      </form>`,
     "settings-modal"
   );
+  if (section) document.getElementById("set-" + section)?.scrollIntoView();
+}
+
+function shortcutsModal() {
+  const rows = [["N", "Add something"], ["/ or Ctrl K", "Search"], ["Ctrl Z", "Undo"], ["1 to 4", "Today, Calendar, Tasks, Notes"], ["Up, Down", "Move between items in a list"], ["Enter", "Open the item"], ["X", "Mark it done"], ["S", "Move it to another day"], ["Alt Up, Alt Down", "Change its place in the list"], ["Delete", "Delete it"], ["Arrow keys", "Move between days in the calendar"], ["Esc", "Close"]];
+  openModal(`${modalHead("Keyboard shortcuts")}<dl class="keys">${rows.map(([k, what]) => `<div><dt>${k}</dt><dd>${what}</dd></div>`).join("")}</dl>`);
 }
 
 function viewSaved() {
   const items = state.data.saved.slice().sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
-  const body = items.length ? `<div class="saved-library-grid">${items.map(item => `
-    <article class="saved-library-card panel">
-      <header><span>${esc(item.source || "Saved")}</span><time>${esc(timeAgo(item.savedAt))}</time></header>
-      <h2>${esc(item.title || "Untitled")}</h2>
-      ${item.body ? `<p>${esc(String(item.body).slice(0, 360))}</p>` : ""}
-      <footer><span>${esc(item.kind || "item")}</span><button class="linklike danger" type="button" data-action="delete-saved" data-id="${esc(item.id)}">Remove</button></footer>
-    </article>`).join("")}</div>` : `<section class="panel saved-library-empty"><span class="eyebrow">SAVED</span><h2>Useful, not urgent.</h2><p>Keep emails, posts, files, and opportunities here.</p><a class="btn" href="connect.html#plans">Open Connect →</a></section>`;
-  return pageHead("Saved", `<a class="btn" href="connect.html#plans">Open Connect →</a>`) + body;
+  return `<div class="page">${pageHead("Saved")}${items.length ? `<div class="cards">${items.map(item => `<article class="card"><div class="card-top"><h2>${esc(item.title || "Untitled")}</h2><span class="row-actions"><button type="button" class="icon-btn" data-action="delete-saved" data-id="${esc(item.id)}" aria-label="Delete ${esc(item.title || "saved item")}" title="Delete">${deskIcon("close")}</button></span></div>
+      ${item.body ? `<p class="card-desc">${esc(String(item.body).slice(0, 360))}</p>` : ""}<div class="card-foot"><span>${esc(item.source || "Saved")}</span><span>${esc(timeAgo(item.savedAt))}</span></div></article>`).join("")}</div>`
+    : emptyState("Nothing saved yet", "Emails you save from Gmail on Today are kept here.")}</div>`;
 }
 
 /* ---------------- export / import ---------------- */
 
-function doExport() {
-  const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+function download(name, text, type) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "lyfe-backup-" + todayStr() + ".json";
+  a.href = URL.createObjectURL(new Blob([text], { type: type || "application/json" }));
+  a.download = name;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-  toast("Backup downloaded");
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 
-function handleImportFile(input) {
+/* Everything Lyfe keeps, follow-ups included. The extra fields are ignored by
+   older versions, so the file opens there too. */
+const DRAWING_KEY = "sonne.aerodeck.drawing.1";
+function backupText() {
+  flushPad();
+  const drawing = readKey(DRAWING_KEY);
+  return JSON.stringify(Object.assign({}, state.data, { app: "Lyfe", exportedAt: new Date().toISOString(), contacts: peopleList() },
+    Array.isArray(drawing) && drawing.length ? { aerodeck: drawing } : {}), null, 2);
+}
+function doExport() {
+  download("lyfe-backup-" + todayStr() + ".json", backupText());
+  state.data.settings.lastBackup = Date.now();
+  save();
+  toast("Backup downloaded: " + workSummary(state.data, peopleList().length));
+  if (state.view === "today" && !document.querySelector("#modal-root .overlay")) render();
+}
+
+function readDamaged() {
+  try { return localStorage.getItem(ACTIVE_KEY + ".damaged"); } catch (e) { return null; }
+}
+
+/* Read a backup file fully before anything changes. */
+function readBackup(text) {
+  let obj = null;
+  try { obj = JSON.parse(text); } catch (e) { return null; }
+  if (!obj || typeof obj !== "object" || !LEDGER_LISTS.some(k => Array.isArray(obj[k]))) return null;
+  const data = normalize(obj), people = (Array.isArray(obj.contacts) ? obj.contacts : []).filter(p => p && typeof p.name === "string" && p.name.trim())
+    .slice(0, 5000).map(p => ({ id: String(p.id || uid()), name: p.name.slice(0, 120), email: String(p.email || "").slice(0, 200), project: String(p.project || "").slice(0, 140), note: String(p.note || "").slice(0, 4000), date: realDate(p.date) || "" }));
+  delete data.app; delete data.exportedAt; delete data.aerodeck;
+  return { data, people, hasPeople: Array.isArray(obj.contacts), drawing: Array.isArray(obj.aerodeck) ? obj.aerodeck : null, when: Date.parse(obj.exportedAt) || obj.savedAt || 0 };
+}
+
+let pendingImport = null;
+async function handleImportFile(input) {
   const file = input.files && input.files[0];
   input.value = "";
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    let obj = null;
-    try { obj = JSON.parse(String(reader.result)); } catch (e) { /* handled below */ }
-    const keys = ["tasks", "projects", "goals", "education", "worklog", "notes", "docs", "saved", "chat"];
-    if (!obj || typeof obj !== "object" || !keys.some(k => Array.isArray(obj[k]))) {
-      toast("That's not a Lyfe backup file");
-      return;
-    }
-    confirmDialog(
-      "Importing will replace everything currently in Lyfe with the contents of this file.",
-      () => {
-        state.data = normalize(obj);
-        state.noteId = null;
-        state.docId = null;
-        applyTheme();
-        save(true); // deliberate replace - force past the revision guard
-        render();
-        toast("Backup restored");
-      },
-      "Replace"
-    );
+  const found = readBackup(await file.text().catch(() => ""));
+  if (!found) { toast("That file is not a Lyfe backup. Nothing was changed."); return; }
+  pendingImport = found;
+  const here = workCount(state.data) + peopleList().length;
+  openModal(`${modalHead("Restore a backup")}
+    <p class="confirm-msg">This file holds ${esc(workSummary(found.data, found.people.length))}${found.when ? ", saved " + esc(fmtShortFromDate(new Date(found.when))) : ""}.</p>
+    ${here ? `<p class="confirm-msg">Lyfe has ${esc(workSummary(state.data, peopleList().length))} now.</p>` : ""}
+    <div class="choice-list">
+      <button type="button" class="btn btn-primary" data-action="import-add">${here ? "Add to what I have" : "Restore"}</button>
+      ${here ? `<button type="button" class="btn" data-action="import-replace">Replace everything</button>` : ""}
+      <button type="button" class="btn" data-action="modal-close">Cancel</button>
+    </div><p class="fld-note">You can undo either one.</p>`);
+}
+
+function applyImport(replace) {
+  const found = pendingImport;
+  pendingImport = null;
+  closeModal();
+  if (!found) return;
+  const before = JSON.stringify(state.data), peopleBefore = JSON.stringify(peopleList()), rev = state.data.rev, drawingBefore = localStorage.getItem(DRAWING_KEY);
+  if (replace) state.data = found.data;
+  else {
+    const mine = state.data;
+    state.data = LyfeLedger.merge(mine, Object.assign({}, found.data, { settings: {}, savedAt: 0 }), null);
+    state.data.settings = mine.settings;
+  }
+  state.data.rev = rev;
+  const back = () => {
+    const kept = state.data.rev;
+    state.data = normalize(JSON.parse(before));
+    state.data.rev = kept;
+    try {
+      changePeople(list => { list.splice(0, list.length, ...JSON.parse(peopleBefore)); });
+      if (drawingBefore === null) localStorage.removeItem(DRAWING_KEY); else localStorage.setItem(DRAWING_KEY, drawingBefore);
+    } catch (e) { /* reported by the save below */ }
+    applyTheme();
+    save();
   };
-  reader.readAsText(file);
-}
-
-/* ---------------- render ---------------- */
-
-function syncScrollProgress() {
-  const root = document.documentElement;
-  const max = Math.max(0, root.scrollHeight - window.innerHeight);
-  root.style.setProperty("--scroll-progress", max ? String(Math.min(1, Math.max(0, window.scrollY / max))) : "0");
-}
-
-let scrollProgressFrame = 0;
-window.addEventListener("scroll", () => {
-  if (scrollProgressFrame) return;
-  scrollProgressFrame = requestAnimationFrame(() => {
-    scrollProgressFrame = 0;
-    syncScrollProgress();
-  });
-}, { passive: true });
-
-/* the app's one logo: a half sun on the horizon whose rays ARE the nav -
-   one ray per section, the lit ray sweeps as you move through the app */
-function sunNav() {
-  const cx = 100, cy = 100, r1 = 40, r2 = 76;
-  const step = 180 / VIEWS.length;
-  const rays = VIEWS.map((v, i) => {
-    const a = (180 - (i + 0.5) * step) * Math.PI / 180;
-    const x1 = (cx + Math.cos(a) * r1).toFixed(1), y1 = (cy - Math.sin(a) * r1).toFixed(1);
-    const x2 = (cx + Math.cos(a) * r2).toFixed(1), y2 = (cy - Math.sin(a) * r2).toFixed(1);
-    const active = topSectionOf(state.view) === v.id;
-    const ping = v.id === "sol" && state.unread > 0;
-    return `<g class="ray ${active ? "active" : ""} ${ping ? "ping" : ""}" data-action="nav" data-view="${v.id}" data-raylabel="${esc(v.label)}">
-      <line class="ray-hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
-      <line class="ray-line" pathLength="100" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
-      <title>${esc(v.label)}</title>
-    </g>`;
-  }).join("");
-  const activeLabel = (VIEWS.find(v => v.id === topSectionOf(state.view)) || VIEWS[0]).label;
-  return `<div class="sunnav">
-    <svg viewBox="0 0 200 106" aria-label="Sun navigation">
-      <path class="sun-disc" d="M 70 100 A 30 30 0 0 1 130 100"/>
-      <line class="horizon" x1="12" y1="100" x2="188" y2="100"/>
-      ${rays}
-    </svg>
-    <div class="sunnav-foot">
-      <button class="brand-mark" data-action="nav" data-view="today">Lyfe</button>
-      <span id="sunnav-label">${esc(activeLabel)}</span>
-    </div>
-  </div>`;
-}
-
-function hudHtml() {
-  const g = state.data.game || { xp: 0, streak: 0 };
-  const li = levelInfo();
-  return `<div class="hud" data-action="nav" data-view="today" title="Level ${li.lvl + 1} · ${li.xp} XP · ${g.streak || 0} day streak">
-    <div class="hud-top">
-      <span class="hud-lvl">LVL ${String(li.lvl + 1).padStart(2, "0")} · ${esc(li.name)}</span>
-      <span class="hud-streak">${(g.streak || 0) > 0 ? "▲ " + g.streak : "▲ 0"}</span>
-    </div>
-    <div class="hud-bar"><i style="width:${li.pct}%"></i></div>
-    <div class="hud-xp">${li.into} / ${li.need} XP</div>
-  </div>`;
-}
-
-function renderNav() {
-  const openCt = state.data.tasks.filter(x => x.status !== "done").length;
-  const connectActivity = connectSummary();
-  const connectNav = `<a class="nav-item nav-connect" href="connect.html" aria-label="Open Lyfe Connect">
-    <span class="nav-connect-mark"><img src="../assets/lyfe_connect_logo.svg" alt=""></span>
-    <span>Connect</span>
-    ${connectActivity.unread ? `<span class="nav-count">${connectActivity.unread}</span>` : `<span class="nav-connect-pulse" aria-hidden="true"></span>`}
-  </a>`;
-  document.getElementById("nav").innerHTML = '<button class="lyfe-word" data-action="nav" data-view="today"><img src="../assets/lyfe.svg" alt="">Lyfe</button>' + VIEWS.map(v => `
-    <button class="nav-item ${topSectionOf(state.view) === v.id ? "active" : ""}" data-action="nav" data-view="${v.id}">
-      ${icon(v.id, "nav-ic")}
-      <span>${v.label}</span>
-      ${v.id === "tracking" && openCt ? `<span class="nav-count">${openCt}</span>` : ""}
-      ${v.id === "sol" && state.unread > 0 ? `<span class="nav-dot" title="${state.unread} new"></span>` : ""}
-    </button>${v.id === "sol" ? connectNav : ""}`).join("");
-}
-
-/* ray hover shows the section name under the sun */
-document.addEventListener("mouseover", (e) => {
-  const ray = e.target.closest ? e.target.closest("[data-raylabel]") : null;
-  const lab = document.getElementById("sunnav-label");
-  if (ray && lab) lab.textContent = ray.dataset.raylabel;
-});
-document.addEventListener("mouseout", (e) => {
-  const ray = e.target.closest ? e.target.closest("[data-raylabel]") : null;
-  const lab = document.getElementById("sunnav-label");
-  if (ray && lab) lab.textContent = (VIEWS.find(v => v.id === topSectionOf(state.view)) || VIEWS[0]).label;
-});
-
-/* ---------------- motion engine: scramble + scroll reveal ---------------- */
-
-const SCRAMBLE_CHARS = "ABCDEFGHKMNPRSTVXZ0123456789/\\<>*#";
-
-function scrambleEl(el) {
-  if (reducedMotionMedia() || el.dataset.scrambled) return;
-  const target = el.textContent;
-  el.dataset.scrambled = "1";
-  let frame = 0;
-  const total = target.length * 2 + 6;
-  const timer = setInterval(() => {
-    frame++;
-    el.textContent = target.split("").map((ch, i) => {
-      if (ch === " ") return " ";
-      if (frame >= i * 2) return ch;
-      return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
-    }).join("");
-    if (frame >= total) { clearInterval(timer); el.textContent = target; }
-  }, 26);
-  // safety: never leave text scrambled (guards against background-tab throttling)
-  setTimeout(() => { clearInterval(timer); if (el.isConnected) el.textContent = target; }, 1400);
-}
-
-function reducedMotionMedia() {
-  return typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-let revealObserver = null;
-function initReveal(root) {
-  if (reducedMotionMedia()) {
-    (root || document).querySelectorAll("[data-reveal]").forEach(el => el.classList.add("in"));
-    (root || document).querySelectorAll("[data-scramble]").forEach(scrambleEl);
-    return;
-  }
-  if (revealObserver) revealObserver.disconnect();
-  revealObserver = new IntersectionObserver((entries) => {
-    for (const en of entries) {
-      if (en.isIntersecting) {
-        en.target.classList.add("in");
-        if (en.target.hasAttribute("data-scramble")) scrambleEl(en.target);
-        revealObserver.unobserve(en.target);
-      }
-    }
-  }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-  (root || document).querySelectorAll("[data-reveal], [data-scramble]").forEach(el => {
-    // things already on screen at load reveal immediately (no pop-in flicker)
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight * 0.92 && r.bottom > 0) {
-      el.classList.add("in");
-      if (el.hasAttribute("data-scramble")) scrambleEl(el);
-    } else {
-      revealObserver.observe(el);
-    }
-  });
-}
-
-/* ---------------- gamification ---------------- */
-
-const LEVELS = ["Drifter", "Spark", "Ember", "Comet", "Nova", "Pulsar", "Quasar", "Supernova"];
-
-function levelInfo() {
-  const xp = (state.data.game && state.data.game.xp) || 0;
-  // each level costs a bit more: 0,100,250,450,700,1000,1350,1750...
-  let lvl = 0, need = 100, acc = 0;
-  while (xp >= acc + need && lvl < LEVELS.length - 1) { acc += need; lvl++; need += 50; }
-  const into = xp - acc;
-  return { lvl, name: LEVELS[lvl], into, need, pct: Math.round(into / need * 100), xp };
-}
-
-function awardXp(n) {
-  const g = state.data.game;
-  const before = levelInfo().lvl;
-  g.xp = Math.max(0, (g.xp || 0) + n);
-  const after = levelInfo();
-  if (after.lvl > before) {
-    toast("LEVEL UP  ·  " + after.name.toUpperCase());
-    launchAce("LEVEL UP", after.name);
-  }
-}
-
-function touchStreak() {
-  const g = state.data.game;
-  const t = todayStr();
-  if (g.lastActiveDay === t) return;
-  g.streak = (g.lastActiveDay === addDaysISO(t, -1)) ? (g.streak || 0) + 1 : 1;
-  g.lastActiveDay = t;
-  if (g.streak > (g.bestStreak || 0)) g.bestStreak = g.streak;
-}
-
-/* count today's finished tasks - drives the daily tracker + ace moment */
-function doneTodayCount() {
-  const t = todayStr();
-  return state.data.tasks.filter(x => x.status === "done" && x.completedAt && isoOf(new Date(x.completedAt)) === t).length;
-}
-
-function onTaskCompleted(title) {
-  awardXp(15);
-  touchStreak();
-  const openLeft = state.data.tasks.filter(x => x.status !== "done" && x.due && x.due <= todayStr()).length;
-  const doneN = doneTodayCount();
-  save();
-  // ACE moment: cleared the last of today's due tasks, or a big daily haul
-  if ((openLeft === 0 && doneN >= 3) || doneN === 5) {
-    launchAce("ACE", "day cleared · +" + doneN);
-  } else {
-    launchCompletion(title);
-  }
-}
-
-/* Valorant-style ACE flash */
-function launchAce(word, sub) {
-  const old = document.getElementById("ace-fx");
-  if (old) old.remove();
-  const fx = document.createElement("div");
-  fx.id = "ace-fx";
-  fx.innerHTML = `<div class="ace-bar top"></div><div class="ace-bar bottom"></div>
-    <div class="ace-word" data-word="${esc(word)}">${esc(word)}</div>
-    <div class="ace-sub">${esc(sub || "")}</div>
-    <div class="ace-rays">${Array.from({ length: 12 }, (_, i) => `<i style="--r:${i * 30}deg"></i>`).join("")}</div>`;
-  document.body.appendChild(fx);
-  playAceTone();
-  setTimeout(() => fx.remove(), 2100);
-}
-
-function playAceTone() {
-  if (!(state.data.settings.sound !== false)) return;
   try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
-    const g = ctx.createGain();
-    g.connect(ctx.destination);
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.1);
-    [261.6, 329.6, 392, 523.3, 659.3].forEach((f, i) => {
-      const o = ctx.createOscillator();
-      o.type = i > 2 ? "sine" : "sawtooth";
-      o.frequency.value = f;
-      o.connect(g);
-      o.start(ctx.currentTime + i * 0.08);
-      o.stop(ctx.currentTime + 1.15);
+    if (found.hasPeople) changePeople(list => {
+      if (replace) list.splice(0, list.length, ...found.people);
+      else { const have = new Set(list.map(p => p.id)); list.push(...found.people.filter(p => !have.has(p.id))); }
     });
-    setTimeout(() => ctx.close(), 1400);
-  } catch (e) { /* audio is a bonus */ }
+    if (found.drawing && (replace || drawingBefore === null)) localStorage.setItem(DRAWING_KEY, JSON.stringify(found.drawing));
+  } catch (e) { saveProblem = true; }
+  state.noteId = state.docId = null;
+  applyTheme();
+  if (!save(false, true) || saveProblem) { back(); render(); toast("There is not enough room for that backup, so nothing was changed."); return; }
+  pushUndo(back);
+  render();
+  toast(replace ? "Backup restored" : "Backup added", { undo: true });
 }
-
-/* tag headings + blocks so cybercore reveal/scramble apply everywhere without
-   hand-editing every view template */
-let renderedView = null;
-
-function autoDecorate(root, sameView) {
-  // scramble decode only on a fresh view entrance - not on every little re-render
-  if (!sameView) {
-    const h1 = root.querySelector(".page-head h1, .wander-copy h1");
-    if (h1 && h1.children.length === 0 && !h1.hasAttribute("data-scramble")) h1.setAttribute("data-scramble", "");
-    root.querySelectorAll(".kicker, .home-index, .section-number, .eyebrow, .wander-meta span:first-child")
-      .forEach(k => { if (k.children.length === 0 && k.textContent.length <= 40) k.setAttribute("data-scramble", ""); });
-  }
-  let i = 0;
-  root.querySelectorAll(
-    "#main > .view-anim > section, .cards > .card, .stack > *, .cols > *, .panel, .wander-hero, .fact-panel, .daily-ring-wrap"
-  ).forEach(el => {
-    if (el.closest("[data-reveal]") || el.hasAttribute("data-reveal")) return;
-    el.setAttribute("data-reveal", "");
-    el.style.setProperty("--rd", (Math.min(i, 6) * 0.06) + "s");
-    i++;
-  });
-}
-
-/* ---------------- real-time sky: sun rises, arcs, reddens at dusk, moon at night ---------------- */
-function lerp(a, b, t) { return a + (b - a) * t; }
-function skyRGB(t, isMoon) {
-  if (isMoon) return [223, 230, 245];
-  const stops = [[0, [255, 198, 94]], [0.16, [255, 244, 207]], [0.68, [255, 244, 207]], [0.86, [255, 171, 82]], [1, [255, 74, 46]]];
-  const tc = Math.max(0, Math.min(1, t));
-  for (let i = 1; i < stops.length; i++) {
-    if (tc <= stops[i][0]) {
-      const [t0, c0] = stops[i - 1], [t1, c1] = stops[i];
-      const k = (tc - t0) / ((t1 - t0) || 1);
-      return c0.map((v, j) => Math.round(lerp(v, c1[j], k)));
-    }
-  }
-  return [255, 74, 46];
-}
-function skyState(date) {
-  const d = date || new Date();
-  const h = d.getHours() + d.getMinutes() / 60;
-  const RISE = 6, SET = 19;
-  const isDay = h >= RISE && h < SET;
-  let t, isMoon = false;
-  if (isDay) {
-    t = (h - RISE) / (SET - RISE);
-  } else {
-    isMoon = true;
-    const hn = h < RISE ? h + 24 : h;      // 19..30
-    t = (hn - SET) / (24 + RISE - SET);    // 0 at sunset .. 1 at sunrise
-  }
-  const x = 6 + t * 88;
-  const y = 60 - Math.sin(Math.max(0, Math.min(1, t)) * Math.PI) * 47;  // horizon -> high -> horizon
-  const rgb = skyRGB(t, isMoon);
-  return { x, y, col: `rgb(${rgb.join(",")})`, isMoon, t };
-}
-function tickSky() {
-  const el = document.getElementById("sky-body");
-  if (!el) return;
-  const s = skyState();
-  el.style.left = s.x.toFixed(1) + "%";
-  el.style.top = s.y.toFixed(1) + "%";
-  el.style.setProperty("--sky-col", s.col);
-  el.classList.toggle("is-moon", s.isMoon);
-  const glow = document.getElementById("grid-glow-line");
-  if (glow) glow.style.setProperty("--glow-col", s.col);
-}
-/* keep the sky + auto theme moving in real time */
-setInterval(() => {
-  tickSky();
-  if ((state.data.settings.theme || "auto") === "auto") {
-    const want = autoThemeMode();
-    if (document.documentElement.getAttribute("data-theme") !== want) { applyTheme(); render(); }
-  }
-}, 30000);
 
 /* ---------------- render ---------------- */
+
+function renderNav() { deskNav(); }
+
+function viewHtml(view) {
+  switch (view) {
+    case "sol":       return viewSol();
+    case "calendar":  return viewCalendar();
+    case "tasks":     return viewTasks();
+    case "projects":  return viewProjects();
+    case "goals":     return viewGoals();
+    case "education": return viewEducation();
+    case "work":      return viewWork();
+    case "notes":     return viewPad("notes");
+    case "docs":      return viewPad("docs");
+    case "saved":     return viewSaved();
+    case "profile":   return viewProfile();
+    default:          return viewToday();
+  }
+}
+
+/* Redrawing must not move the keyboard: remember what was focused by what it
+   does, and find it again in the new markup. */
+function focusMark(main) {
+  const el = document.activeElement;
+  if (!el || el === main || !main.contains(el)) return null;
+  const mark = ["data-action", "data-desk", "data-view", "data-id", "data-day", "data-step", "data-v", "data-kind", "data-mid", "name", "id"]
+    .filter(a => el.hasAttribute(a)).map(a => `[${a}="${CSS.escape(el.getAttribute(a))}"]`).join("");
+  const row = el.closest(".task[data-id]"), rows = row ? [...main.querySelectorAll(".task[data-id]")] : [];
+  return { mark: el.classList.contains("grip") && row ? `.task[data-id="${CSS.escape(row.dataset.id)}"] .grip` : mark, at: rows.indexOf(row) };
+}
+function focusBack(main, was) {
+  if (!was) return;
+  let el = was.mark ? main.querySelector(was.mark) : null;
+  if (!el && was.at >= 0) { const rows = main.querySelectorAll(".task[data-id] .task-main"); el = rows[Math.min(was.at, rows.length - 1)]; }
+  if (el) el.focus({ preventScroll: true });
+}
 
 function render() {
+  if (!booted) return;
   renderNav();
+  closeMenu();
   const main = document.getElementById("main");
-  main.classList.toggle("internal-view", !["today", "sol"].includes(state.view));
+  const draft = document.getElementById("sol-input");
+  if (draft) deskDraft = draft.value;
+  const was = main.dataset.view === state.view ? focusMark(main) : null;
   main.dataset.view = state.view;
-  let html = "";
-  switch (state.view) {
-    case "today":     html = viewToday(); break;
-    case "sol":       html = viewSol(); break;
-    case "tasks":     html = viewTasks(); break;
-    case "projects":  html = viewProjects(); break;
-    case "goals":     html = viewGoals(); break;
-    case "education": html = viewEducation(); break;
-    case "work":      html = viewWork(); break;
-    case "notes":     html = viewPad("notes"); break;
-    case "docs":      html = viewPad("docs"); break;
-    case "saved":     html = viewSaved(); break;
-    case "profile":   html = viewProfile(); break;
-    default:          html = viewToday();
-  }
-  if (TRACKING_VIEWS.includes(state.view)) html = sectionTabs("tracking", state.view) + html;
-  if (LIBRARY_VIEWS.includes(state.view)) html = sectionTabs("library", state.view) + html;
-  if (PROFILE_VIEWS.includes(state.view)) html = sectionTabs("profile", state.view) + html;
-  // same-view re-renders (ticking a task, changing a filter) must feel instant -
-  // entrance + reveal animations only replay when the view actually changes
-  const sameView = renderedView === state.view;
-  renderedView = state.view;
-  const aeroEntry = ["sol","today"].includes(state.view) ? "" : `<button class="aero-global" type="button" data-action="nav" data-view="sol" aria-label="Ask Aero using ${esc(aeroSourceLabel(topSectionOf(state.view)))} context"><img src="../assets/lyfe-aero.svg" alt=""><span>Ask Aero</span><small>${esc(aeroSourceLabel(topSectionOf(state.view)))}</small></button>`;
-  main.innerHTML = `<div class="view-anim${sameView ? " same-view" : ""}">${html}</div>${aeroEntry}`;
-
-  autoDecorate(main, sameView);
-  initReveal(main);
-  syncScrollProgress();
-  tickSky();
-  if (state.view === "today") {
-    loadGmailInbox(false);
-  }
-
-  const det = document.getElementById("done-details");
-  if (det) det.addEventListener("toggle", () => { state.doneOpen = det.open; });
-
+  const group = TRACKING_VIEWS.includes(state.view) ? "tracking" : LIBRARY_VIEWS.includes(state.view) ? "library" : "";
+  main.innerHTML = (group ? sectionTabs(group, state.view) : "") + viewHtml(state.view);
+  focusBack(main, was);
+  showSaveState();
+  drawCapture();
+  if (state.view === "today") loadGmailInbox(false);
   if (state.view === "sol") {
     scrollChat();
-    const inp = document.getElementById("sol-input");
-    if (inp) inp.focus();
+    const input = document.getElementById("sol-input");
+    if (input) input.value = deskDraft;
+    if (input && matchMedia("(pointer:fine)").matches) input.focus({ preventScroll: true });
   }
+}
+
+/* the day changes while Lyfe stays open */
+let shownDay = todayStr();
+setInterval(() => {
+  if (todayStr() !== shownDay) { shownDay = todayStr(); render(); }
+  if (state.data.settings.theme === "auto" && document.documentElement.getAttribute("data-theme") !== autoThemeMode()) applyTheme();
+}, 30000);
+
+function dropEmptyPad() {
+  for (const kind of ["notes", "docs"]) {
+    const n = state.data[PADS[kind].key].find(x => x.id === state[PADS[kind].sel]);
+    if (n && !n.title.trim() && !n.body.trim() && !(n.images || []).length) {
+      state.data[PADS[kind].key] = state.data[PADS[kind].key].filter(x => x !== n);
+      state[PADS[kind].sel] = null;
+      padDirty = true;
+    }
+  }
+  flushPad();
 }
 
 function setView(v) {
   v = resolvedViewId(v);
+  if (!(v === state.view && (v === "notes" || v === "docs"))) dropEmptyPad();
   if (v === "sol" && state.view !== "sol") {
     state.aeroSourceView = topSectionOf(state.view);
     state.aeroObject = aeroActiveObject();
   }
   if (TRACKING_VIEWS.includes(v)) state.trackingView = v;
   if (LIBRARY_VIEWS.includes(v)) state.libraryView = v;
-  if (PROFILE_VIEWS.includes(v)) state.profileView = v;
+  if (document.querySelector("#modal-root .overlay")) closeModal();
   state.view = v;
   if (v === "sol") state.unread = 0;
-  try { location.hash = "/" + (v === "sol" ? "aero" : v); } catch (e) { /* ignore */ }
+  const hash = "#/" + (v === "sol" ? "aero" : v);
+  if (location.hash !== hash) { try { location.hash = hash; } catch (e) { /* the address is only a convenience */ } }
   render();
-  requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
-}
-
-function openAeroFrom(source, activeObject, prompt) {
-  const allowed = ["today", "tracking", "library", "connect", "gmail", "profile"];
-  state.aeroSourceView = allowed.includes(source) ? source : topSectionOf(state.view);
-  state.aeroObject = activeObject || null;
-  state.view = "sol";
-  state.unread = 0;
-  try { location.hash = "/aero"; } catch (e) { /* ignore */ }
-  render();
-  const input = document.getElementById("sol-input");
-  if (input && prompt) {
-    input.value = prompt;
-    input.focus();
-    input.setSelectionRange(input.value.length, input.value.length);
-  }
-  requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }));
-}
-
-/* ---------------- pointer light ----------------
-   No 3D rotation anywhere: cards lift via CSS on hover; the pointer only
-   steers the soft light inside the hovered card and drifts the ambient glow. */
-
-const reducedMotion = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-let hoverCard = null;
-let pointerRaf = false;
-let lastPointer = null;
-
-function applyPointerLight() {
-  pointerRaf = false;
-  const e = lastPointer;
-  if (!e) return;
-  const nx = e.clientX / window.innerWidth - 0.5;
-  const ny = e.clientY / window.innerHeight - 0.5;
-  // unitless pointer position for CRYSTAL's 3D parallax (hero disc, petals)
-  document.documentElement.style.setProperty("--pxn", nx.toFixed(3));
-  document.documentElement.style.setProperty("--pyn", ny.toFixed(3));
-  const glow = document.getElementById("bg-glow");
-  if (glow) {
-    glow.style.transform = `translate3d(${(nx * 22).toFixed(1)}px, ${(ny * 16).toFixed(1)}px, 0)`;
-  }
-  if (hoverCard) {
-    const r = hoverCard.getBoundingClientRect();
-    if (r.width && r.height) {
-      hoverCard.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
-      hoverCard.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
-      // unitless twins so CSS calc() can turn them into 3D tilt angles
-      hoverCard.style.setProperty("--mxn", ((e.clientX - r.left) / r.width).toFixed(3));
-      hoverCard.style.setProperty("--myn", ((e.clientY - r.top) / r.height).toFixed(3));
-    }
-  }
-}
-
-if (!reducedMotion) {
-  document.addEventListener("pointermove", (e) => {
-    hoverCard = e.target.closest ? e.target.closest(".tilt") : null;
-    lastPointer = e;
-    if (!pointerRaf) {
-      pointerRaf = true;
-      requestAnimationFrame(applyPointerLight);
-      // rAF stalls in hidden/throttled tabs - don't let the flag jam forever
-      setTimeout(() => { if (pointerRaf) applyPointerLight(); }, 60);
-    }
-  });
+  window.scrollTo(0, 0);
 }
 
 /* ---------------- event wiring ---------------- */
 
+const REMOVED = { tasks: "Task deleted", projects: "Project deleted", goals: "Goal deleted", education: "Entry deleted", worklog: "Entry deleted", notes: "Note deleted", docs: "Doc deleted", saved: "Saved item deleted" };
+function removeItem(list, id) {
+  if (document.querySelector("#modal-root .overlay")) closeModal();
+  act(REMOVED[list], list === "projects" ? ["projects", "tasks"] : [list], () => {
+    state.data[list] = state.data[list].filter(x => x.id !== id);
+    if (list === "projects") state.data.tasks.forEach(t => { if (t.projectId === id) { t.projectId = null; t.updatedAt = Date.now(); } });
+  });
+}
+
 document.addEventListener("click", (e) => {
+  if (!e.target.closest("#lyfe-menu")) closeMenu();
   const el = e.target.closest("[data-action]");
   if (!el) return;
   const action = el.dataset.action;
   const id = el.dataset.id;
   const d = state.data;
-
-  // a satisfying tick, matched to what the click does
-  if (action === "overlay-close") { if (e.target === el) sfxClick("close"); }
-  else if (action === "nav") sfxClick("nav");
-  else if (action === "toggle-task" || action === "toggle-milestone") sfxClick("check");
-  else if (action === "modal-close" || action === "confirm-yes" || action === "sol-clear") sfxClick("close");
-  else if (action.startsWith("new-") || action === "settings" || action === "edit-task" || action === "edit-project" || action === "edit-goal" || action === "edit-edu") sfxClick("open");
-  else if (action === "sol-chip" || action === "cmd-pick" || action === "new-fact" || action === "task-status" || action === "edu-filter") sfxClick("chip");
-  else if (!action.startsWith("delete")) sfxClick("tap");
+  if (action !== "overlay-close" || e.target === el) sfxClick(action === "toggle-task" || action === "toggle-milestone" ? "check" : "tap");
 
   switch (action) {
     case "nav": setView(el.dataset.view); break;
-    case "home-tab": {
-      const tab = el.dataset.homeTab;
-      if (tab === "pins") {
-        try {
-          const suite = readConnectSuiteState();
-          suite.workspaceTab = "saved";
-          localStorage.setItem("lyfe.connect.suite.v1", JSON.stringify(suite));
-        } catch (error) { /* Connect still opens with its normal workspace state */ }
-        location.href = "connect.html#plans";
-      } else if (tab === "projects") {
-        setView("projects");
-      } else if (tab === "pending") {
-        state.taskStatusFilter = "open";
-        setView("tasks");
-      }
-      break;
-    }
+    case "undo": undo(); break;
+    case "search": openCommandBar(); break;
+    case "shortcuts": shortcutsModal(); break;
 
     case "overlay-close":
       if (e.target === el) closeModal();
@@ -3624,91 +1901,34 @@ document.addEventListener("click", (e) => {
     }
 
     /* tasks */
-    case "new-task": taskModal(null); break;
-    case "edit-task": taskModal(d.tasks.find(x => x.id === id) || null); break;
-    case "delete-task":
-      confirmDialog("This task will be deleted.", () => {
-        d.tasks = d.tasks.filter(x => x.id !== id);
-        save(); render(); toast("Task deleted");
-      });
-      break;
+    case "edit-task": { const t = d.tasks.find(x => x.id === id); if (t) taskModal(t); break; }
+    case "delete-task": removeItem("tasks", id); break;
     case "toggle-task": {
       const t = d.tasks.find(x => x.id === id);
-      if (t) {
-        const done = t.status === "done";
-        t.status = done ? "open" : "done";
-        t.completedAt = done ? null : Date.now();
-        if (!done) { onTaskCompleted(t.title); }
-        else { save(); }
-        render();
-      }
+      if (!t) break;
+      if (t.status === "done") act("Back on your list", ["tasks"], () => reopenTask(t));
+      else finish(t);
       break;
     }
-    case "snooze-task": {
-      const t = d.tasks.find(x => x.id === id);
-      if (t) {
-        t.due = addDaysISO(todayStr(), 1);
-        t.alarmAck = false;
-        save(); render(); toast("Pushed to tomorrow ↷");
-      }
+    case "snooze-task": { const t = d.tasks.find(x => x.id === id); if (t) snoozeMenu(el, t); break; }
+    case "person-snooze": { const p = peopleList().find(x => x.id === id); if (p) personMenu(el, p); break; }
+    case "person-done": {
+      const p = peopleList().find(x => x.id === id);
+      if (p) keepPeople("Follow-up with " + p.name + " done", list => { const x = list.find(q => q.id === id); if (x) x.date = ""; });
       break;
     }
-    case "alarm-ack": {
+    case "alarm-ack": case "alarm-later": {
       const t = d.tasks.find(x => x.id === id);
-      if (t) { t.alarmAck = true; save(); }
+      if (t) { if (action === "alarm-ack") t.alarmAck = true; else t.ringAt = Date.now() + 6e5; t.updatedAt = Date.now(); save(); }
       stopAlarm();
-      toast("okay - go get it ⚑");
-      checkAlarms(); // next important thing in the queue, if any
+      checkAlarms();     // the next reminder in line, if there is one
       break;
     }
     case "alarm-done": {
       const t = d.tasks.find(x => x.id === id);
       stopAlarm();
-      if (t && t.status !== "done") {
-        t.alarmAck = true;
-        t.status = "done";
-        t.completedAt = Date.now();
-        onTaskCompleted(t.title);
-        render();
-      }
+      if (t && t.status !== "done") finish(t);
       checkAlarms();
-      break;
-    }
-    case "new-wander": {
-      let next = state.wanderIndex;
-      while (PLACES.length > 1 && next === state.wanderIndex) next = Math.floor(Math.random() * PLACES.length);
-      state.wanderIndex = next;
-      state.factIndex = Math.floor(Math.random() * FACTS.length);
-      render();
-      break;
-    }
-    case "new-fact": {
-      let next = state.factIndex;
-      while (FACTS.length > 1 && next === state.factIndex) next = Math.floor(Math.random() * FACTS.length);
-      state.factIndex = next;
-      render();
-      break;
-    }
-    case "new-calm": {
-      const previous = state.calmIndex;
-      do state.calmIndex = Math.floor(Math.random() * 100000);
-      while (state.calmIndex === previous);
-      render();
-      break;
-    }
-    case "save-wander": {
-      const place = PLACES[state.wanderIndex % PLACES.length];
-      const now = Date.now();
-      d.notes.unshift({
-        id: uid(),
-        title: `${place[0]}, ${place[1]}`,
-        body: `${place[2]}\n\nA place Lyfe showed me in Wander.`,
-        pinned: false,
-        createdAt: now,
-        updatedAt: now,
-      });
-      save();
-      toast("Saved to your notes");
       break;
     }
     case "task-status": state.taskStatusFilter = el.dataset.v; render(); break;
@@ -3716,140 +1936,86 @@ document.addEventListener("click", (e) => {
     /* projects */
     case "new-project": projectModal(null); break;
     case "edit-project": projectModal(d.projects.find(x => x.id === id) || null); break;
-    case "delete-project":
-      confirmDialog("This project will be deleted. Its tasks stay, unlinked.", () => {
-        d.projects = d.projects.filter(x => x.id !== id);
-        d.tasks.forEach(t => { if (t.projectId === id) t.projectId = null; });
-        save(); render(); toast("Project deleted");
-      });
-      break;
+    case "delete-project": removeItem("projects", id); break;
+    case "project-tasks": state.taskAreaFilter = "project:" + id; state.taskStatusFilter = "open"; setView("tasks"); break;
 
     /* goals */
     case "new-goal": goalModal(null); break;
     case "edit-goal": goalModal(d.goals.find(x => x.id === id) || null); break;
-    case "delete-goal":
-      confirmDialog("This goal and its milestones will be deleted.", () => {
-        d.goals = d.goals.filter(x => x.id !== id);
-        save(); render(); toast("Goal deleted");
-      });
-      break;
+    case "delete-goal": removeItem("goals", id); break;
     case "toggle-milestone": {
       const g = d.goals.find(x => x.id === el.dataset.goal);
-      const m = g && (g.milestones || []).find(x => x.id === el.dataset.mid);
-      if (m) { m.done = !m.done; save(); render(); }
+      if (g) act("", ["goals"], () => {
+        g.milestones = (g.milestones || []).map(m => m.id === el.dataset.mid ? Object.assign({}, m, { done: !m.done }) : m);
+        g.updatedAt = Date.now();
+      });
       break;
     }
     case "add-ms-row": {
       const box = document.getElementById("milestones");
       if (box) {
         box.insertAdjacentHTML("beforeend", msRowHtml({ id: "", text: "" }));
-        const inputs = box.querySelectorAll("input");
-        inputs[inputs.length - 1].focus();
+        box.lastElementChild.querySelector("input").focus();
       }
       break;
     }
-    case "remove-ms-row": {
-      const row = el.closest(".ms-row");
-      if (row) row.remove();
-      break;
-    }
+    case "remove-ms-row": el.closest(".ms-row")?.remove(); break;
 
-    /* education */
+    /* learning */
     case "new-edu": eduModal(null); break;
     case "edit-edu": eduModal(d.education.find(x => x.id === id) || null); break;
-    case "delete-edu":
-      confirmDialog("This education entry will be deleted.", () => {
-        d.education = d.education.filter(x => x.id !== id);
-        save(); render(); toast("Entry deleted");
-      });
-      break;
+    case "delete-edu": removeItem("education", id); break;
     case "edu-filter": state.eduFilter = el.dataset.v; render(); break;
 
     /* work log */
-    case "delete-log":
-      confirmDialog("This work entry will be deleted.", () => {
-        d.worklog = d.worklog.filter(x => x.id !== id);
-        save(); render(); toast("Entry deleted");
-      });
-      break;
+    case "delete-log": removeItem("worklog", id); break;
 
     /* pads (notes & docs) */
     case "new-pad": {
-      const kind = el.dataset.kind;
-      const cfg = PADS[kind];
-      const now = Date.now();
+      const kind = el.dataset.kind, cfg = PADS[kind], now = Date.now();
+      dropEmptyPad();
       const n = { id: uid(), title: "", body: "", pinned: false, createdAt: now, updatedAt: now };
-      d[cfg.key].unshift(n);
-      state[cfg.sel] = n.id;
+      state.data[cfg.key].unshift(n);
       state[cfg.query] = "";
+      state[cfg.sel] = n.id;
       save();
       if (state.view !== kind) setView(kind); else render();
-      const ti = document.getElementById("pad-title");
-      if (ti) ti.focus();
+      document.getElementById("pad-title")?.focus();
       break;
     }
     case "select-pad": {
       const cfg = PADS[el.dataset.kind];
-      if (state[cfg.sel] !== id) { state[cfg.sel] = id; render(); }
+      if (state[cfg.sel] !== id) { dropEmptyPad(); state[cfg.sel] = id; render(); }
+      if (matchMedia("(max-width:760px)").matches) window.scrollTo(0, 0);
       break;
     }
-    case "open-note": state.noteId = id; setView("notes"); break;
+    case "close-pad": dropEmptyPad(); state[PADS[el.dataset.kind].sel] = null; render(); break;
+    case "open-note": flushPad(); state.noteId = id; state.noteQuery = ""; if (state.view === "notes") render(); else setView("notes"); break;
     case "toggle-pin": {
-      const cfg = PADS[el.dataset.kind];
-      const n = d[cfg.key].find(x => x.id === id);
-      if (n) { n.pinned = !n.pinned; save(); render(); }
+      flushPad();
+      const key = PADS[el.dataset.kind].key, n = state.data[key].find(x => x.id === id);
+      if (n) act("", [key], () => { n.pinned = !n.pinned; });
       break;
     }
     case "delete-pad": {
-      const kind = el.dataset.kind;
-      const cfg = PADS[kind];
-      confirmDialog(`This ${cfg.noun} will be deleted.`, () => {
-        d[cfg.key] = d[cfg.key].filter(x => x.id !== id);
-        if (state[cfg.sel] === id) state[cfg.sel] = null;
-        save(); render(); toast(cfg.noun === "note" ? "Note deleted" : "Doc deleted");
-      });
+      flushPad();
+      const cfg = PADS[el.dataset.kind];
+      if (state[cfg.sel] === id) state[cfg.sel] = null;
+      removeItem(cfg.key, id);
       break;
     }
 
     /* photos */
-    case "pad-add-img": {
-      const inp = document.getElementById("pad-img-input");
-      if (inp) inp.click();
-      break;
-    }
-    case "open-img": openLightbox(el.dataset.kind, el.dataset.id, el.dataset.img); break;
+    case "pad-add-img": document.getElementById("pad-img-input")?.click(); break;
+    case "open-img": openLightbox(el.dataset.kind, id, el.dataset.img); break;
     case "delete-img": {
-      const kind = el.dataset.kind, itemId = el.dataset.id, imgId = el.dataset.img;
-      confirmDialog("Delete this photo?", () => {
-        const item = state.data[PADS[kind].key].find(x => x.id === itemId);
-        if (item) {
-          item.images = (item.images || []).filter(i => i.id !== imgId);
-          item.updatedAt = Date.now();
-          save(); render();
-        }
-      });
+      const key = PADS[el.dataset.kind].key, item = d[key].find(x => x.id === id), img = el.dataset.img;
+      closeModal();
+      if (item) act("Photo deleted", [key], () => { item.images = (item.images || []).filter(i => i.id !== img); item.updatedAt = Date.now(); });
       break;
     }
 
     /* Aero */
-    case "aero-from-source": {
-      const source = ["today", "tracking", "library", "connect", "gmail", "profile"].includes(el.dataset.source)
-        ? el.dataset.source : topSectionOf(state.view);
-      let activeObject = null;
-      let prompt = String(el.dataset.prompt || "").trim();
-      if (source === "gmail" && id) {
-        const message = gmailMessages.find(item => item.id === id);
-        if (message) {
-          activeObject = {
-            type: "email", id: message.id, title: message.subject || "(no subject)",
-            detail: message.sender + " · " + message.snippet,
-          };
-          if (!prompt) prompt = "what matters in this email, and what should i do next?";
-        }
-      }
-      openAeroFrom(source, activeObject, prompt);
-      break;
-    }
     case "sol-chip": {
       const inp = document.getElementById("sol-input");
       const text = el.dataset.t || "";
@@ -3862,51 +2028,20 @@ document.addEventListener("click", (e) => {
       }
       break;
     }
-    case "sol-clear":
-      confirmDialog("Clear the whole conversation with Aero?", () => {
-        d.chat = [];
-        save(); render();
-      }, "Clear");
-      break;
-    case "aero-apply": {
-      const message = d.chat.find(item => item.id === id);
-      if (!message || !message.proposal || message.proposal.status !== "pending") break;
-      const applied = applyActions(message.proposal.actions);
-      message.proposal.status = applied ? "applied" : "cancelled";
-      if (message.episodeId) d.aero = AeroCore.observeOutcome(d.aero, message.episodeId, applied ? "accepted" : "rejected", { actionCount: applied, actionTypes: message.proposal.actions.map(action => action.type) });
-      save(false, true); render();
-      toast(applied ? applied + " approved change" + (applied === 1 ? " applied" : "s applied") : "No valid change to apply");
-      break;
-    }
-    case "aero-cancel": {
-      const message = d.chat.find(item => item.id === id);
-      if (!message || !message.proposal || message.proposal.status !== "pending") break;
-      message.proposal.status = "cancelled";
-      if (message.episodeId) d.aero = AeroCore.observeOutcome(d.aero, message.episodeId, "rejected", { actionCount: 0, actionTypes: message.proposal.actions.map(action => action.type) });
-      save(false, true); render(); toast("No changes made");
-      break;
-    }
-    case "aero-feedback": {
-      const outcome = el.dataset.outcome === "helpful" ? "helpful" : "missed";
-      d.aero = AeroCore.observeOutcome(d.aero, id, outcome, { ratedAt: Date.now() });
-      d.chat.forEach(item => { if (item.episodeId === id) item.feedback = outcome; });
-      save(false, true); render(); toast(outcome === "helpful" ? "Aero learned from that success" : "Marked as a miss, no preference was learned");
-      break;
-    }
-    case "aero-context": aeroContextModal(); break;
     case "aero-teach": aeroTeachModal(); break;
-    case "aero-training-export": exportAeroTrainingExamples(); break;
     case "aero-forget":
-      confirmDialog("Forget this Aero memory? The underlying Lyfe item, if any, is not deleted.", () => {
+      {
+        const before = d.aero.memories.slice();
         d.aero = AeroCore.forgetMemory(d.aero, id);
-        save(); render(); toast("Aero memory forgotten");
-      }, "Forget");
+        pushUndo(() => { const have = new Set(state.data.aero.memories.map(m => m.id)); state.data.aero.memories.push(...before.filter(m => !have.has(m.id))); save(); });
+        save(); closeModal(); render(); toast("Forgotten", { undo: true });
+      }
       break;
     case "aero-reset":
-      confirmDialog("Reset Aero's memories and adaptation history? Your tasks, notes, Connect data and chat stay intact.", () => {
-        d.aero = AeroCore.freshState();
-        save(); closeModal(); render(); toast("Aero memory reset");
-      }, "Reset Aero");
+      confirmDialog("Aero forgets everything it remembers and learned. Your tasks, notes, contacts and chats stay.", () => {
+        state.data.aero = AeroCore.freshState();
+        save(); closeModal(); render(); toast("Aero has forgotten everything");
+      }, "Forget all", "Forget everything Aero knows?");
       break;
     case "aero-import-knowledge": {
       const input = document.getElementById("aero-knowledge-input");
@@ -3914,10 +2049,10 @@ document.addEventListener("click", (e) => {
       break;
     }
     case "aero-clear-knowledge":
-      confirmDialog("Clear imported ChatGPT, Gemini, and file context from this device? Lyfe data and Aero memory stay intact.", async () => {
+      confirmDialog("The chats and files you imported for Aero are removed from this device. They are not in your backup.", async () => {
         if (window.AeroKnowledge) await AeroKnowledge.clear();
-        closeModal(); settingsModal(); render(); toast("Knowledge vault cleared");
-      }, "Clear vault");
+        settingsModal("aero"); toast("Imported chats cleared");
+      }, "Clear", "Clear imported chats?");
       break;
     case "ollama-test": {
       const form = el.closest("form");
@@ -3931,25 +2066,24 @@ document.addEventListener("click", (e) => {
         return response.json();
       }).then(data => {
         const names = (data.models || []).map(model => model.name || model.model);
-        toast(names.some(name => name === wanted || String(name).startsWith(wanted + ":")) ? "Local model is ready" : "Ollama is running; pull " + wanted + " to use it");
-      }).catch(() => toast("Ollama is not reachable on this device")).finally(() => {
-        el.disabled = false; el.textContent = "Test local model";
+        toast(names.some(name => name === wanted || String(name).startsWith(wanted + ":")) ? "The model is ready" : "Ollama is running, but it does not have " + wanted + " yet");
+      }).catch(() => toast("Ollama did not answer at that address")).finally(() => {
+        el.disabled = false; el.textContent = "Test Ollama";
       });
       break;
     }
     case "groq-test": {
       if (!(window.LyfeCloud && LyfeCloud.user && LyfeCloud.aeroGatewayEnabled)) {
-        toast("Sign in to test the protected Groq route");
+        toast("Sign in first");
         break;
       }
       el.disabled = true; el.textContent = "Testing...";
       LyfeCloud.invokeAero({ prompt: "Reply with one short sentence confirming that Aero is ready.", date: todayStr(), kind: "general" })
-        .then(response => {
-          const model = response && response.model ? " · " + response.model : "";
-          toast("Groq route is ready" + model);
+        .then(() => {
+          toast("The cloud model is ready");
         })
-        .catch(error => toast(error && error.message ? error.message : "Groq route is unavailable"))
-        .finally(() => { el.disabled = false; el.textContent = "Test Groq route"; });
+        .catch(error => toast(error && error.message ? error.message : "The cloud model did not answer"))
+        .finally(() => { el.disabled = false; el.textContent = "Test cloud model"; });
       break;
     }
 
@@ -3974,22 +2108,22 @@ document.addEventListener("click", (e) => {
         d.saved.unshift({ id: uid(), source: "Gmail", sourceId: message.id, kind: "email", title: message.subject || "(no subject)", body: message.sender + "\n\n" + message.snippet, savedAt: Date.now() });
         save();
         refreshGmailRail();
-        toast("Email saved to Library");
+        toast("Email saved. Find it in Notes, under Saved");
       }
       break;
     }
-    case "delete-saved":
-      confirmDialog("Remove this saved item from your Library?", () => {
-        d.saved = d.saved.filter(item => item.id !== id);
-        save(); render(); toast("Saved item removed");
-      }, "Remove");
-      break;
+    case "delete-saved": removeItem("saved", id); break;
 
     /* data & settings */
     case "export": doExport(); break;
     case "import": document.getElementById("importFile").click(); break;
-    case "settings": settingsModal(); break;
+    case "import-add": applyImport(false); break;
+    case "import-replace": applyImport(true); break;
+    case "damaged-save": { const raw = readDamaged(); if (raw) download("lyfe-unreadable-copy.txt", raw, "text/plain"); break; }
+    case "settings": settingsModal(id); break;
     case "cmd-pick": cmdActivate(cmdItems[+el.dataset.i]); break;
+    case "guest-bring": answerGuestWork(true); break;
+    case "guest-skip": answerGuestWork(false); break;
 
     /* accounts */
     case "auth-google": {
@@ -4024,29 +2158,48 @@ document.addEventListener("click", (e) => {
     case "auth-guest": enterGuest(); break;
     case "sign-in-gate":
       if (window.LyfeCloud && LyfeCloud.configured) showAuthGate();
-      else toast("Cloud sync is not configured on this site yet");
+      else toast("Signing in is not set up on this site");
       break;
-    case "onboard-focus":
-      el.classList.toggle("sel");
-      el.setAttribute("aria-pressed", el.classList.contains("sel") ? "true" : "false");
-      sfxClick("chip");
-      break;
-    case "onboard-commit":
-      document.querySelectorAll(".onb-segbtn").forEach(b => { b.classList.remove("sel"); b.setAttribute("aria-pressed", "false"); });
-      el.classList.add("sel"); el.setAttribute("aria-pressed", "true"); sfxClick("chip"); break;
     case "sign-in":
       closeModal();
       if (window.LyfeCloud && LyfeCloud.configured) showAuthGate();
-      else toast("Cloud sign-in is not set up yet");
+      else toast("Signing in is not set up on this site");
       break;
-    case "sign-out":
-      confirmDialog(
-        "Sign out of this account on this device? Your data stays safe in the cloud.",
-        () => { const done = () => location.reload(); (window.LyfeCloud ? LyfeCloud.signOut() : Promise.resolve()).then(done, done); },
-        "Sign out"
-      );
-      break;
+    case "sign-out": askSignOut(); break;
   }
+});
+
+/* add field: understood dates can be removed, changed or opened in full */
+document.addEventListener("click", (e) => {
+  const kind = e.target.closest("[data-kind]"), form = document.getElementById("capture");
+  if (form && kind && form.contains(kind)) {
+    capture.kind = kind.dataset.kind;
+    drawCapture();
+    form.elements.what.focus();
+    return;
+  }
+  const b = e.target.closest("[data-capture]");
+  if (!b) return;
+  if (b.dataset.capture === "plain") capture.plain = true;
+  else if (b.dataset.capture === "read") capture.plain = false;
+  else if (b.dataset.capture === "pick") {
+    const before = readCapture();
+    capture.pick = Number(b.dataset.i);
+    // a numeric date read the other way round is a preference worth keeping
+    const a = before.choices[0], c = before.choices[capture.pick];
+    if (a && c && a.kind === "date" && a.due.slice(5, 7) === c.due.slice(8) && a.due.slice(8) === c.due.slice(5, 7)) {
+      state.data.settings.dateOrder = dateOrder() === "dmy" ? "mdy" : "dmy";
+      capture.pick = 0;
+      save();
+    }
+  } else if (b.dataset.capture === "more") {
+    const r = readCapture();
+    clearCapture();
+    taskModal(null, captureFields(r));
+    return;
+  }
+  drawCapture();
+  document.getElementById("capture-input").focus();
 });
 
 document.addEventListener("submit", (e) => {
@@ -4056,9 +2209,18 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   const fd = new FormData(f);
   const val = k => String(fd.get(k) == null ? "" : fd.get(k)).trim();
-  const d = state.data;
+  /* save an edited item, or put it back if it was removed meanwhile */
+  const keep = (list, id, vals, fresh, words) => {
+    closeModal();
+    act(words[id ? 1 : 0], [list], () => {
+      const now = Date.now(), item = id && state.data[list].find(x => x.id === id);
+      if (item) Object.assign(item, vals, { updatedAt: now });
+      else state.data[list].push(Object.assign({ id: id || uid(), createdAt: now }, fresh, vals));
+    });
+  };
 
   switch (kind) {
+    case "capture": addCaptured(); break;
     case "auth-email": {
       const email = val("email");
       if (!(window.LyfeCloud && LyfeCloud.configured)) { toast("Email sign-in is not configured yet"); break; }
@@ -4080,7 +2242,7 @@ document.addEventListener("submit", (e) => {
         const message = error && error.message ? error.message : "Could not send the sign-in code";
         setAuthError(message);
         toast(message);
-        if (button) { button.disabled = false; button.textContent = "Send sign-in code"; }
+        if (button) { button.disabled = false; button.textContent = "Send code"; }
       });
       break;
     }
@@ -4091,7 +2253,7 @@ document.addEventListener("submit", (e) => {
       const button = f.querySelector("button[type=submit]");
       if (button) { button.disabled = true; button.textContent = "Checking..."; }
       setAuthError("");
-      LyfeCloud.verifyEmailOtp(email, token).then(() => enterCloud()).catch(error => {
+      LyfeCloud.verifyEmailOtp(email, token).then(() => { flushPad(); return booted ? location.reload() : enterCloud(); }).catch(error => {
         const message = error && error.message ? error.message : "That code could not be verified";
         setAuthError(message);
         toast(message);
@@ -4104,6 +2266,7 @@ document.addEventListener("submit", (e) => {
       const inp = document.getElementById("sol-input");
       const text = (inp ? inp.value : "").trim();
       if (!text) return;
+      if (deskWaiting) { toast("Wait for the current reply."); return; }
       if (inp) { inp.value = ""; inp.focus(); }
       handleUserMessage(text);
       break;
@@ -4112,209 +2275,117 @@ document.addEventListener("submit", (e) => {
     case "aero-teach": {
       const claim = val("claim");
       if (!claim) return;
-      d.aero = AeroCore.upsertMemory(d.aero, {
+      state.data.aero = AeroCore.upsertMemory(state.data.aero, {
         claim,
         type: ["episodic", "semantic", "project", "procedural"].includes(val("memoryType")) ? val("memoryType") : "semantic",
         scope: val("scope") || "global",
         sourceMode: "explicit",
         status: "active",
         confidence: 1,
-        evidence: ["Taught directly in Aero controls"],
+        evidence: ["Added in Settings"],
       });
-      save(); closeModal(); render(); toast("Aero learned one explicit memory");
+      save(); closeModal(); render(); toast("Aero will remember that");
       break;
     }
 
-    case "cmdbar": {
-      // Enter opens the highlighted result (defaults to first match / Ask Aero)
-      cmdActivate(cmdItems[cmdSel]);
-      break;
-    }
-
-    case "quick-task-today":
-    case "quick-task": {
-      const title = val("title");
-      if (!title) return;
-      d.tasks.push({
-        id: uid(), title,
-        area: "Work", priority: "Medium",
-        due: kind === "quick-task-today" ? todayStr() : (val("due") || null),
-        projectId: null, notes: "",
-        status: "open", createdAt: Date.now(), completedAt: null,
-      });
-      save(); render(); toast("Task added");
-      const qa = document.getElementById("qa-title");
-      if (qa) qa.focus();
-      break;
-    }
+    case "cmdbar": cmdActivate(cmdItems[cmdSel]); break;
 
     case "task": {
-      const id = val("id");
+      const id = val("id"), old = id ? state.data.tasks.find(x => x.id === id) : null;
       const vals = {
-        title: val("title"),
-        area: val("area") || "Other",
-        priority: val("priority") || "Medium",
-        due: val("due") || null,
-        dueTime: val("dueTime") || "",
-        important: val("important") === "yes",
-        projectId: val("projectId") || null,
-        notes: val("notes"),
+        title: val("title"), area: val("area") || "Other", priority: val("priority") || "Medium",
+        due: realDate(val("due")), dueTime: realTime(val("dueTime")), important: fd.has("important"),
+        projectId: val("projectId") || null, notes: val("notes"),
       };
-      if (!vals.title) return;
-      if (id) {
-        const t = d.tasks.find(x => x.id === id);
-        if (t) {
-          // schedule or importance changed → re-arm the alarm
-          const rearm = t.due !== vals.due || (t.dueTime || "") !== vals.dueTime || (!t.important && vals.important);
-          Object.assign(t, vals);
-          if (rearm) t.alarmAck = false;
-        }
-      } else {
-        d.tasks.push(Object.assign({ id: uid(), status: "open", createdAt: Date.now(), completedAt: null, alarmAck: false }, vals));
-      }
-      save(); closeModal(); render(); toast(id ? "Task updated" : "Task added");
+      const end = realTime(val("endTime")), event = val("kind") === "event", problem = f.querySelector(".form-error");
+      const wrong = !vals.due && (vals.dueTime || val("repeat") || vals.important || event) ? "Choose a date first."
+        : end && !vals.dueTime ? "Choose a start time first." : end && end <= vals.dueTime ? "The end must be after the start." : "";
+      if (!vals.title || wrong) { problem.textContent = wrong || "Say what it is."; problem.hidden = false; (vals.title ? f.elements.due : f.elements.title).focus(); return; }
+      vals.endTime = end;
+      vals.kind = event ? "event" : "";
+      vals.repeat = repeatFromForm(val("repeat"), vals.due, old && old.repeat);
+      if (!old || old.due !== vals.due || !vals.repeat) vals.repeatFrom = vals.repeat && old && old.repeat && val("repeat") === "keep" ? old.repeatFrom || old.due : null;
+      if (!old || old.due !== vals.due || (old.dueTime || "") !== vals.dueTime || !old.important && vals.important) { vals.alarmAck = false; vals.ringAt = 0; }
+      keep("tasks", id, vals, { status: "open", completedAt: null }, ["Added", "Saved"]);
       checkAlarms();
       break;
     }
 
-    case "project": {
-      const id = val("id");
-      const vals = {
-        name: val("name"),
-        area: val("area") || "Other",
-        status: val("status") || "active",
-        progress: Math.max(0, Math.min(100, Number(val("progress")) || 0)),
-        targetDate: val("targetDate") || null,
-        description: val("description"),
-      };
-      if (!vals.name) return;
-      if (id) {
-        const p = d.projects.find(x => x.id === id);
-        if (p) Object.assign(p, vals);
-      } else {
-        d.projects.push(Object.assign({ id: uid(), createdAt: Date.now() }, vals));
-      }
-      save(); closeModal(); render(); toast(id ? "Project updated" : "Project added");
+    case "project":
+      if (val("name")) keep("projects", val("id"), {
+        name: val("name"), area: val("area") || "Other", status: val("status") || "active",
+        progress: Math.max(0, Math.min(100, Number(val("progress")) || 0)), targetDate: realDate(val("targetDate")), description: val("description"),
+      }, {}, ["Project added", "Saved"]);
       break;
-    }
 
     case "goal": {
-      const id = val("id");
-      const old = id ? (d.goals.find(g => g.id === id) || {}) : {};
-      const oldMs = old.milestones || [];
+      const old = state.data.goals.find(g => g.id === val("id")), oldMs = old && old.milestones || [];
       const milestones = Array.from(f.querySelectorAll(".ms-row")).map(row => {
-        const text = row.querySelector("input").value.trim();
-        if (!text) return null;
-        const mid = row.dataset.mid;
-        const prev = mid ? oldMs.find(m => m.id === mid) : null;
-        return { id: mid || uid(), text, done: prev ? !!prev.done : false };
+        const text = row.querySelector("input").value.trim(), prev = oldMs.find(m => m.id === row.dataset.mid);
+        return text ? { id: row.dataset.mid || uid(), text, done: !!(prev && prev.done) } : null;
       }).filter(Boolean);
-      const vals = {
-        title: val("title"),
-        why: val("why"),
-        horizon: val("horizon") || null,
-        status: val("status") || "active",
-        milestones,
-      };
-      if (!vals.title) return;
-      if (id) {
-        const g = d.goals.find(x => x.id === id);
-        if (g) Object.assign(g, vals);
-      } else {
-        d.goals.push(Object.assign({ id: uid(), createdAt: Date.now() }, vals));
-      }
-      save(); closeModal(); render(); toast(id ? "Goal updated" : "Goal added");
+      if (val("title")) keep("goals", val("id"), { title: val("title"), why: val("why"), horizon: realDate(val("horizon")), status: val("status") || "active", milestones }, {}, ["Goal added", "Saved"]);
       break;
     }
 
-    case "edu": {
-      const id = val("id");
-      const vals = {
-        title: val("title"),
-        provider: val("provider"),
-        kind: val("kind") || "Course",
-        status: val("status") || "in-progress",
-        progress: Math.max(0, Math.min(100, Number(val("progress")) || 0)),
-        startDate: val("startDate") || null,
-        targetDate: val("targetDate") || null,
-      };
-      if (!vals.title) return;
-      if (id) {
-        const x = d.education.find(y => y.id === id);
-        if (x) Object.assign(x, vals);
-      } else {
-        d.education.push(Object.assign({ id: uid(), notes: "", createdAt: Date.now() }, vals));
-      }
-      save(); closeModal(); render(); toast(id ? "Entry updated" : "Entry added");
+    case "edu":
+      if (val("title")) keep("education", val("id"), {
+        title: val("title"), provider: val("provider"), kind: val("kind") || "Course", status: val("status") || "in-progress",
+        progress: Math.max(0, Math.min(100, Number(val("progress")) || 0)), startDate: realDate(val("startDate")), targetDate: realDate(val("targetDate")),
+      }, { notes: "" }, ["Entry added", "Saved"]);
       break;
-    }
 
     case "log": {
-      const text = val("text");
-      const date = val("date") || todayStr();
-      if (!text) return;
-      const hoursRaw = val("hours");
-      const hours = hoursRaw === "" ? null : Math.max(0, Math.min(24, parseFloat(hoursRaw)));
-      d.worklog.push({
-        id: uid(), date, text,
-        hours: (hours == null || isNaN(hours)) ? null : hours,
-        createdAt: Date.now(),
-      });
-      save(); render(); toast("Logged");
+      const text = val("text"), hours = val("hours") === "" ? null : Math.max(0, Math.min(24, parseFloat(val("hours"))));
+      if (text) act("Entry added", ["worklog"], () => state.data.worklog.push({ id: uid(), date: realDate(val("date")) || todayStr(), text, hours: Number.isFinite(hours) ? hours : null, createdAt: Date.now() }));
       break;
     }
+
     case "profile": {
-      d.settings.name = val("name").slice(0, 60);
-      if (d.settings.name) d.settings.nameSet = true;
-      d.settings.username = val("username").toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 32);
-      d.settings.headline = val("headline").slice(0, 100);
-      d.settings.city = val("city").slice(0, 70);
-      d.settings.country = val("country").slice(0, 70);
-      d.settings.website = val("website").slice(0, 200);
-      d.settings.bio = val("bio").slice(0, 500);
-      d.settings.profileInterests = val("interests").split(",").map(item => item.trim()).filter(Boolean).slice(0, 12);
-      d.settings.connectSync = val("connectSync") === "yes";
+      const s = state.data.settings;
+      s.name = val("name").slice(0, 60);
+      if (s.name) s.nameSet = true;
+      s.username = val("username").toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 32);
+      s.headline = val("headline").slice(0, 100);
+      s.city = val("city").slice(0, 70);
+      s.country = val("country").slice(0, 70);
+      s.website = val("website").slice(0, 200);
+      s.bio = val("bio").slice(0, 500);
+      s.profileInterests = val("interests").split(",").map(item => item.trim()).filter(Boolean).slice(0, 12);
+      s.connectSync = val("connectSync") === "yes";
       save();
       syncProfileToConnect();
       render();
-      toast(d.settings.connectSync ? "Profile saved and synced to Connect" : "Profile saved in Lyfe");
+      toast("Saved");
       break;
     }
 
-    case "settings": {
-      d.settings.name = val("name");
-      if (d.settings.name) d.settings.nameSet = true;
-      d.settings.age = val("age");
-      d.settings.country = val("country");
-      d.settings.theme = ["auto", "light", "dark"].includes(val("theme")) ? val("theme") : "auto";
-      d.settings.sound = val("sound") !== "off";
-      d.settings.aeroSources = {
-        today: fd.has("source_today"),
-        tracking: fd.has("source_tracking"),
-        library: fd.has("source_library"),
-        connect: fd.has("source_connect"),
-        gmail: fd.has("source_gmail"),
-        profile: fd.has("source_profile"),
-        knowledge: fd.has("source_knowledge"),
-      };
-      d.settings.aeroLocalLearning = fd.has("aeroLocalLearning");
-      d.settings.aeroTrainingConsent = fd.has("aeroTrainingConsent");
-      d.settings.provider = ["auto", "ollama", "groq", "offline"].includes(val("provider")) ? val("provider") : "auto";
-      d.settings.aeroCloudEnabled = fd.has("aeroCloudEnabled") || d.settings.provider === "groq";
-      d.settings.ollamaUrl = val("ollamaUrl") || "http://localhost:11434";
-      d.settings.ollamaModel = val("ollamaModel") || "qwen3:8b";
-      brainWarned = false;
-      groqWarned = false;
-      groqDownUntil = 0;
-      ollamaDown = false;   // give the newly-chosen brain a fresh try
-      applyTheme();
-      save(); closeModal(); render(); toast("Settings saved");
-      break;
-    }
-
-    case "onboarding": submitOnboarding(fd); break;
+    case "settings": applySettings(f); closeModal(); render(); break;
   }
 });
+
+/* settings take effect as they are changed */
+function applySettings(f) {
+  const fd = new FormData(f), s = state.data.settings, val = k => String(fd.get(k) == null ? "" : fd.get(k)).trim();
+  const provider = ["auto", "ollama", "groq"].includes(val("provider")) ? val("provider") : "auto";
+  const next = {
+    name: val("name").slice(0, 60),
+    theme: ["system", "auto", "light", "dark"].includes(val("theme")) ? val("theme") : "system",
+    dateOrder: ["dmy", "mdy"].includes(val("dateOrder")) ? val("dateOrder") : "",
+    sound: fd.has("sound"), alarmSound: fd.has("alarmSound"), keys: fd.has("keys"),
+    sections: Object.assign({}, s.sections, Object.fromEntries(OPTIONAL_SECTIONS.slice(0, 3).map(([id]) => [id, fd.has("section_" + id)]))),
+    aeroSources: Object.assign({}, s.aeroSources, Object.fromEntries(["today", "tracking", "library", "connect", "gmail", "profile", "knowledge"].map(k => [k, fd.has("source_" + k)]))),
+    provider,
+    aeroCloudEnabled: fd.has("aeroCloudEnabled") || provider === "groq",
+    ollamaUrl: val("ollamaUrl") || "http://localhost:11434",
+    ollamaModel: val("ollamaModel") || "qwen3:8b",
+  };
+  if (next.name) next.nameSet = true;
+  if (Object.keys(next).every(k => JSON.stringify(s[k]) === JSON.stringify(next[k]))) return;
+  Object.assign(s, next);
+  applyTheme();
+  save();
+}
 
 document.addEventListener("change", (e) => {
   const el = e.target;
@@ -4324,290 +2395,247 @@ document.addEventListener("change", (e) => {
   } else if (el.id === "importFile") {
     handleImportFile(el);
   } else if (el.id === "pad-img-input") {
-    addPhotosToPad(el.dataset.kind, el.files);
+    addPhotosToPad(el.dataset.kind, [...el.files]);
     el.value = "";
   } else if (el.id === "aero-knowledge-input") {
-    const files = el.files;
+    const files = [...el.files];
     el.value = "";
-    if (!window.AeroKnowledge || !files || !files.length) return;
-    toast("Importing on this device…");
+    if (!window.AeroKnowledge || !files.length) return;
+    toast("Importing on this device");
     AeroKnowledge.importFiles(files).then(result => {
-      closeModal(); settingsModal(); render();
-      toast(result.imported + " knowledge record" + (result.imported === 1 ? "" : "s") + " ready");
-    }).catch(error => toast(error && error.message ? error.message : "That import could not be read"));
+      settingsModal("aero");
+      toast(result.imported + " record" + (result.imported === 1 ? "" : "s") + " imported");
+    }).catch(error => toast(error && error.message ? error.message : "That file could not be read"));
+  } else if (el.form && el.form.dataset.form === "settings") {
+    applySettings(el.form);
+    render();
   }
 });
 
 document.addEventListener("input", (e) => {
   const el = e.target;
-  if (el.id === "pad-title" || el.id === "pad-body") {
+  if (el.id === "capture-input") {
+    capture.pick = 0;
+    drawCapture();
+  } else if (el.id === "pad-title" || el.id === "pad-body") {
     onPadInput(el.dataset.kind || (state.view === "docs" ? "docs" : "notes"));
   } else if (el.id === "pad-search") {
     const kind = el.dataset.kind;
     state[PADS[kind].query] = el.value;
     refreshPadList(kind);
   } else if (el.id === "cmd-input") {
-    const box = document.getElementById("cmd-results");
-    if (box) box.innerHTML = cmdResultsHtml(el.value);
+    drawSearch(el.value);
   } else if (el.matches && el.matches('input[type="range"][data-out]')) {
     const out = document.getElementById(el.dataset.out);
     if (out) out.textContent = el.value + "%";
   }
 });
 
-/* universal command bar: search everything, jump anywhere, or ask Aero */
+document.addEventListener("toggle", (e) => {
+  const key = e.target.id === "done-details" ? "doneOpen" : e.target.classList && e.target.classList.contains("plan-later") ? "laterOpen" : "";
+  if (!key || e.target.open === e.target.querySelectorAll(".task").length > 0) return;
+  state[key] = e.target.open;      // the rows are only made while the list is open
+  render();
+}, true);
+
+/* ---------------- search ---------------- */
+
 let cmdItems = [];
 let cmdSel = 0;
 
 function cmdSearch(qRaw) {
-  const q = qRaw.trim().toLowerCase();
-  const d = state.data;
-  const out = [];
-  if (!q) {
-    VIEWS.forEach(v => out.push({ type: "nav", view: v.id, label: v.label, sub: "section", ic: v.id }));
-    return out;
-  }
-  VIEWS.forEach(v => { if (v.label.toLowerCase().includes(q)) out.push({ type: "nav", view: v.id, label: "Go to " + v.label, sub: "section", ic: v.id }); });
-  const hit = (s) => String(s || "").toLowerCase().includes(q);
-  d.tasks.forEach(t => { if (hit(t.title)) out.push({ type: "item", kind: "task", id: t.id, label: t.title, sub: (t.status === "done" ? "task · done" : "task") + (t.due ? " · " + t.due : ""), ic: "tasks" }); });
-  d.projects.forEach(p => { if (hit(p.name) || hit(p.description)) out.push({ type: "item", kind: "project", id: p.id, label: p.name, sub: "project", ic: "projects" }); });
-  d.goals.forEach(g => { if (hit(g.title) || hit(g.why)) out.push({ type: "item", kind: "goal", id: g.id, label: g.title, sub: "goal", ic: "goals" }); });
-  d.education.forEach(e => { if (hit(e.title) || hit(e.provider)) out.push({ type: "item", kind: "edu", id: e.id, label: e.title, sub: "education" + (e.provider ? " · " + e.provider : ""), ic: "education" }); });
-  d.notes.forEach(n => { if (hit(n.title) || hit(n.body)) out.push({ type: "item", kind: "note", id: n.id, label: (n.title || "").trim() || "Untitled", sub: "note · " + snippet(n.body), ic: "notes" }); });
-  d.docs.forEach(n => { if (hit(n.title) || hit(n.body)) out.push({ type: "item", kind: "doc", id: n.id, label: (n.title || "").trim() || "Untitled", sub: "doc · " + snippet(n.body), ic: "docs" }); });
-  out.push({ type: "sol", query: qRaw.trim(), label: 'Ask Aero: "' + qRaw.trim() + '"', sub: "chat with your companion", ic: "sol" });
-  return out.slice(0, 14);
+  const q = qRaw.trim().toLowerCase(), d = state.data;
+  const places = [["today", "Today", "today"], ["calendar", "Calendar", "calendar"], ["tasks", "Tasks", "tasks"], ["projects", "Projects", "memory"], ["goals", "Goals", "tasks"], ["work", "Work log", "clock"], ["education", "Learning", "note"], ["notes", "Notes", "note"], ["docs", "Docs", "note"], ["profile", "About you", "people"]]
+    .map(([view, label, ic]) => ({ type: "nav", view, label, sub: "Go to", ic }));
+  if (!q) return places.slice(0, 5).concat({ type: "do", run: settingsModal, label: "Settings", sub: "Open", ic: "memory" });
+  const words = q.split(/\s+/), hit = (...s) => { const all = s.join(" ").toLowerCase(); return words.every(w => all.includes(w)); };
+  const found = [], add = (kind, id, label, sub, ic, at, title) => found.push({ type: "item", kind, id, label, sub, ic, score: (title.toLowerCase().startsWith(q) ? 2 : hit(title) ? 1 : 0), at: at || 0 });
+  const today = todayStr();
+  d.tasks.forEach(t => { if (hit(t.title, t.notes)) add("task", t.id, t.title, t.status === "done" ? "Done" : [t.kind === "event" ? "Event" : "Task", t.due ? LyfeWhen.describe({ due: t.due, time: t.dueTime }) : ""].filter(Boolean).join(", "), t.kind === "event" ? "calendar" : "tasks", t.status === "done" ? 0 : t.due && t.due >= today ? 3e13 : 2e13, t.title); });
+  peopleList().forEach(p => { if (hit(p.name, p.project || "", p.note || "", p.email || "")) add("person", p.id, p.name, "Person" + (p.date ? ", follow up " + LyfeWhen.dateLabel(p.date, today) : ""), "people", 0, p.name); });
+  d.projects.forEach(p => { if (hit(p.name, p.description || "")) add("project", p.id, p.name, "Project", "memory", p.createdAt, p.name); });
+  d.goals.forEach(g => { if (hit(g.title, g.why || "", ...(g.milestones || []).map(m => m.text))) add("goal", g.id, g.title, "Goal", "tasks", g.createdAt, g.title); });
+  d.education.forEach(x => { if (hit(x.title, x.provider || "")) add("edu", x.id, x.title, "Learning", "note", x.createdAt, x.title); });
+  for (const [kind, key] of [["note", "notes"], ["doc", "docs"]]) d[key].forEach(n => { if (hit(n.title, n.body)) add(kind, n.id, n.title.trim() || "Untitled", (kind === "note" ? "Note: " : "Doc: ") + near(n.body, words[0]), "note", n.updatedAt, n.title); });
+  d.worklog.forEach(w => { if (hit(w.text)) add("work", w.id, w.text.slice(0, 120), "Work log, " + fmtShort(w.date), "clock", w.createdAt, w.text); });
+  d.saved.forEach(s => { if (hit(s.title || "", s.body || "")) add("saved", s.id, s.title || "Untitled", "Saved", "note", s.savedAt, s.title || ""); });
+  found.sort((a, b) => b.score - a.score || b.at - a.at);
+  const out = places.filter(p => p.label.toLowerCase().includes(q)).concat(found.slice(0, 30));
+  out.push({ type: "add", query: qRaw.trim(), label: "Add “" + qRaw.trim() + "”", sub: "New task, event or note", ic: "add" });
+  out.push({ type: "sol", query: qRaw.trim(), label: "Ask Aero “" + qRaw.trim() + "”", sub: "Opens Aero", ic: "up" });
+  return out;
+}
+/* the part of a note around the word that matched */
+function near(body, word) {
+  const text = String(body || "").replace(/\s+/g, " ").trim(), at = text.toLowerCase().indexOf(word);
+  return at > 50 ? "…" + text.slice(at - 30, at + 60) : text.slice(0, 90);
 }
 
-function cmdResultsHtml(q) {
+function drawSearch(q) {
   cmdItems = cmdSearch(q);
   cmdSel = 0;
-  if (!cmdItems.length) return `<div class="cmd-empty">no matches. press Enter to ask Aero.</div>`;
-  return cmdItems.map((it, i) => `
-    <button type="button" class="cmd-row ${i === 0 ? "sel" : ""}" data-action="cmd-pick" data-i="${i}">
-      ${icon(it.ic || "spark", "cmd-ic")}
-      <span class="cmd-row-text"><span class="cmd-row-title">${esc(it.label)}</span><span class="cmd-row-sub">${esc(it.sub || "")}</span></span>
-    </button>`).join("");
+  document.getElementById("cmd-results").innerHTML = cmdItems.map((it, i) => `
+    <button type="button" role="option" id="cmd-${i}" tabindex="-1" class="cmd-row" aria-selected="${i === 0}" data-action="cmd-pick" data-i="${i}">
+      ${deskIcon(it.ic)}<span><b>${esc(it.label)}</b><small>${esc(it.sub || "")}</small></span></button>`).join("");
+  document.getElementById("cmd-input").setAttribute("aria-activedescendant", "cmd-0");
 }
 
 function cmdMove(delta) {
   if (!cmdItems.length) return;
   cmdSel = (cmdSel + delta + cmdItems.length) % cmdItems.length;
-  const rows = document.querySelectorAll(".cmd-row");
-  rows.forEach((r, i) => r.classList.toggle("sel", i === cmdSel));
-  const sel = rows[cmdSel];
-  if (sel) sel.scrollIntoView({ block: "nearest" });
+  document.querySelectorAll(".cmd-row").forEach((r, i) => { r.setAttribute("aria-selected", String(i === cmdSel)); if (i === cmdSel) r.scrollIntoView({ block: "nearest" }); });
+  document.getElementById("cmd-input").setAttribute("aria-activedescendant", "cmd-" + cmdSel);
 }
 
 function cmdActivate(it) {
   if (!it) return;
   closeModal();
-  if (it.type === "nav") { setView(it.view); return; }
-  if (it.type === "sol") { if (it.query) { handleUserMessage(it.query); setView("sol"); } return; }
+  const d = state.data, open = (view, list, modal) => { setView(view); const x = d[list].find(y => y.id === it.id); if (x) modal(x); };
+  if (it.type === "nav") return setView(it.view);
+  if (it.type === "do") return it.run();
+  if (it.type === "add") return focusCapture(it.query);
+  if (it.type === "sol") { setView("sol"); handleUserMessage(it.query); return; }
   switch (it.kind) {
-    case "task": setView("tasks"); break;
-    case "project": setView("projects"); break;
-    case "goal": setView("goals"); break;
-    case "edu": setView("education"); break;
-    case "note": state.noteId = it.id; setView("notes"); break;
-    case "doc": state.docId = it.id; setView("docs"); break;
-    default: setView("today");
+    case "task": { const t = d.tasks.find(x => x.id === it.id); if (t) taskModal(t); break; }
+    case "project": open("projects", "projects", projectModal); break;
+    case "goal": open("goals", "goals", goalModal); break;
+    case "edu": open("education", "education", eduModal); break;
+    case "note": state.noteId = it.id; state.noteQuery = ""; setView("notes"); break;
+    case "doc": state.docId = it.id; state.docQuery = ""; setView("docs"); break;
+    case "person": location.href = "/lyfe/people.html#people"; break;
+    case "work": setView("work"); break;
+    case "saved": setView("saved"); break;
   }
 }
 
 function openCommandBar() {
   openModal(
-    `<div class="modal-head"><h3>Search · jump · ask Aero</h3></div>
-     <form data-form="cmdbar" autocomplete="off">
-       <input type="text" id="cmd-input" maxlength="2000" autocomplete="off"
-         placeholder="search anything, or 'remind me to…', or ask Aero a question">
+    `<form data-form="cmdbar" autocomplete="off" class="cmd-form">${deskIcon("search")}
+       <input type="text" id="cmd-input" maxlength="300" role="combobox" aria-expanded="true" aria-controls="cmd-results" aria-label="Search everything in Lyfe" placeholder="Search tasks, notes, people" enterkeyhint="go">
+       <button type="button" class="icon-btn" data-action="modal-close" aria-label="Close">${deskIcon("close")}</button>
      </form>
-     <div id="cmd-results" class="cmd-results">${cmdResultsHtml("")}</div>
-     <p class="fld-note cmd-hint">↑↓ to move · Enter to open · Esc to close</p>`
+     <div id="cmd-results" class="cmd-results" role="listbox" aria-label="Results"></div>`, "cmd"
   );
+  drawSearch("");
 }
 
+/* ---------------- keyboard ---------------- */
+
 document.addEventListener("keydown", (e) => {
-  const dialogs = Array.from(document.querySelectorAll('[role="dialog"]'));
-  const activeDialog = dialogs.find(el => !el.hidden && getComputedStyle(el).display !== "none");
-  if (e.key === "Tab" && activeDialog) {
-    const focusable = Array.from(activeDialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
-      .filter(el => getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden");
-    if (focusable.length) {
-      const first = focusable[0], last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); return; }
-      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); return; }
+  const t = e.target, field = t.matches && t.matches("input:not([type=checkbox]):not([type=range]), textarea, select, [contenteditable]");
+  const overlay = document.querySelector("#alarm-fx") || document.querySelector("#modal-root .overlay");
+  const dialog = overlay && (overlay.matches('[role="alertdialog"]') ? overlay : overlay.querySelector('[role="dialog"]')) || [...document.querySelectorAll('[role="dialog"]')].find(el => !el.hidden && el.offsetParent);
+  if (e.key === "Tab" && dialog) {
+    const all = [...dialog.querySelectorAll('a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary')].filter(el => el.getClientRects().length);
+    if (!all.length) return;
+    const first = all[0], last = all[all.length - 1], inside = dialog.contains(document.activeElement);
+    if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+    return;
+  }
+  const command = e.ctrlKey || e.metaKey, key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (command && !e.shiftKey && !e.altKey && key === "k") {
+    e.preventDefault();
+    if (document.getElementById("cmd-input")) closeModal(); else if (!document.getElementById("alarm-fx")) openCommandBar();
+    return;
+  }
+  if (command && !e.shiftKey && !e.altKey && key === "z" && !field && !overlay) { e.preventDefault(); undo(); return; }
+  if (document.getElementById("cmd-input") && (key === "ArrowDown" || key === "ArrowUp")) { e.preventDefault(); cmdMove(key === "ArrowDown" ? 1 : -1); return; }
+  if (key === "Escape") {
+    if (document.querySelector("#modal-root .overlay")) { e.preventDefault(); closeModal(); }
+    else if (t.id === "capture-input") { if (t.value) clearCapture(); else t.blur(); }
+    return;
+  }
+  if (overlay || field || command || document.body.classList.contains("gated")) return;
+
+  /* inside a list */
+  const row = t.closest && t.closest(".task");
+  if (row) {
+    const step = key === "ArrowDown" ? 1 : key === "ArrowUp" ? -1 : 0;
+    if (step && (e.altKey || t.closest(".grip"))) { e.preventDefault(); shiftTask(row, step); return; }
+    if (step) {
+      const rows = [...document.querySelectorAll("#main .task")].filter(r => r.getClientRects().length), next = rows[rows.indexOf(row) + step];
+      if (next) { e.preventDefault(); next.querySelector(".task-main").focus(); }
+      return;
+    }
+    if (!e.altKey && !e.shiftKey && state.data.settings.keys !== false) {
+      const press = key === "x" ? ".check" : key === "s" ? '[aria-haspopup="menu"]' : key === "Delete" || key === "Backspace" ? '[data-action^="delete-"]' : "";
+      const b = press && row.querySelector(press);
+      if (b) { e.preventDefault(); b.click(); return; }
     }
   }
-  const actionRole = e.target.closest && e.target.closest('[role="button"][data-action]');
-  if (actionRole && actionRole.tagName !== "BUTTON" && (e.key === "Enter" || e.key === " ")) {
-    e.preventDefault();
-    actionRole.click();
-    return;
+  /* calendar */
+  const day = t.closest && t.closest(".cal-day");
+  if (day && !e.altKey) {
+    const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[key];
+    if (move) { e.preventDefault(); showDay(addDaysISO(day.dataset.day, move)); document.querySelector('.cal-day[aria-pressed="true"]')?.focus(); return; }
   }
-  // Ctrl/Cmd+K opens the quick command bar anywhere
-  if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
-    e.preventDefault();
-    if (document.querySelector("#modal-root .overlay")) closeModal();
-    else openCommandBar();
-    return;
-  }
-  // arrow navigation inside the command bar
-  if (document.getElementById("cmd-input") && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-    e.preventDefault();
-    cmdMove(e.key === "ArrowDown" ? 1 : -1);
-    return;
-  }
-  // the Wander card lives on Today; ← → flips places when focus is not in a field
-  if (state.view === "today" && (e.key === "ArrowRight" || e.key === "ArrowLeft") &&
-      !e.ctrlKey && !e.metaKey && !e.altKey) {
-    const ae = document.activeElement;
-    const typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT" || ae.isContentEditable);
-    if (!typing && !document.querySelector("#modal-root .overlay")) {
-      e.preventDefault();
-      let next = state.wanderIndex;
-      while (PLACES.length > 1 && next === state.wanderIndex) next = Math.floor(Math.random() * PLACES.length);
-      state.wanderIndex = next;
-      state.factIndex = Math.floor(Math.random() * FACTS.length);
-      sfxClick("chip");
-      render();
-    }
-    return;
-  }
-  if (e.key === "Escape" && document.querySelector("#modal-root .overlay")) {
-    closeModal();
-  }
+  if (e.altKey || e.repeat || state.data.settings.keys === false) return;
+  if (key === "n") { e.preventDefault(); focusCapture(); }
+  else if (key === "/") { e.preventDefault(); openCommandBar(); }
+  else if (key === "?") { e.preventDefault(); shortcutsModal(); }
+  else if (/^[1-4]$/.test(key)) { e.preventDefault(); setView(["today", "calendar", "tasks", "notes"][key - 1]); }
 });
 
 window.addEventListener("hashchange", () => {
-  const v = location.hash.replace(/^#\//, "");
+  const v = location.hash.replace(/^#\//, "") || (location.pathname.startsWith("/aero/") ? "aero" : "today");
   if (ROUTE_VIEWS.includes(v) && resolvedViewId(v) !== state.view) setView(v);
 });
 
-window.addEventListener("beforeunload", () => {
-  clearTimeout(padSaveTimer);
-  save(); // refused by the revision guard if another tab holds newer data
+window.addEventListener("beforeunload", (e) => {
+  flushPad();
+  if (saveProblem) { e.preventDefault(); e.returnValue = ""; }
 });
+window.addEventListener("pagehide", flushPad);
 
 /* ---------------- multi-tab sync ---------------- */
 
-/* another tab saved - make its payload our new truth instead of drifting
-   stale (and later clobbering it on unload) */
+/* Another tab saved. Typed words that are not written yet go in first, and
+   save() folds the other tab's copy into them. */
 function absorbStored() {
-  let obj = null;
-  try { obj = JSON.parse(localStorage.getItem(ACTIVE_KEY)); }
-  catch (e) { return; }
-  if (!obj || typeof obj !== "object") return;
-
-  // carry this tab's debounce-pending pad keystrokes across the swap;
-  // they're the newest user action, so they win over the absorbed copy
-  let pending = null;
-  if (padDirty && padDirtyKind) {
-    const cfg = PADS[padDirtyKind];
-    const cur = state.data[cfg.key].find(x => x.id === state[cfg.sel]);
-    if (cur) pending = { key: cfg.key, id: cur.id, title: cur.title, body: cur.body, updatedAt: cur.updatedAt };
-  }
-
-  state.data = normalize(obj);
-
-  if (pending) {
-    const item = state.data[pending.key].find(x => x.id === pending.id);
-    if (item) {
-      item.title = pending.title;
-      item.body = pending.body;
-      item.updatedAt = pending.updatedAt;
-      clearTimeout(padSaveTimer);
-      padSaveTimer = setTimeout(save, 350);
-    } else {
-      padDirty = false; // the other tab deleted it - let the edit go
-    }
-  }
-
-  if (state.noteId && !state.data.notes.some(n => n.id === state.noteId)) state.noteId = null;
-  if (state.docId && !state.data.docs.some(n => n.id === state.docId)) state.docId = null;
-  applyTheme();
-
-  // don't yank the editor out from under mid-flight typing; the next
-  // action re-renders anyway and the absorbed state is already in place
-  const ae = document.activeElement;
-  const typing = ae && (ae.id === "pad-title" || ae.id === "pad-body");
-  if (!typing) render();
+  let raw = null;
+  try { raw = localStorage.getItem(ACTIVE_KEY); } catch (e) { return; }
+  if (!raw || raw === lastRaw || !booted) return;
+  if (padDirty) { flushPad(); swapIn(state.data, false); return; }
+  let data = null;
+  try { data = normalize(JSON.parse(raw)); } catch (e) { return; }
+  lastRaw = raw;
+  swapIn(data, false);
 }
-
-function connectDigest() {
-  const connect = readConnectState() || {};
-  const notes = Array.isArray(connect.notifications) ? connect.notifications : [];
-  return [notes.length, notes[0] && notes[0].id || "", notes.filter(item => !item.read).length,
-    Array.isArray(connect.saved) ? connect.saved.length : 0,
-    Array.isArray(connect.conversations) ? connect.conversations.length : 0].join(":");
-}
-let connectUiDigest = connectDigest();
 
 window.addEventListener("storage", (e) => {
-  if (e.key === ACTIVE_KEY && revOfRaw(e.newValue) > (state.data.rev || 0)) absorbStored();
-  if (e.key === contactKey()) {
-    connectUiDigest = connectDigest();
-    if (state.view === "today") render(); else renderNav();
-  }
+  if (e.key === ACTIVE_KEY) absorbStored();
+  else if (CLOUD_MODE && e.key === syncKey()) { agreed = readAgreed(); showSaveState(); }
+  else if (e.key === contactKey() && booted && !["notes", "docs", "sol"].includes(state.view)) render();
 });
 
 /* storage events can be missed while a tab is frozen or in the back/forward
-   cache - re-check whenever it comes back to life */
-function syncFromStorage() {
-  if (storedRev() > (state.data.rev || 0)) absorbStored();
-  const nextConnectDigest = connectDigest();
-  if (nextConnectDigest !== connectUiDigest) {
-    connectUiDigest = nextConnectDigest;
-    if (state.view === "today") render(); else renderNav();
-  }
-}
-document.addEventListener("visibilitychange", () => { if (!document.hidden) syncFromStorage(); });
-window.addEventListener("pageshow", (e) => { if (e.persisted) syncFromStorage(); });
+   cache - look again whenever it comes back to life */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { flushPad(); if (CLOUD_MODE && hasUnsynced()) syncNow(false); return; }
+  absorbStored();
+  if (CLOUD_MODE && Date.now() - lastPull > 20000) syncNow(true);
+  if (todayStr() !== shownDay) { shownDay = todayStr(); render(); }
+  checkAlarms();
+});
+window.addEventListener("pageshow", (e) => { if (e.persisted) { absorbStored(); if (booted && !["notes", "docs", "sol"].includes(state.view)) render(); } });
 
 /* ---------------- boot + auth ---------------- */
 
-/* The app can start in three ways, decided by resolveAuthAndBoot():
-   - guest  : local-only, exactly as Lyfe has always worked
-   - cloud  : signed in, data synced to the user's own row in Supabase
-   - gate   : configured but signed out, show the login screen and wait
-   When cloud is not configured at all, it silently runs guest, so the
-   app never breaks while the backend is half set up. */
+/* Lyfe starts in one of three ways:
+   - guest   : saved in this browser only
+   - account : saved in this browser and synced. If a copy is here already it
+               opens at once and connects in the background, so it works offline
+   - gate    : the sign-in screen, only when someone asks for it */
 
 function maybeOfferConnectPlan() {
   const params = new URLSearchParams(location.search);
   const title = String(params.get("connectPlan") || "").trim().slice(0, 200);
   if (!title) return;
   const note = String(params.get("connectNote") || "").trim().slice(0, 500);
-
-  // Remove the handoff immediately so a refresh cannot offer the same plan
-  // twice. Nothing enters Lyfe until the person confirms in the modal.
-  try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
-  setTimeout(() => {
-    confirmDialog(
-      "Add \"" + title + "\" to your Lyfe tasks? Only this title and the note you approved in Connect will be copied.",
-      () => {
-        state.data.tasks.push({
-          id: uid(),
-          title,
-          area: "Personal",
-          priority: "Medium",
-          due: null,
-          dueTime: "",
-          important: false,
-          projectId: null,
-          notes: note,
-          status: "open",
-          createdAt: Date.now(),
-          completedAt: null,
-          alarmAck: false,
-        });
-        save();
-        setView("tasks");
-        toast("Connect plan added to Lyfe");
-      },
-      "Add plan"
-    );
-  }, 120);
+  // Remove it from the address first so a refresh cannot offer it twice.
+  try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* only the address */ }
+  taskModal(null, { title, notes: note, due: "" });
 }
 
 let booted = false;
@@ -4621,53 +2649,41 @@ function setAuthError(message) {
 function bootApp() {
   if (booted) return;   // sign-out reloads the page, so boot runs once per load
   booted = true;
-  try {
-    if (!localStorage.getItem(ACTIVE_KEY)) save();
-  } catch (e) { /* storage unavailable - session-only mode */ }
-
-  // record today's login for the 30-day heatmap
-  const g = state.data.game;
-  if (!Array.isArray(g.logins)) g.logins = [];
-  if (!g.logins.includes(todayStr())) {
-    g.logins.push(todayStr());
-    if (g.logins.length > 66) g.logins = g.logins.slice(-66);
-    save();
-  }
-
+  document.body.classList.remove("gated");
   render();
   if (location.hash === "#/settings") {
     history.replaceState(null, "", location.pathname + "#/today");
     settingsModal();
   } else {
-    maybeOfferConnectPlan();
+    const params = new URLSearchParams(location.search), ref = params.get("follow");
+    const person = ref && peopleList().find(p => p.id === ref);
+    if (person) {
+      history.replaceState(null, "", location.pathname + "#/today");
+      taskModal(null, { title: "Follow up with " + person.name, due: realDate(person.date) || todayStr() });
+    } else if (params.has("add")) {
+      history.replaceState(null, "", location.pathname + location.hash);
+      focusCapture();
+    } else maybeOfferConnectPlan();
   }
-
-  // important-task alarms: check now (fires immediately if one is overdue)
-  // and keep watching the clock while the app is open
+  if (damagedCopy) openModal(`${modalHead("Lyfe could not read its last save")}<p class="confirm-msg">Nothing was thrown away. The unreadable copy is kept in this browser and you can download it. If you have a backup file, restore it now.</p>
+    <div class="modal-actions"><button type="button" class="btn" data-action="damaged-save">Download the copy</button><button type="button" class="btn btn-primary" data-action="import">Restore a backup</button></div>`);
   checkAlarms();
   setInterval(checkAlarms, 15000);
-
-  // browsers block audio until the first interaction - unlock the shared context then
-  document.addEventListener("pointerdown", () => {
-    try { if (sfxCtx && sfxCtx.state === "suspended") sfxCtx.resume(); } catch (e) { /* fine */ }
-  });
+  // browsers block sound until the first press
+  document.addEventListener("pointerdown", () => { if (sfxCtx && sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {}); });
+  // ask the browser not to clear Lyfe's storage when space runs low; Chrome and Edge decide without a prompt
+  if (navigator.userAgentData && navigator.storage && navigator.storage.persist && workCount(state.data)) navigator.storage.persist().catch(() => {});
 }
 
-function showAuthGate() {
+function showAuthGate(message) {
   const el = document.getElementById("auth-gate");
+  if (!el) return;
   gateReturnFocus = document.activeElement;
-  if (el) {
-    setAuthError(window.LyfeCloud && LyfeCloud.lastError ? LyfeCloud.lastError : "");
-    const google = el.querySelector('[data-action="auth-google"]');
-    const divider = el.querySelector(".auth-or");
-    if (google) google.hidden = false;
-    if (divider) divider.hidden = false;
-    el.hidden = false;
-    setTimeout(() => {
-      const first = el.querySelector("button:not([disabled])");
-      if (first) first.focus();
-    }, 0);
-  }
+  setAuthError(message || (window.LyfeCloud && LyfeCloud.lastError) || "");
+  const guest = el.querySelector('[data-action="auth-guest"]');
+  if (guest) guest.textContent = CLOUD_MODE ? "Back to Lyfe" : "Continue as guest";
+  el.hidden = false;
+  setTimeout(() => { const first = el.querySelector("button:not([disabled])"); if (first) first.focus(); }, 0);
   document.body.classList.add("gated");
 }
 function hideAuthGate() {
@@ -4679,195 +2695,107 @@ function hideAuthGate() {
   if (booted) setTimeout(() => { if (returnTo && returnTo.isConnected) returnTo.focus(); }, 0);
 }
 
-/* ---- onboarding: collect who they are, once, after first Google sign-in ---- */
-
-const FOCUS_OPTIONS = [
-  "Build discipline", "Track my work", "Learn new skills", "Health and habits",
-  "Beat procrastination", "Ship big projects", "Just get organised",
-];
-const COMMIT_OPTIONS = [
-  ["exploring", "Just exploring"],
-  ["committed", "Committed"],
-  ["all-in", "All in"],
-];
-const COMMON_COUNTRIES = [
-  "United States", "United Kingdom", "Canada", "Australia", "India", "Germany",
-  "France", "Spain", "Italy", "Netherlands", "Ireland", "Portugal", "Sweden",
-  "Norway", "Denmark", "Finland", "Poland", "Switzerland", "Austria", "Belgium",
-  "Brazil", "Mexico", "Argentina", "Chile", "Colombia", "Japan", "South Korea",
-  "China", "Singapore", "Malaysia", "Indonesia", "Philippines", "Thailand",
-  "Vietnam", "United Arab Emirates", "Saudi Arabia", "Israel", "Turkey", "Egypt",
-  "South Africa", "Nigeria", "Kenya", "New Zealand", "Pakistan", "Bangladesh",
-];
-
-function lyfeAuthMark() {
-  return `<span class="auth-mark" aria-hidden="true"><img src="../assets/lyfe_logo.png" alt=""></span>`;
-}
-
-function showOnboarding() {
-  const el = document.getElementById("onboard-gate");
-  if (!el) { bootApp(); return; }   // failsafe: never trap the user out of the app
-  const s = state.data.settings;
-  const suggestedName = s.name || (window.LyfeCloud && LyfeCloud.user ? LyfeCloud.user.name : "") || "";
-  el.innerHTML =
-    `<div class="onb-shell">
-      <aside class="onb-story">
-        <div class="onb-brand"><img src="../assets/lyfe_logo.png" alt=""><span>Lyfe</span></div>
-        <div class="onb-story-main">
-          <span class="onb-kicker">LYFE</span>
-          <h2>Set up Lyfe</h2>
-          <p>Choose your preferences. You can change them later in Settings.</p>
-          <div class="onb-story-points">
-            <div><b>01</b><span><strong>Personal from the start</strong><small>Your priorities shape what Lyfe surfaces.</small></span></div>
-            <div><b>02</b><span><strong>Always adjustable</strong><small>Change any answer later in Settings.</small></span></div>
-          </div>
-        </div>
-        <p class="onb-privacy">Private to your Lyfe account.</p>
-      </aside>
-      <section class="onb-card" aria-labelledby="onb-title">
-        <div class="onb-head">
-          <div class="onb-head-top">
-            ${lyfeAuthMark()}
-            <span class="onb-step">ONE-TIME SETUP</span>
-          </div>
-          <h1 class="onb-title" id="onb-title">Make Lyfe yours</h1>
-          <p class="onb-sub">A few private details. Change them anytime.</p>
-        </div>
-        <form data-form="onboarding" class="onb-form" autocomplete="off">
-          <div class="onb-row">
-            ${fld("Your name", `<input type="text" name="name" maxlength="60" required value="${esc(suggestedName)}" placeholder="What should we call you?" autocomplete="name">`)}
-            ${fld("Age", `<input type="number" name="age" min="1" max="120" value="${esc(s.age || "")}" placeholder="e.g. 20" inputmode="numeric">`)}
-          </div>
-          ${fld("Country", `<input type="text" name="country" maxlength="56" value="${esc(s.country || "")}" placeholder="Where are you?" list="onb-countries" autocomplete="country-name">
-            <datalist id="onb-countries">${COMMON_COUNTRIES.map(c => `<option value="${esc(c)}"></option>`).join("")}</datalist>`)}
-          <div class="onb-group">
-            <span class="onb-label" id="onb-focus-label">What matters right now? <small>Select any that fit</small></span>
-            <div class="onb-chips" role="group" aria-labelledby="onb-focus-label">${FOCUS_OPTIONS.map(g =>
-              `<button type="button" class="onb-chip${(s.focus || []).includes(g) ? " sel" : ""}" data-action="onboard-focus" data-v="${esc(g)}" aria-pressed="${(s.focus || []).includes(g)}">${esc(g)}</button>`).join("")}</div>
-          </div>
-          <div class="onb-group">
-            <span class="onb-label" id="onb-commit-label">Choose your pace</span>
-            <div class="onb-seg" role="group" aria-labelledby="onb-commit-label">${COMMIT_OPTIONS.map(([v, l]) =>
-              `<button type="button" class="onb-segbtn${s.commitment === v ? " sel" : ""}" data-action="onboard-commit" data-v="${v}" aria-pressed="${s.commitment === v}">${esc(l)}</button>`).join("")}</div>
-          </div>
-          <button type="submit" class="auth-btn onb-submit">Enter Lyfe</button>
-        </form>
-      </section>
-    </div>`;
-  el.hidden = false;
-  document.body.classList.add("gated");   // reuse the gate's app-hiding
-  setTimeout(() => { const i = el.querySelector('input[name="name"]'); if (i) i.focus(); }, 30);
-}
-
-function hideOnboarding() {
-  const el = document.getElementById("onboard-gate");
-  if (el) { el.hidden = true; el.innerHTML = ""; }
-  document.body.classList.remove("gated");
-}
-
-function submitOnboarding(fd) {
-  const val = k => String(fd.get(k) == null ? "" : fd.get(k)).trim();
-  const name = val("name");
-  if (!name) { toast("A name helps Aero talk to you"); return; }
-  const s = state.data.settings;
-  s.name = name;
-  s.nameSet = true;
-  s.age = val("age");
-  s.country = val("country");
-  s.focus = [...document.querySelectorAll(".onb-chip.sel")].map(b => b.dataset.v);
-  const commit = document.querySelector(".onb-segbtn.sel");
-  s.commitment = commit ? commit.dataset.v : "";
-  s.onboarded = true;
-  save();
-  hideOnboarding();
-  applyTheme();
-  bootApp();
-  toast("Welcome, " + name.split(/\s+/)[0]);
-}
-
 function enterGuest() {
   if (booted) { hideAuthGate(); return; }   // opened the gate mid-session: just close it
   CLOUD_MODE = false;
   ACTIVE_KEY = STORAGE_KEY;
-  document.body.classList.remove("signed-in");
   state.data = loadData();
+  applyTheme();
   hideAuthGate();
-  const vault = window.AeroKnowledge ? AeroKnowledge.setOwner("guest") : Promise.resolve();
-  Promise.resolve(vault).finally(bootApp);
+  bootApp();
+  if (window.AeroKnowledge) Promise.resolve(AeroKnowledge.setOwner("guest")).catch(() => {});
 }
 
-/* signed in: pull the account's data (or seed it from this device on first
-   login), cache it locally for offline, then run */
-async function enterCloud() {
+function useAccount(id) {
   CLOUD_MODE = true;
+  syncUser = id;
+  ACTIVE_KEY = "lyfe.cloud." + id;
   document.body.classList.add("signed-in");
-  ACTIVE_KEY = "lyfe.cloud." + LyfeCloud.user.id;
-  if (window.AeroKnowledge) await AeroKnowledge.setOwner(LyfeCloud.user.id);
-  let cloud = null;
-  try { cloud = await LyfeCloud.pull(); } catch (e) { cloud = null; }
+  state.data = loadData();
+  agreed = readAgreed();
+  applyTheme();
+  if (window.AeroKnowledge) Promise.resolve(AeroKnowledge.setOwner(id)).catch(() => {});
+}
 
-  if (cloud && cloud.data) {
-    state.data = normalize(cloud.data);
-    state.data.rev = Math.max(state.data.rev || 0, cloud.rev || 0);
-  } else {
-    // brand-new account: start on a clean, empty slate. No demo content and no
-    // leftover guest data, so a fresh login never shows data that isn't yours.
-    state.data = defaultData();
-    try { await LyfeCloud.push(state.data, (state.data.rev || 0) + 1); }
-    catch (e) { /* offline: the next save re-pushes */ }
+/* right after signing in: there may be no copy in this browser yet */
+async function enterCloud() {
+  const id = LyfeCloud.user.id, had = readKey("lyfe.cloud." + id);
+  useAccount(id);
+  try { await syncOnce(true); }
+  catch (e) {
+    if (!had) {
+      CLOUD_MODE = false;
+      ACTIVE_KEY = STORAGE_KEY;
+      document.body.classList.remove("signed-in");
+      showAuthGate("Your account could not be loaded. Check your connection and reload, or continue as guest.");
+      return;
+    }
+    syncState = "error";
+    queueSync(15000);
   }
-
-  try { localStorage.setItem(ACTIVE_KEY, JSON.stringify(state.data)); } catch (e) {}
-
+  if (!state.data.settings.name && LyfeCloud.user.name) { state.data.settings.name = LyfeCloud.user.name; state.data.settings.onboarded = true; save(); }
   LyfeCloud.subscribe(onCloudRemote);
   hideAuthGate();
-  // seed the name from the Google profile so onboarding is prefilled
-  if (!state.data.settings.name && LyfeCloud.user && LyfeCloud.user.name) {
-    state.data.settings.name = LyfeCloud.user.name;
-  }
-  // first time on this account: collect their details before opening the app
-  if (!state.data.settings.onboarded) { showOnboarding(); return; }
   bootApp();
+  offerGuestWork();
 }
 
-/* another device wrote a newer revision - fold it in like a cross-tab change */
-function onCloudRemote(payload) {
-  if (!payload || (payload.rev || 0) <= (state.data.rev || 0)) return;
-  state.data = normalize(payload.data);
-  state.data.rev = payload.rev;
-  try { localStorage.setItem(ACTIVE_KEY, JSON.stringify(state.data)); } catch (e) {}
-  if (state.noteId && !state.data.notes.some(n => n.id === state.noteId)) state.noteId = null;
-  if (state.docId && !state.data.docs.some(n => n.id === state.docId)) state.docId = null;
-  applyTheme();
-  const ae = document.activeElement;
-  const typing = ae && (ae.id === "pad-title" || ae.id === "pad-body");
-  if (!typing) render();
+function authStorageKey() {
+  try { return "sb-" + new URL(window.LYFE_SUPABASE.url).hostname.split(".")[0] + "-auth-token"; } catch (e) { return ""; }
+}
+
+async function askSignOut() {
+  await Promise.race([syncNow(false), new Promise(r => setTimeout(r, 4000))]);
+  const left = hasUnsynced(), id = syncUser;
+  confirmDialog(left ? "Some changes have not reached your account yet. They stay in this browser and sync the next time you sign in here."
+    : "Your tasks and notes stay in your account, and the copy in this browser is removed. Contacts are only kept in this browser and stay here.", async () => {
+    try { await LyfeCloud.signOut(); } catch (e) { /* the stored session is removed below */ }
+    try {
+      localStorage.removeItem(authStorageKey());
+      if (!left) { localStorage.removeItem("lyfe.cloud." + id); localStorage.removeItem("lyfe.sync." + id); }
+    } catch (e) { /* storage is unavailable */ }
+    saveProblem = false;
+    location.reload();
+  }, "Sign out", "Sign out of Lyfe?");
 }
 
 async function resolveAuthAndBoot() {
-  if (!window.LyfeCloud) { enterGuest(); return; }   // module blocked: never break
+  // /aero/ may load this file without the date reader
+  if (!window.LyfeWhen) await new Promise(done => { const s = document.createElement("script"); s.src = "/lyfe/when.js?v=1"; s.onload = s.onerror = done; document.head.append(s); });
+  if (!window.LyfeCloud || !LyfeCloud.configured) { enterGuest(); return; }
+  const returning = /[?&#](code|access_token|error|signin)(=|&|$)/.test(location.search + location.hash);
+  const address = new URL(location.href);
+  if (address.searchParams.has("signin")) { address.searchParams.delete("signin"); history.replaceState(null, "", address.href); }
+  const session = readKey(authStorageKey()), id = session && session.user && session.user.id;
+  if (!returning && !session) { enterGuest(); return; }
+  if (!returning && id && readKey("lyfe.cloud." + id)) {
+    useAccount(String(id));
+    bootApp();
+    connectAccount();
+    return;
+  }
+  document.body.classList.add("gated");
   let status = "unconfigured";
-  try { status = await LyfeCloud.init(); } catch (e) { status = "unconfigured"; }
-  if (status === "cloud") { await enterCloud(); }
-  else if (status === "gate") { showAuthGate(); }
-  else { enterGuest(); }                              // unconfigured: local as today
+  try { status = await LyfeCloud.init(); } catch (e) { /* handled below */ }
+  if (status === "cloud") await enterCloud();
+  else if (status === "gate") showAuthGate();
+  else if (session) showAuthGate("You are offline and this browser has no copy of your account yet. Reconnect and reload, or continue as guest.");
+  else enterGuest();
 }
 
 (function init() {
   applyTheme();
-  const launchParams = new URLSearchParams(location.search);
-  const aeroFrom = launchParams.get("aeroFrom");
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+  const aeroFrom = new URLSearchParams(location.search).get("aeroFrom");
   if (["today", "tracking", "library", "connect", "gmail", "profile"].includes(aeroFrom)) state.aeroSourceView = aeroFrom;
-  const h = location.hash.replace(/^#\//, "");
+  // other pages link here with ?view=calendar; the address then becomes #/calendar
+  const asked = new URLSearchParams(location.search).get("view");
+  if (ROUTE_VIEWS.includes(asked)) history.replaceState(null, "", location.pathname + "#/" + asked);
+  const h = location.hash.replace(/^#\//, "") || (location.pathname.startsWith("/aero/") ? "aero" : "today");
   if (ROUTE_VIEWS.includes(h)) {
     state.view = resolvedViewId(h);
     if (TRACKING_VIEWS.includes(state.view)) state.trackingView = state.view;
     if (LIBRARY_VIEWS.includes(state.view)) state.libraryView = state.view;
-    if (PROFILE_VIEWS.includes(state.view)) state.profileView = state.view;
   }
-  // hide the app shell up front only when a backend exists, so a signed-in
-  // user never flashes an empty app and a signed-out user never flashes it
-  // before the login screen. Unconfigured installs skip this entirely.
-  if (window.LyfeCloud && LyfeCloud.configured) document.body.classList.add("gated");
   resolveAuthAndBoot();
 })();

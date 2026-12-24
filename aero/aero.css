@@ -1,0 +1,149 @@
+/* Aero conversation and approval cards. Loaded after the Lyfe app styles. */
+.ax-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:is(#app,#modal-root) .ax-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 16px;border:1px solid var(--ax-line);border-radius:10px;background:var(--ax-face);color:var(--ink);font:540 15px/1.25 inherit;font-family:inherit;letter-spacing:-.01em;cursor:pointer;box-shadow:none;text-align:center;white-space:normal;transition:background .18s,border-color .18s}
+:is(#app,#modal-root) .ax-btn:hover{background:var(--panel-2);border-color:var(--ink-2);color:var(--ink)}
+:is(#app,#modal-root) .ax-btn.ax-yes{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+:is(#app,#modal-root) .ax-btn.ax-yes:hover{background:var(--ink);color:var(--bg);opacity:.88}
+:is(#app,#modal-root) .ax-btn:disabled{opacity:.6;cursor:default}
+:is(#app,#modal-root) .ax-btn.ax-big{min-height:54px;padding:13px 26px;font-size:17px;border-radius:14px}
+:is(#app,#modal-root) .ax-btn.ax-link{display:inline;min-height:0;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+:is(#app,#modal-root) :is(.ax-btn,.ax-go,.ax-row,.ax-switch input,.ax-panel-head button):focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+:root{--ax-line:#b9bab5;--ax-face:#fdfdfb;--ax-soft:#5c5f61;--ax-ok:#0b6b4f;--ax-warn:#8a4300;--ax-bad:#a5202f}
+:root[data-theme=dark]{--ax-line:#565852;--ax-face:#1a1b1b;--ax-soft:#b4b6b0;--ax-ok:#79d6b1;--ax-warn:#ffb27d;--ax-bad:#ff9d9d}
+
+/* start */
+#app .ax-chat .desk-intro h1{margin:14px 0 0;font-size:clamp(34px,4.1vw,64px)}
+#app .ax-chat .air-orbit .air{max-height:12vh}
+#app .ax-lead{margin:16px auto 0;max-width:34em;font-size:17px;line-height:1.5;color:var(--ax-soft);text-wrap:balance}
+.ax-start{margin:24px 0 0}
+#app .ax-or{margin:18px 0 12px;font-size:14px;color:var(--ax-soft)}
+#app .ax-chat #sol-input::placeholder,#modal-root .ax-panel ::placeholder{color:#63676a;opacity:1}
+:root[data-theme=dark] #app .ax-chat #sol-input::placeholder,:root[data-theme=dark] #modal-root .ax-panel ::placeholder{color:#a5a7a2}
+#app .ax-chat .desk-disclose{color:var(--ax-soft);font-size:13px}
+#app .ax-chat .desk-prompt .desk-row button:not(.desk-send){min-height:44px;color:var(--ink)}
+#app .ax-chat .chat-options button{min-height:44px;min-width:44px;color:var(--ink)}
+#app .ax-chat .desk-prompts button{min-height:44px;color:var(--ink)}
+#app .ax-chat [hidden]{display:none!important}
+
+#app .ax-chat:not(.has-chat) .ax-again{display:none}
+
+/* conversation */
+#app .ax-chat #chat-log{padding:14px 4px 20px;position:relative}
+#app .ax-chat #chat-log:focus-visible{outline:2px solid #2f7de1;outline-offset:-2px;border-radius:8px}
+#app .ax-chat .msg.sol .bubble{flex:1;max-width:none;min-width:0}
+#app .ax-chat .msg.user .bubble{color:var(--ink)}
+.ax-face{flex:none;width:28px}
+.ax-face img{display:block;border-radius:25%}
+#app .ax-chat .bubble>p{margin:0 0 10px}
+#app .ax-chat .bubble>ul{margin:0 0 12px;padding-left:20px}
+.ax-options{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+#app .ax-by{margin:10px 0 0;font-size:13px;color:var(--ax-soft)}
+.ax-busy{display:flex;align-items:center;gap:12px;padding:8px 0 8px 39px;font-size:15px;color:var(--ax-soft)}
+.ax-dots i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:currentColor;animation:ax-dot 1.1s infinite alternate}
+.ax-dots i:nth-child(2){animation-delay:.25s}.ax-dots i:nth-child(3){animation-delay:.5s}
+@keyframes ax-dot{from{opacity:.25}}
+
+/* approval card */
+.ax-card{margin:14px 0 4px;border:1px solid var(--ax-line);border-radius:14px;background:var(--panel);overflow:clip;font-size:15px;line-height:1.45;color:var(--ink)}
+.ax-card>header{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--hair)}
+.ax-card h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.ax-card header p{margin:0;font-size:14px;color:var(--ax-soft)}
+.ax-card ol{list-style:none;margin:0;padding:0}
+.ax-row{padding:16px 18px;scroll-margin:12px}
+.ax-row+.ax-row{border-top:1px solid var(--hair)}
+.ax-row:focus{outline:3px solid #2f7de1;outline-offset:-3px}
+.ax-row:focus:not(:focus-visible){outline:none}
+.ax-head{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:baseline}
+.ax-verb{font-size:14px;font-weight:600;color:var(--ax-soft)}
+.ax-head strong{font-weight:600;overflow-wrap:anywhere}
+.ax-quote{margin:8px 0 0;padding:2px 0 2px 12px;border-left:3px solid #ff6b38;font-size:15px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.ax-table{width:100%;margin:12px 0 0;border-collapse:collapse;table-layout:fixed}
+.ax-table :is(th,td){padding:7px 10px 7px 0;text-align:left;vertical-align:top;font-weight:400;overflow-wrap:anywhere;border-top:1px solid var(--hair)}
+.ax-table thead :is(th,td){border:0;padding:0 10px 5px 0;font-size:13px;color:var(--ax-soft)}
+.ax-table :is(thead td,tbody th){width:66px;font-size:14px;color:var(--ax-soft)}
+.ax-table thead th:nth-child(2){width:34%}
+.ax-now{color:var(--ax-soft)}
+.ax-after{font-weight:560!important}
+.ax-blank{font-weight:400;font-style:italic;color:var(--ax-soft)}
+:is(.ax-mark,.ax-remark){display:block;margin-top:3px;font-size:13px;line-height:1.4;font-weight:450;color:var(--ax-warn)}
+.ax-remark{color:var(--ax-soft)}
+#app .ax-warn{margin:0;padding:12px 18px;border-bottom:1px solid var(--hair);font-size:14px;font-weight:540;color:var(--ax-warn)}
+#app .ax-why{margin:10px 0 0;font-size:14px;color:var(--ax-soft)}
+.ax-actions,.ax-foot{display:flex;flex-wrap:wrap;gap:8px}
+.ax-actions{margin-top:14px}
+.ax-foot{padding:14px 18px;border-top:1px solid var(--hair);background:var(--panel-2)}
+.ax-done{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.ax-done p{flex:1 1 230px;margin:0;min-width:0;overflow-wrap:anywhere}
+.ax-state{display:inline-flex;gap:5px;align-items:center;font-size:14px;font-weight:600;color:var(--ax-soft)}
+.ax-ok{color:var(--ax-ok)}
+.ax-row.is-skipped p,.ax-row.is-undone p{color:var(--ax-soft)}
+#app .ax-keys{margin:0;padding:0 18px 14px;font-size:13px;line-height:1.5;color:var(--ax-soft)}
+.ax-foot+.ax-keys{padding-top:12px}
+#app .ax-keys a,#modal-root .ax-panel p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(pointer:coarse){.ax-fine{display:none}}
+
+/* forms and panels */
+.ax-form{display:grid;gap:12px;margin-top:14px}
+.ax-form p{margin:0}
+:is(#app,#modal-root) .ax-field{display:grid;gap:5px;margin:0;min-width:0;font-size:14px;color:var(--ax-soft);text-transform:none;letter-spacing:0}
+:is(#app,#modal-root) .ax-field :is(input,select,textarea){width:100%;min-width:0;min-height:44px;margin:0;padding:10px 12px;border:1px solid var(--ax-line);border-radius:9px;background:var(--ax-face);color:var(--ink);font:16px/1.45 inherit;font-family:inherit;box-shadow:none}
+:is(#app,#modal-root) .ax-field textarea{resize:vertical}
+:is(#app,#modal-root) .ax-field :is(input,select,textarea):focus-visible{outline:3px solid #2f7de1;outline-offset:1px}
+.ax-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px}
+.ax-check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
+.ax-check input{width:20px;height:20px;flex:none}
+:is(#app,#modal-root) .ax-error{margin:0;font-size:15px;color:var(--ax-bad)}
+#modal-root .modal.ax-panel{width:min(620px,100%);max-width:620px;padding:24px;background:var(--panel);color:var(--ink);font-size:15px;line-height:1.5}
+.ax-panel-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}
+#modal-root .ax-panel h2{margin:0;font-size:26px;font-weight:530;letter-spacing:-.04em;line-height:1.15}
+#modal-root .ax-panel h3{margin:18px 0 4px;font-size:16px;font-weight:600;letter-spacing:-.02em}
+#modal-root .ax-panel p{margin:0 0 10px;color:var(--ink);font-size:15px}
+#modal-root .ax-panel code{padding:1px 5px;border-radius:5px;background:var(--panel-2);font-size:14px;overflow-wrap:anywhere}
+#modal-root .ax-panel ol{margin:0 0 12px;padding-left:20px}
+#modal-root .ax-panel .ax-note{font-size:14px;color:var(--ax-soft);margin-top:14px}
+.ax-panel-head button{display:grid;place-items:center;width:44px;height:44px;margin:-8px -10px -8px 0;border:0;border-radius:10px;background:none;color:var(--ink);cursor:pointer}
+.ax-panel-head button:hover{background:var(--panel-2)}
+.ax-list section{padding:16px 0;border-top:1px solid var(--hair)}
+.ax-list section header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:6px}
+#modal-root .ax-list h3{margin:0}
+.ax-badge{padding:3px 10px;border:1px solid var(--ax-line);border-radius:99px;font-size:13px;line-height:1.4;color:var(--ax-soft)}
+.ax-badge.is-on{border-color:var(--ax-ok);color:var(--ax-ok)}
+#ax-found{margin-top:14px}
+.ax-switch{display:grid;grid-template-columns:22px 1fr auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--hair);cursor:pointer}
+#modal-root .ax-switch input{width:20px;height:20px;min-height:0;margin:0}
+.ax-switch b{display:block;font-weight:560}
+.ax-switch :is(small,em){font-size:14px;font-style:normal;color:var(--ax-soft)}
+.ax-memories{list-style:none;margin:20px 0 0;padding:0}
+.ax-memories li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--hair)}
+#modal-root .ax-memories p{margin:0;overflow-wrap:anywhere}
+.ax-memories small{display:block;font-size:13px;color:var(--ax-soft)}
+#modal-root .ax-go{display:grid;gap:2px;width:100%;padding:13px 4px;border:0;border-top:1px solid var(--hair);border-radius:0;background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+#modal-root .ax-go:hover{background:var(--panel-2)}
+.ax-go b{font-weight:560}
+.ax-go small{font-size:14px;color:var(--ax-soft)}
+#modal-root .desk-panel input[type=search]{width:100%;min-height:44px;padding:10px 12px;font-size:16px}
+
+@media(max-width:560px){
+ #app .ax-chat .msg{gap:0}
+ #app .ax-chat .msg.sol .ax-face{display:none}
+ .ax-card>header,.ax-row,.ax-foot{padding-inline:14px}
+ #app .ax-keys{padding-inline:14px}
+ .ax-actions .ax-btn{flex:1 1 auto}
+ .ax-foot .ax-btn{flex:1 1 auto}
+ .ax-table :is(thead td,tbody th){width:54px}
+ .ax-table thead th:nth-child(2){width:29%}
+ .ax-busy{padding-left:0}
+ #app .ax-lead{font-size:16px}
+ #app .ax-chat .desk-prompt .desk-row button{padding-inline:7px}
+ #modal-root .modal.ax-panel{padding:18px 16px}
+}
+@media(max-height:760px){#app .ax-chat .air-orbit{display:none}#app .ax-chat .desk-intro h1{margin-top:0}}
+@media(max-width:880px){#app .ax-chat .air-orbit{display:none}}
+@media(prefers-reduced-motion:reduce){.ax-dots i{animation:none}}
+.ax-facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1.5fr);gap:8px 22px;margin:12px 0 0}
+.ax-facts>div{min-width:0}
+.ax-facts dt{margin:0;font:500 13px/1.4 inherit;font-family:inherit;color:var(--ax-soft);text-transform:none;letter-spacing:0}
+.ax-facts dd{margin:1px 0 0;font-weight:560;overflow-wrap:anywhere}
+#app .ax-chat .bubble>ul{list-style:disc}
+#app .ax-chat.has-chat .desk-prompt #sol-input{min-height:34px}
+@media(max-width:560px){.ax-facts{grid-template-columns:minmax(0,1fr);gap:5px}.ax-facts>div{display:grid;grid-template-columns:54px minmax(0,1fr)}.ax-facts dd{margin:0}}

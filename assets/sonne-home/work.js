@@ -3,50 +3,11 @@
   const all = (s, p=document) => [...p.querySelectorAll(s)];
   const html = document.documentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const arrive = () => html.classList.remove('arrive', 'depart');
-  if (reducedMotion.matches) arrive();
   const mark = (items, target) => items.forEach(b => b.setAttribute('aria-pressed', String(b === target)));
   const replay = el => {
     el.classList.remove('reveal');
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('reveal')));
   };
-  let navigationTimer;
-  const sweep = one('#sweep');
-  sweep.addEventListener('animationend', e => {if(e.animationName==='openScene')arrive()});
-  window.addEventListener('pageshow', e => {
-    if(e.persisted) {
-      clearTimeout(navigationTimer);
-      arrive();
-      if(one('dialog').open)one('dialog').close();
-      one('.menu').setAttribute('aria-expanded', 'false');
-    }
-  });
-  document.addEventListener('click', e => {
-    const a = e.target.closest('a');
-    if (!a || e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey ||
-        a.hasAttribute('download') || a.target || a.origin!==location.origin) return;
-    if(a.pathname===location.pathname && a.search===location.search){
-      if(!a.hash && one('dialog').open) {
-        e.preventDefault();
-        one('dialog').close();
-        one('.menu').setAttribute('aria-expanded','false');
-        window.scrollTo({top:0,behavior:reducedMotion.matches?'instant':'smooth'});
-      }
-      return;
-    }
-    if(reducedMotion.matches || !a.pathname.match(/(?:\.html|\/)$/))return;
-    e.preventDefault();
-    if(html.classList.contains('depart'))return;
-    if(one('dialog').open)one('dialog').close();
-    try {sessionStorage.setItem('sonne-enter',a.pathname)} catch {}
-    html.classList.remove('arrive');
-    html.classList.add('depart');
-    navigationTimer = setTimeout(()=>{
-      location.assign(a.href);
-      setTimeout(arrive,2200);
-    },345);
-  });
-
   if ('IntersectionObserver' in window && !reducedMotion.matches) {
     const observer = new IntersectionObserver(entries => entries.forEach(entry=>{
       if(entry.isIntersecting) {
@@ -63,8 +24,12 @@
   const chapters=all('.strip a[href^="#"]').map(a=>[a,document.getElementById(a.hash.slice(1))]).filter(([,el])=>el);
   const scenes=all('.lyfeHero,.product-line,.hardware,.spotlight,.banner,.screen');
   const rail=one('.strip');
+  const progress=document.createElement('div');
+  progress.className='read-line';
+  document.body.append(progress);
   const scrollFrame=()=>{
     const h=innerHeight;
+    progress.style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/Math.max(1,html.scrollHeight-h)))+')';
     let active;
     for(const [link,section] of chapters){
       if(section.getBoundingClientRect().top<=h*.5)active=link;
@@ -73,7 +38,7 @@
       for(const [a] of chapters)a.removeAttribute('aria-current');
       if(active){
         active.setAttribute('aria-current','location');
-        if(rail.scrollWidth>rail.clientWidth)rail.scrollLeft=active.offsetLeft-24;
+        if(active.offsetWidth && rail.scrollWidth>rail.clientWidth)rail.scrollLeft=active.offsetLeft-24;
       }
     }
     if(reducedMotion.matches||html.hasAttribute('data-paused'))return;
@@ -126,11 +91,21 @@
     photo.onpointerdown=e=>{if(e.target.tagName==='IMG')start=e.clientX};
     photo.onclick=e=>{
       if(e.target.tagName!=='IMG')return;
-      if(buttons.length && Math.abs(e.clientX-start)>42){switchPhoto(e.clientX<start?1:0);return}
+      if(buttons.length && Math.abs(e.clientX-start)>42){const current=buttons.findIndex(b=>b.getAttribute("aria-pressed")==="true");switchPhoto((current+(e.clientX<start?1:-1)+buttons.length)%buttons.length);return}
       position(e);
       zoom.click();
     };
     switchPhoto(0);
+    const mounts=all('[data-mount]',el);
+    mounts.forEach(b=>b.onclick=()=>{
+      mark(mounts,b);
+      all('img',photo).forEach((img,j)=>{
+        img.src='/assets/devices/zen-'+b.dataset.mount+'-'+buttons[j].dataset.pic+'.webp';
+        img.alt='Aero Zen / '+b.textContent+' / '+buttons[j].textContent;
+      });
+      magnify(false);
+      replay(photo);
+    });
   });
   const filters=all('[data-filter]');
   filters.forEach(button=>button.onclick=()=>{

@@ -1,0 +1,38 @@
+/* Aero's chat inside Lyfe. */
+body.in-chat #capture{display:none}
+#main[data-view=sol]{padding-bottom:0;max-width:900px}
+.desk-chat{display:flex;flex-direction:column;height:calc(100dvh - var(--bar) - var(--dock) - 10px);min-height:420px;padding-bottom:12px}
+.desk-chat button{touch-action:manipulation}
+.chat-top{min-height:52px}
+.desk-label{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:540;letter-spacing:-.035em}
+.desk-label img{border-radius:25%}
+.chat-options,.desk-prompt .desk-row>div{display:flex;align-items:center;gap:2px}
+.desk-chat .desk-row button{display:inline-flex;align-items:center;gap:7px;min-width:36px;justify-content:center;margin:0}
+.desk-compose{width:100%}
+.desk-chat:not(.has-chat) .desk-compose{margin-block:auto;padding-bottom:6vh}
+.desk-chat:not(.has-chat) #chat-log,.has-chat .desk-intro,.has-chat .desk-prompts{display:none}
+.desk-intro{text-align:center}
+.desk-intro h1{margin:10px 0 26px;font-size:clamp(28px,4.2vw,48px);letter-spacing:-.05em}
+.air-orbit{position:relative;display:grid;place-items:center;margin:0 auto}
+.air-orbit>*{grid-area:1/1}
+.air-orbit .air{width:clamp(220px,30vw,380px);max-height:16vh;color:var(--accent);opacity:.6;overflow:visible}
+.air-orbit img{z-index:1;width:clamp(52px,6vw,78px);border-radius:26%}
+.desk-prompt{padding:14px 12px 10px;border:1px solid var(--hair);border-radius:20px;background:var(--panel)}
+.desk-prompt:focus-within{border-color:var(--accent)}
+#sol-input{min-height:56px!important;max-height:26vh;field-sizing:content;padding:2px 8px!important;border:0!important;background:none!important;outline:none;resize:none;font-size:17px!important}
+.desk-chat .desk-row .desk-send{width:42px;height:42px;padding:0;border-radius:50%;background:var(--ink);color:var(--bg)}
+.desk-chat .desk-row .desk-send:hover{background:var(--ink-2)}
+.desk-prompts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+.desk-prompts button{display:flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border:1px solid var(--hair);border-radius:22px;font-size:14px;color:var(--ink-2)}
+.desk-prompts button:hover{border-color:var(--ink-3);color:var(--ink)}
+.desk-disclose{margin-top:12px;text-align:center;font-size:13px;color:var(--ink-3)}
+.desk-disclose button{min-height:28px;padding:0 3px;text-decoration:underline;text-underline-offset:3px}
+#chat-log{flex:1 1 auto;min-height:0;overflow:auto;padding:16px 2px;scrollbar-width:thin}
+.msg{display:flex;align-items:flex-start;gap:11px;margin-bottom:22px}
+.bubble{min-width:0;max-width:86%;line-height:1.6;overflow-wrap:anywhere}
+.msg.user .bubble{margin-left:auto;padding:9px 16px;border-radius:17px;background:var(--panel-2);white-space:pre-wrap}
+.bubble p+p,.bubble ul{margin-top:9px}
+.bubble ul{padding-left:20px;list-style:disc}
+.bubble pre{overflow:auto}
+@media(max-width:860px){.chat-options span{display:none}.desk-chat{height:calc(100dvh - var(--bar) - var(--dock) - 10px)}}
+@media(max-height:680px){.air-orbit .air{display:none}}

@@ -1,20 +1,30 @@
 {
   "name": "Lyfe",
   "short_name": "Lyfe",
-  "description": "Notes, tasks and personal AI by Sonne Systems.",
+  "description": "A planner for tasks, notes, calendar and follow-ups.",
   "start_url": "./index.html",
   "scope": "./",
   "id": "lyfe-app",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#101112",
-  "theme_color": "#101112",
+  "background_color": "#f5f5f2",
+  "theme_color": "#f5f5f2",
+  "shortcuts": [
+    { "name": "Add something", "url": "./index.html?add=1" },
+    { "name": "Calendar", "url": "./index.html#/calendar" }
+  ],
   "categories": [
     "productivity",
     "lifestyle",
     "utilities"
   ],
   "icons": [
+    {
+      "src": "lyfe.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "icon-192.png",
       "sizes": "192x192",

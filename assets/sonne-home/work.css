@@ -102,17 +102,7 @@ details p{color:#bdc1c7;line-height:1.53;font-size:1.1rem}
 .paper-entry p{font-size:1.09rem;max-width:66ch;margin-top:15px}
 .paper-entry .button{align-self:center}
 button:disabled{opacity:.58;cursor:default}
-#sweep{display:none}
 @media(prefers-reduced-motion:no-preference){
- #sweep{position:fixed;display:grid;place-items:center;inset:0 -15vh;background:#1c1e20;border-left:3px solid #ff764c;transform:translateX(-110%) skewX(-11deg);pointer-events:none;z-index:50;visibility:hidden}
- #sweep img{filter:brightness(0) invert(1);transform:skewX(11deg);opacity:.88}
- .depart #sweep,.arrive #sweep{visibility:visible;transform:translateX(0) skewX(-11deg)}
- .depart #sweep{animation:closeScene .35s cubic-bezier(.72,.02,.37,1) both}
- .arrive #sweep{animation:openScene .48s cubic-bezier(.7,0,.2,1) both}
- @keyframes closeScene{from{transform:translateX(-110%) skewX(-11deg)}}
- @keyframes openScene{to{transform:translateX(110%) skewX(-11deg)}}
- .arrive #sweep img{animation:turn .46s ease-out}
- @keyframes turn{to{transform:skewX(11deg) rotate(36deg)}}
  .titleblock h1,.banner h1,.answer.reveal,.photo.reveal,[data-category].reveal{animation:appear .72s var(--ease) both}
  .arrive :is(.titleblock,.banner) h1{animation-delay:.16s}
  @keyframes appear{from{opacity:0;translate:0 20px;clip-path:inset(0 0 100% 0)}to{opacity:1;translate:0 0;clip-path:inset(0)}}
@@ -171,8 +161,6 @@ button:disabled{opacity:.58;cursor:default}
 .toolbox [aria-pressed=true],.toolbox #save{color:white;background:#131517}
 .toolbox #save{margin-left:auto}
 #pad{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:#fff}
-#sweep{will-change:transform}
-html.arrive #sweep{animation-fill-mode:both}
 @media(max-width:720px){
  .hero .caption p{max-width:20em;text-wrap:pretty}
  .hero-actions .action{padding:0 16px;min-width:132px}
@@ -187,7 +175,6 @@ html.arrive #sweep{animation-fill-mode:both}
 @media(prefers-reduced-motion:no-preference){.home .hero-actions{animation:reveal .95s .27s var(--ease) backwards}}
 .strip,.filter{flex-wrap:wrap;gap:0 3vw;overflow:visible}
 .strip a,.filter button{padding-block:22px}
-#sweep img{max-width:8vw}
 @media(max-width:1050px){
  .strip,.filter{gap:0 19px;align-items:center}
  .strip a,.filter button{padding-block:14px}
@@ -279,6 +266,11 @@ html:has(.strip){scroll-padding-top:145px}
 .hardware .rotating img{display:none}
 #cad{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 #cad:active{cursor:grabbing}
+#cad-zoom:not([hidden]){display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
+#cad-scale{width:clamp(74px,23vw,150px);margin:0;height:42px;accent-color:var(--sun);cursor:pointer}
+#cad-percent{width:4ch;min-width:42px;font-variant-numeric:tabular-nums;letter-spacing:0;text-align:right}
+#modeltools label{min-width:0;display:flex;gap:10px;align-items:center}
+#modeltools select{min-width:0}
 .hardware figcaption,#modeltools:not([hidden]){display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;font-size:.96rem;padding-top:14px;color:#c6c8ca}
 .hardware button{padding-block:11px;border-bottom:1px solid transparent}
 .hardware button:hover,.hardware button[aria-pressed=true]{border-color:var(--sun);color:white}
@@ -346,3 +338,97 @@ td{text-align:right}
  .directory .email{margin-top:28px}
 }
 @media(max-width:375px){.hero-actions{gap:18px}.hero .action{padding-inline:12px}.hero .caption p{font-size:1rem}}
+
+/* Site directory and navigation */
+.read-line{position:fixed;top:0;left:0;height:2px;width:100%;background:#ff7348;transform-origin:left;pointer-events:none;z-index:100}
+html header .brand img{transition:rotate .8s cubic-bezier(.18,.75,.2,1)}
+html header .brand:is(:hover,:focus-visible) img{rotate:52deg}
+html header .brand:active img{rotate:78deg}
+header .menu i{transition:translate .3s var(--ease),width .38s var(--ease)}
+header .menu:hover i:first-child{translate:-3px -1px}
+header .menu:hover i:last-child{translate:3px 1px}
+html dialog.directory{background:#0d0e10;scrollbar-width:thin;scrollbar-color:#47484a transparent;padding-block:0 clamp(24px,4vh,54px)}
+html .directory .panelTop{display:flex;align-items:center;position:sticky;top:0;z-index:4;padding-block:clamp(18px,3vh,43px);background:#0d0e10;margin-bottom:clamp(16px,3vh,50px);border-bottom:1px solid #ffffff29}
+html .directory .menuList{gap:clamp(8px,1.3vh,22px)}
+html .directory .menuList>a{line-height:1.08;font-weight:420;letter-spacing:-.049em;font-size:clamp(31px,min(4vw,5.7vh),80px);display:flex;align-items:baseline;gap:17px;transition:opacity .23s,color .23s}
+html .directory .menuList>a[aria-current]{color:#ff865f}
+html .directory .menuList>a:after{width:28px}
+.jump{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid #ffffff2b;margin-top:clamp(25px,4vh,72px);padding-top:clamp(20px,3vh,38px)}
+.jump nav{display:grid;justify-items:start;gap:8px}
+.jump nav span{font-size:13px;color:#a1a3a8;margin-bottom:4px}
+.jump a{font-size:clamp(15px,1.24vw,22px);letter-spacing:-.02em;line-height:1.35}
+.jump a:is(:hover,:focus-visible){color:#ff865f}
+html .directory .email{margin-top:clamp(24px,4vh,64px);display:inline-block;line-height:1.35}
+.directory .preview>div>span{display:block;position:absolute;bottom:0;left:0;width:100%;padding:20vh var(--inset) 5vh;color:white;font-size:clamp(17px,2vw,36px);font-weight:430;letter-spacing:-.04em;background:linear-gradient(transparent,#090909bb)}
+.directory .preview>[data-scene=products]{background-size:cover}
+.directory .preview>[data-scene=projects]{background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#0e1013}
+@media(min-width:901px){
+ html dialog.directory{width:100vw;padding-left:50%;padding-right:6vw}
+ html .directory .preview{right:56%}
+}
+@media(max-width:900px){
+ html dialog.directory{width:100%;padding-inline:6vw}
+ html .directory .menuList{gap:11px}
+ html .directory .menuList>a{font-size:clamp(31px,4.4svh,51px)}
+ .jump nav a{display:block;line-height:1.6}
+}
+@media(max-width:400px){html .directory .menuList{gap:8px}.jump{margin-top:24px;padding-top:18px}.jump nav{gap:5px}}
+/* Product identities */
+.symbol:is(.aero,.lyfe-connect):before,.symbol:is(.aero,.lyfe-connect):after{content:none}
+.symbol img{width:83%;height:auto;filter:drop-shadow(0 22px 38px #0003);border-radius:22%;outline:1px solid #ffffff21}
+.lyfeHero .emblem{position:relative;isolation:isolate}
+.emblem:before,.emblem:after{content:"";position:absolute;width:104%;aspect-ratio:1;z-index:-1;border:1px solid currentColor;opacity:.14;border-radius:50%;pointer-events:none}
+.emblem:after{width:124%;opacity:.075}
+.products .lyfeHero{background:linear-gradient(90deg,#0b0d10f0,#0b0d1022),linear-gradient(0deg,#10111388,#05060744),url(ridge.webp) center/cover}
+.products .lyfeHero .lyfe-sign{filter:drop-shadow(0 9px 34px #12131455)}
+.products .lyfeHero .intro{color:#efefee}
+.home .lyfeHero .hero-actions{display:flex;align-items:center;gap:28px}
+.home .lyfeHero .under{color:inherit;border-color:#222}
+.mounts{display:flex;gap:6px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+.mounts button{border-radius:40px;padding:10px 17px;font-size:15px;line-height:1.2;border:1px solid #ffffff40;transition:background .22s,color .22s}
+.mounts button[aria-pressed=true],.mounts button:hover{color:#101113;background:#f5f5f4}
+#locket .photo img{object-fit:contain}
+@media(max-width:600px){
+ .mounts button{font-size:13px;padding:9px 12px}
+ #locket figcaption{gap:15px;font-size:14px;flex-wrap:wrap}
+ #locket .photo{aspect-ratio:1.3}
+ .products .lyfeHero{background:linear-gradient(0deg,#0b0d10ea,#0b0d1033),url(ridge.webp) center/cover}
+ .emblem:before{width:min(58vw,39svh)}.emblem:after{width:min(72vw,49svh)}
+ .home .lyfeHero .hero-actions{gap:19px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .directory[open] .panelTop img{animation:sunTurn .74s var(--ease)}
+ @keyframes sunTurn{from{transform:rotate(-50deg) scale(.83)}to{transform:none}}
+ .directory[open] .jump{animation:jumpIn .55s .14s var(--ease) backwards}
+ @keyframes jumpIn{from{opacity:0;transform:translateY(20px)}}
+ html:not([data-paused]) .symbol img{transform:perspective(900px) rotateY(calc(var(--offset,0)*-23deg)) translateY(calc(var(--offset,0)*-10%)) scale(calc(1 - var(--away,0)*.16))}
+ .emblem:before{scale:calc(1 - var(--away,0)*.31)}
+ .emblem:after{scale:calc(1 + var(--away,0)*.24)}
+ .hardware details[open] .linky{animation:jumpIn .42s var(--ease)}
+ .strip a:after{transform-origin:left}
+ .row strong{transition:translate .46s var(--ease)}
+ .row:is(:hover,:focus-visible) strong{translate:6px 0}
+}
+@media(prefers-reduced-motion:reduce){html .read-line{display:none}html .brand img{rotate:none!important}html .directory *{transition:none!important;animation:none!important}}
+
+/* The wrist study opens in place as it enters the viewport. */
+.home #wearables{background:#000;isolation:isolate;align-items:center}
+.home #wearables:after{content:none}
+.home #wearables .focus-frame{z-index:0;inset:7% 2% 7% 42%;mask-image:none;background:#000;overflow:hidden}
+.home #wearables .focus-frame img{position:absolute;inset:0;width:100%;height:100%;object-position:center;object-fit:contain;mask-image:none;transform:translateY(calc(var(--offset,0)*-5%)) scale(calc(1 - var(--away,0)*.1));transition:opacity .38s,scale .8s var(--ease)}
+.home #wearables .focus-frame img+img{opacity:0}
+.home #wearables .focus-frame:is(.open,:focus-visible) img+img{opacity:1}
+.home #wearables .focus-frame:is(.open,:focus-visible) img:first-child{opacity:0}
+.home #wearables .focus-frame:hover img{scale:1.045}
+.home #wearables .lift{position:relative;z-index:1;max-width:42%}
+.home .lyfeHero{background:#ecebe7;color:#0e0e0f}
+.home .lyfeHero .lyfe-sign circle{fill:#fa683a}
+.home .lyfeHero .action:focus-visible{color:#fff}
+.home .hero .scene video[hidden]{display:none}
+@media(max-width:800px){
+ .home #wearables{display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-height:0;padding-block:55px 84px;gap:30px}
+ .home #wearables .focus-frame{inset:auto;position:relative;display:block;height:min(51svh,101vw)}
+ .home #wearables .lift{max-width:100%}
+ .home #wearables .focus-frame img{object-fit:cover}
+}
+@media(prefers-reduced-motion:reduce){.home #wearables .focus-frame img{transform:none}}

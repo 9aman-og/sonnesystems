@@ -13,6 +13,8 @@ window.LYFE_SUPABASE = {
   anonKey: "sb_publishable_VsN4Zi5m-oCca-2ZVJ9Ung_r6vv9wHa",
   // Google OAuth is configured in Supabase. Email sign-in remains available.
   googleEnabled: true,
+  // Enable only after deploying the public feed migration and testing account isolation.
+  publicFeedEnabled: false,
   // Calls an authenticated Edge Function. No provider secret is public here.
   aeroGatewayEnabled: true
 };

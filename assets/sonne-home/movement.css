@@ -1,0 +1,17 @@
+#sweep{display:none}
+@media(prefers-reduced-motion:no-preference){
+  #sweep{display:grid;place-items:center;visibility:hidden;pointer-events:none;position:fixed;inset:0;z-index:2147483646;background:#050505;contain:strict;isolation:isolate}
+  #sweep:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#f2935c14,transparent 26%)}
+  #sweep img{display:block;width:clamp(50px,5vw,77px);height:auto;max-width:none;filter:brightness(0) invert(1);will-change:transform}
+  html.depart #sweep,html.arrive #sweep{visibility:visible}
+  .depart #sweep{animation:closeScene .30s cubic-bezier(.58,0,.18,1) both;pointer-events:auto}
+  .depart #sweep img{animation:sunStart .31s cubic-bezier(.18,.58,.48,1) both}
+  html.arrive #sweep{animation:openScene .51s cubic-bezier(.76,0,.17,1) both}
+  .arrive #sweep img{animation:sunFinish .42s cubic-bezier(.25,.55,.2,1) both}
+  @keyframes closeScene{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+  @keyframes openScene{0%,14%{clip-path:inset(0)}100%{clip-path:inset(0 0 100%)}}
+  @keyframes sunStart{0%,20%{opacity:0;transform:translateY(44px) rotate(-36deg) scale(.78)}to{opacity:1;transform:translateY(0) rotate(20deg)}}
+  @keyframes sunFinish{from{transform:rotate(20deg)}to{transform:translateY(-30px) rotate(64deg) scale(.92);opacity:0}}
+  body.home main,html.arrive .site-head{backface-visibility:hidden}
+  @keyframes pageRise{0%,17%{translate:0 26px}100%{translate:0 0}}
+}

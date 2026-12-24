@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "title": "Reusing actuator maps in a changing simulator",
+  "author": "Aman Agarwal",
+  "organization": "Rexzen",
+  "released_on": "2026-11-30",
+  "setting": "Synthetic three-dimensional thermal transfer simulation; not a physical hardware test.",
+  "cohorts": 3,
+  "methods": ["closure", "primitive_only", "fixed_library", "unrestricted", "always_replace"],
+  "operations_per_investigation": {
+    "discovery_probes": 240,
+    "confirmation_probes": 240,
+    "payoff_check_transfers": 256,
+    "evaluation_transfers": 96
+  },
+  "outcomes": {
+    "composed_without_new_map": {"count": 192, "total": 192},
+    "primitive_only_stored_redundant_map": {"count": 192, "total": 192},
+    "uncatalogued_repairs_preserved": {"count": 192, "total": 192},
+    "exact_cached_repair_proposed_on_return": {"count": 192, "total": 192},
+    "cached_repair_passed_fresh_checks": {"count": 191, "total": 192},
+    "withheld_near_boundary": {"count": 192, "total": 192},
+    "lowest_routine_approval_cell": {"count": 43, "total": 64, "target_rate": 0.75},
+    "followup_exact_match_approvals_out_of_scope_after_deliberate_post_check_switch": {"count": 288, "total": 288}
+  },
+  "paired_payoff_differences": {
+    "interval_method": "Resampling paired trajectories within fixed fit cohorts; conditional 95% intervals.",
+    "unknown_turn_evaluation_vs_fixed_idle": {
+      "mean": 0.24261315207410875,
+      "conditional_95": [0.24013949460112088, 0.24501062178620922]
+    },
+    "unknown_turn_all_in_vs_fixed_idle": {
+      "mean": 0.03999452783325769,
+      "conditional_95": [0.03946361121640521, 0.04049042693797945]
+    },
+    "all_regimes_all_in_vs_unrestricted_fit": {
+      "mean": -0.0014338714416374824,
+      "conditional_95": [-0.001529147318511832, -0.00132832796432457]
+    }
+  },
+  "local_replay_audit": {"method_by_investigation_records": 15360, "operation_frames": 12779520},
+  "original_artifact_sha256": {
+    "main_readout": "5f00e2f76e873aa29777cf745f941da2dd1186cb8342e1f86dc32d998d38c697",
+    "main_replay_audit": "5fec3b7c4c66992fac0d5d25cf170720145ff5aa8f1545b1a67af6e68818474f",
+    "followup_readout": "371625d03395c95bdaa91b8ea7f0bc8dceaa75410febb8d861b36c7b0a6088db",
+    "followup_replay_audit": "6bae018b5db2fbd84ab7beb0b9665f10f825717ee6cf77f85e51b7f2fe99421d"
+  },
+  "availability": "Public aggregate results. Original experiment readouts and raw trajectories are not bundled."
+}

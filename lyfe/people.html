@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://rfjqqixgevlgjeybeedw.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f5f2">
+<title>People | Lyfe by Sonne Systems</title>
+<meta name="description" content="Keep contacts, notes about them and follow-up dates in this browser.">
+<link rel="canonical" href="https://sonnesystems.com/lyfe/people.html">
+<meta name="robots" content="noindex, nofollow">
+<script src="/lyfe/boot.js?v=19"></script>
+<link rel="icon" href="/lyfe/lyfe.svg?v=18" type="image/svg+xml">
+<link rel="manifest" href="/lyfe/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/lyfe/icon-192.png?v=lyfe-13">
+<link rel="stylesheet" href="/lyfe/styles.css?v=19">
+<link rel="stylesheet" href="/lyfe/connect.css?v=19">
+<script defer src="/lyfe/supabase-config.js?v=aero-core-12"></script>
+<script defer src="/lyfe/cloud.js?v=19"></script>
+<script defer src="/lyfe/connect.js?v=19"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app">
+<header id="sidebar"><nav id="nav" aria-label="Sections"><a class="desk-brand" href="/lyfe/"><img src="/lyfe/lyfe.svg?v=18" alt="" width="30" height="30">Lyfe</a><div class="desk-tabs"><a href="/lyfe/"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><span>Today</span></a><a href="/lyfe/?view=calendar"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v16H4zM8 2v5m8-5v5M4 10h16"/></svg><span>Calendar</span></a><a href="/lyfe/?view=tasks"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l2 2 4-4m3 3h7M4 12l2 2 4-4m3 3h7M4 19l2 2 4-4m3 3h7"/></svg><span>Tasks</span></a><a href="/lyfe/?view=notes"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v13l-5 5H4zM8 8h8m-8 4h6m1 9v-5h5"/></svg><span>Notes</span></a><a href="/lyfe/people.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a8 7 0 0 1 16 0M16 4a4 4 0 0 1 0 7m3 3q3 1 3 6"/></svg><span>People</span></a><a href="/lyfe/?view=aero"><img src="/assets/lyfe-aero.svg?v=14" width="26" height="26" alt=""><span>Aero</span></a></div></nav>
+<div class="side-foot"><span id="save-state">Saved on this device</span></div></header>
+<main id="main" tabindex="-1"><div class="page">
+  <header class="page-head"><div><h1>People</h1><p id="summary" aria-live="polite"></p></div>
+    <div class="page-actions"><button id="new" type="button" class="btn btn-primary" disabled>Add person</button></div></header>
+  <div class="filter-bar"><nav class="seg" aria-label="Show"><a href="#people" id="everyone">Everyone</a><a href="#notifications" id="notifications">Follow-ups</a><a href="#due" id="due">Due now</a></nav>
+    <input type="search" id="query" placeholder="Search people and notes" aria-label="Search people and notes"></div>
+  <div id="profile" hidden><h2>About you</h2><p id="bio"></p><a href="/lyfe/?view=profile">Edit in Lyfe</a></div>
+  <p id="notice" role="status"></p>
+  <ul id="people" class="task-list" aria-label="People"></ul>
+  <footer class="people-foot"><p class="desk-hint">People are kept in this browser only, even when you are signed in. A Lyfe backup includes them.</p>
+    <div class="desk-actions"><button id="restore" type="button" class="quiet-btn">Import people</button><input type="file" accept=".json" id="restore-file" hidden><button id="export" type="button" class="quiet-btn" hidden>Export people</button><button id="archive" type="button" class="quiet-btn" hidden>Export the old Connect workspace</button><a class="quiet-btn" href="/lyfe/connect.html">Connect</a><a class="quiet-btn" href="/lyfe/privacy.html">Privacy</a></div></footer>
+</div></main>
+</div>
+<dialog class="modal" aria-labelledby="editor-title">
+<div class="modal-head"><h3 id="editor-title">Add person</h3><button id="close" type="button" class="icon-btn" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<form>
+  <label class="fld"><span>Name</span><input name="name" autocomplete="off" maxlength="120" required></label>
+  <div class="fld-row"><label class="fld"><span>Follow up on</span><input name="date" type="date"></label><label class="fld"><span>Project or company</span><input name="project" maxlength="140"></label></div>
+  <label class="fld"><span>Notes</span><textarea name="note" rows="4" maxlength="4000"></textarea></label>
+  <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="off" maxlength="200"></label>
+  <p id="error" class="form-error" role="alert"></p>
+  <div class="modal-actions"><button id="delete" type="button" class="quiet-btn danger" hidden>Delete</button><button id="cancel" type="button" class="btn">Cancel</button><button class="btn btn-primary">Save</button></div>
+</form>
+</dialog>
+</body>
+</html>

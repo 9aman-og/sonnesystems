@@ -2,8 +2,7 @@
    Aero Core v0.1
    Clean-room, local-first product intelligence for Lyfe.
 
-   This module contains no EOS, IISc, or unpublished research code. It is a
-   small auditable layer for bounded context, typed user-controlled memory,
+   A small auditable layer for bounded context, typed user-controlled memory,
    action validation, and communication-compression evaluation.
    ============================================================ */
 (function () {
@@ -118,8 +117,11 @@
     var settings = lyfe.settings || {};
     var sourcePolicy = input.sourcePolicy || {};
     var surface = text(input.surface, 50) || "aero";
-    var today = new Date().toISOString().slice(0, 10);
-    var openTasks = list(lyfe.tasks).filter(function (task) { return task.status !== "done"; });
+    // the person's own calendar day: in India the UTC date is still yesterday until 5:30 am
+    var here = new Date();
+    var today = here.getFullYear() + "-" + ("0" + (here.getMonth() + 1)).slice(-2) + "-" + ("0" + here.getDate()).slice(-2);
+    // an event that is over is not a task left undone
+    var openTasks = list(lyfe.tasks).filter(function (task) { return task.status !== "done" && !(task.kind === "event" && task.due && task.due < today); });
     var overdue = openTasks.filter(function (task) { return task.due && task.due < today; });
     var dueToday = openTasks.filter(function (task) { return task.due === today; });
     var activeProjects = list(lyfe.projects).filter(function (project) { return project.status === "active"; });
@@ -509,6 +511,10 @@
     ["title", "name", "body", "text", "why", "description", "provider", "kind", "area", "priority", "date", "due", "horizon", "claim", "scope", "memoryType", "query"].forEach(function (key) {
       if (action[key] != null) clean[key] = text(action[key], key === "body" || key === "text" || key === "claim" ? 2000 : 240);
     });
+    if (action.type === "add_task" && clean.due && /^([01]\d|2[0-3]):[0-5]\d$/.test(action.dueTime)) {
+      clean.dueTime = String(action.dueTime);
+      clean.alarm = action.alarm === true;
+    }
     if (action.hours != null && isFinite(Number(action.hours))) clean.hours = Math.max(0, Math.min(24, Number(action.hours)));
     if (action.type === "memory_upsert" && !clean.claim) return null;
     if (action.type === "memory_forget" && !(clean.query || clean.claim)) return null;

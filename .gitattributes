@@ -6,3 +6,8 @@
 *.jpeg binary
 *.webp binary
 *.ico  binary
+*.mesh binary
+*.glb binary
+*.stl binary
+*.zip binary
+releases/eos-wm/SHA256SUMS.txt text eol=lf

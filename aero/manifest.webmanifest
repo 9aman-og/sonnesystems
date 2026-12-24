@@ -1,0 +1,21 @@
+{
+  "name": "Aero by Sonne Systems",
+  "short_name": "Aero",
+  "start_url": "/aero/",
+  "scope": "/aero/",
+  "display": "standalone",
+  "background_color": "#1b1c1e",
+  "theme_color": "#1b1c1e",
+  "icons": [
+    {
+      "src": "/lyfe/aero-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/lyfe/aero-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

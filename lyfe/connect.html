@@ -1,60 +1,45 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lyfe Connect | People and follow-ups</title>
-  <meta name="description" content="Keep your contacts, project notes and follow-ups together in this browser.">
-  <link rel="canonical" href="https://sonnesystems.com/lyfe/connect.html">
-  <meta name="theme-color" content="#101112">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="icon" type="image/png" href="../assets/lyfe_connect_logo.svg">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Lyfe Connect | People and follow-ups">
-  <meta property="og:description" content="Keep your contacts, project notes and follow-ups together in this browser.">
-  <meta property="og:url" content="https://sonnesystems.com/lyfe/connect.html">
-  <meta property="og:image" content="https://sonnesystems.com/assets/lyfe_connect_logo.png">
-  <meta property="og:image:alt" content="Lyfe Connect interlocking loops">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Lyfe Connect | People and follow-ups">
-  <meta name="twitter:description" content="Keep your contacts, project notes and follow-ups together in this browser.">
-  <meta name="twitter:image" content="https://sonnesystems.com/assets/lyfe_connect_logo.png">
-  <link rel="manifest" href="connect.webmanifest">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Lyfe Connect">
-  <link rel="apple-touch-icon" href="../assets/lyfe_connect_logo.png">
-  <link rel="stylesheet" href="connect.css?v=people7">
-  <script defer src="supabase-config.js?v=aero-core-12"></script>
-  <script defer src="cloud.js?v=aero-core-12"></script>
-  <script defer src="connect.js?v=people7"></script>
-</head>
-<body>
-<header>
-  <a href="connect.html" class="word"><img src="../assets/lyfe_connect_logo.svg" alt="">Lyfe Connect</a>
-  <nav><a href="./">Lyfe</a><a href="./#/aero">Aero</a><a href="/ventures.html">Ecosystem ↗</a></nav>
-</header>
-<main>
-  <div id="profile" hidden><p id="bio"></p><a href="./#/profile">Edit in Lyfe ↗</a></div>
-  <div class="intro"><div><p class="sub" id="mode">Opening your workspace</p><h1>People</h1></div>
-  <button id="new" class="primary" disabled>Add contact <span>+</span></button></div>
-  <div class="tools"><div><a href="#people" id="everyone">All contacts</a><a href="#notifications" id="follow">Follow-ups</a></div><input type="search" id="query" placeholder="Search contacts or notes" aria-label="Search contacts or notes"></div>
-  <p role="status" id="notice"></p>
-  <section id="people" aria-label="Contacts"></section>
-  <footer><span>Saved in this browser</span><button id="export" hidden>Export contacts</button><button id="archive" hidden>Export previous workspace</button><a href="privacy.html">Privacy</a></footer>
-</main>
-<dialog aria-labelledby="editor-title">
-<form>
-  <div class="line"><h2 id="editor-title">Add contact</h2><button id="close" type="button" aria-label="Close">×</button></div>
-  <label>Name<input name="name" autocomplete="off" maxlength="120" required></label>
-  <label>Email<input name="email" type="email" autocomplete="off" maxlength="200"></label>
-  <label>Project or company<input name="project" maxlength="140"></label>
-  <label>Notes<textarea name="note" rows="4" maxlength="4000"></textarea></label>
-  <label>Follow-up date<input name="date" type="date"></label>
-  <div class="line"><button id="delete" type="button" hidden>Delete contact</button><button class="primary">Save contact</button></div>
-  <p id="error" role="alert"></p>
-</form>
-</dialog>
-</body>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://rfjqqixgevlgjeybeedw.supabase.co; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
+<title>Lyfe Connect | Projects, films and profiles</title>
+<meta name="description" content="Explore project updates, watch films and share your work with a signed Lyfe ID.">
+<link rel="canonical" href="https://sonnesystems.com/lyfe/connect.html">
+<link rel="manifest" href="connect.webmanifest"><link rel="icon" href="/assets/lyfe_connect_logo.svg">
+<link rel="stylesheet" href="network.css?v=12">
+<script defer src="supabase-config.js?v=aero-core-12"></script><script defer src="cloud.js?v=19"></script>
+<script defer src="network.js?v=19"></script>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sonne Systems">
+<meta property="og:title" content="Lyfe Connect | Projects, films and profiles">
+<meta property="og:description" content="Explore project updates, watch films and share your work with a signed Lyfe ID.">
+<meta property="og:url" content="https://sonnesystems.com/lyfe/connect.html">
+<meta property="og:image" content="https://sonnesystems.com/assets/og.png">
+<meta property="og:image:alt" content="Sonne Systems">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://sonnesystems.com/lyfe/connect.html#webpage","url":"https://sonnesystems.com/lyfe/connect.html","name":"Lyfe Connect | Projects, films and profiles","description":"Explore project updates, watch films and share your work with a signed Lyfe ID.","isPartOf":{"@id":"https://sonnesystems.com/#website"},"publisher":{"@id":"https://sonnesystems.com/#organization"},"breadcrumb":{"@id":"https://sonnesystems.com/lyfe/connect.html#navigation"},"inLanguage":"en","mainEntity":{"@type":"WebApplication","name":"Lyfe Connect","url":"https://sonnesystems.com/lyfe/connect.html","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Web","description":"Explore project updates, watch films and share your work with a signed Lyfe ID."}},{"@type":"BreadcrumbList","@id":"https://sonnesystems.com/lyfe/connect.html#navigation","itemListElement":[{"@type":"ListItem","position":1,"name":"Sonne Systems","item":"https://sonnesystems.com/"},{"@type":"ListItem","position":2,"name":"Lyfe","item":"https://sonnesystems.com/product.html"},{"@type":"ListItem","position":3,"name":"Lyfe Connect","item":"https://sonnesystems.com/lyfe/connect.html"}]}]}</script>
+</head><body>
+<header><a href="connect.html" class="brand"><img src="/assets/lyfe_connect_logo.svg" alt="" width="36" height="36">Lyfe Connect</a><a href="./">Lyfe</a><a href="/aero/">Aero</a><a href="people.html">Contacts</a></header>
+<main><aside>
+<nav aria-label="Connect"><a href="#explore">Explore</a><a href="#following">Following</a><a href="#films">Films</a><a href="#saved">Saved</a><a href="#profile">My profile</a></nav>
+<button id="compose" class="primary" disabled>+ Create post</button><a href="people.html" class="private">Private contacts ↗</a></aside>
+<section class="feed"><div class="heading"><h1>Explore</h1><input type="search" aria-label="Search Connect" placeholder="Search projects or IDs"></div>
+<div id="author"></div><output role="status" id="message"></output><div id="timeline"></div></section>
+<section class="rail"><h2>Your Lyfe ID</h2><div id="identity">Opening this device…</div>
+<button id="edit" disabled>Edit profile</button>
+<p id="scope">Your follows and saved posts stay on this device.</p>
+<a href="./privacy.html">Privacy</a></section></main>
+<dialog id="editor"><form><h2>Edit profile</h2>
+<label>Display name<input name="display" required maxlength="44" autocomplete="off"></label>
+<label>What do you work on?<input name="headline" maxlength="92" placeholder="Role, field or project"></label>
+<p>Your ID belongs to this browser. Clearing site data will remove the key. Each post includes your display name and headline.</p>
+<div class="actions"><button type="button" data-cancel>Cancel</button><button class="primary">Save profile</button></div></form></dialog>
+<dialog id="writer"><form><h2>New post</h2><label>Title<input name="subject" required maxlength="90"></label>
+<label>Update<textarea name="body" rows="5" maxlength="500" required></textarea></label>
+<label>Attachment<select name="kind"><option value="note">Text only</option><option value="image">Image link</option><option value="video">Video link</option><option value="project">Project link</option></select></label>
+<label hidden>HTTPS address<input type="url" name="url" maxlength="360" pattern="https://.*" placeholder="https://"></label>
+<p>Save privately first. Copy a signed link from your post when you’re ready to share it.</p>
+<div class="actions"><button type="button" data-cancel>Cancel</button><button class="primary">Save post</button></div></form></dialog>
+<dialog id="share"><h2>Share a copy</h2><p>Anyone with this link can read and forward the post, including its name and headline.</p><textarea rows="4" aria-label="Share link" readonly></textarea><div class="actions"><button data-cancel>Close</button><button id="copy" class="primary">Copy link</button></div></dialog></body></html>

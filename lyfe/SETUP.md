@@ -10,12 +10,9 @@ required.
 - Public app: `https://sonnesystems.com/lyfe/`
 - Supabase project: `rfjqqixgevlgjeybeedw`
 - Google Cloud project: `modern-cycling-505013-u1` (`Lyfe Ecosystem`)
-- Permanent owner: the personal Google account
-- BITS account: an allowed test/sign-in account, not the project owner
 
-Keep the personal account as owner. A university account can be restricted or
-closed by the institution, so it should only be a test user or normal Lyfe
-account.
+Keep a personal or company account as the owner. An account from an institution
+can be closed by it, so use one only for testing.
 
 ## What is enabled
 
@@ -81,8 +78,9 @@ Each user can read and update only their own row. Any new user-data table must
 also have row-level security enabled before it is used by the website.
 
 The client integration lives in `cloud.js`; the public connection values live
-in `supabase-config.js`. If Supabase is unavailable, Lyfe falls back to local
-guest data so the app still opens.
+in `supabase-config.js`. If Supabase cannot be reached, Lyfe opens the copy of
+the account kept in this browser and syncs when the connection is back. Updates
+are written only if the row still has the revision this device last saw.
 
 ## Cost guardrail
 

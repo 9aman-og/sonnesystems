@@ -1,7 +1,7 @@
 {
   "name": "Lyfe Connect",
   "short_name": "Connect",
-  "description": "Your contacts, project notes and follow-ups.",
+  "description": "Profiles, project updates, video and photography on Lyfe.",
   "start_url": "./connect.html",
   "scope": "./",
   "display": "standalone",
@@ -14,8 +14,8 @@
   "theme_color": "#101112",
   "orientation": "any",
   "categories": [
-    "productivity",
-    "business"
+    "social",
+    "productivity"
   ],
   "icons": [
     {
@@ -25,26 +25,19 @@
       "purpose": "any"
     },
     {
-      "src": "../assets/lyfe_connect_logo.png",
+      "src": "connect-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "../assets/lyfe_connect_logo.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "type": "image/png"
     }
   ],
   "shortcuts": [
     {
-      "name": "People",
-      "url": "./connect.html"
+      "name": "Private contacts",
+      "url": "./people.html"
     },
     {
-      "name": "Follow-ups",
-      "url": "./connect.html#notifications"
+      "name": "Profile",
+      "url": "./connect.html#profile"
     }
   ]
 }
