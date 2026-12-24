@@ -19,13 +19,14 @@
   function playback() {
     root.toggleAttribute('data-paused', Boolean(steady()));
     if (!film) return;
-    if (!visible || blocked || document.hidden || panel.open || steady()) {
+    if (!visible || blocked || document.hidden || panel.open || steady() || root.classList.contains('arrive')) {
       film.pause();
     } else {
       if (!film.getAttribute('src')) film.src = film.dataset.src;
       film.play().catch(error => { if (error.name !== 'AbortError') blocked = true });
     }
   }
+  addEventListener('sonne:arrived', playback);
   function draw() {
     scheduled = false;
     const y = Math.max(0,scrollY), h = innerHeight, end = root.scrollHeight - h;

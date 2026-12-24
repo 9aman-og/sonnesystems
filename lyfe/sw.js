@@ -5,7 +5,7 @@
    and raise CACHE. */
 "use strict";
 
-const CACHE = "lyfe-shell-20";
+const CACHE = "lyfe-shell-21";
 
 /* Lyfe cannot open without these. If one fails to download, the update is
    dropped and the installed version keeps working. */
@@ -26,9 +26,11 @@ const NEEDED = [
   "./desk.js?v=19",
   "./app.js?v=19",
   "../aero/workspace.js?v=13",
+  "../assets/sonne-home/movement.css?v=21",
+  "../assets/sonne-home/movement.js?v=21",
 ];
 const EXTRA = [
-  '../aero/reader.js?v=1',
+  "../aero/reader.js?v=1",
   "../aero/aero.css?v=1",
   "../aero/planner.js?v=1",
   "../aero/promises.js?v=1",
